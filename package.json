@@ -1,0 +1,40 @@
+{
+  "name": "notebook-for-new",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^22.23.5 || ^24.22.3 || >=26.13.1"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "payload": "payload",
+    "generate:importmap": "payload generate:importmap",
+    "generate:types": "payload generate:types",
+    "typecheck": "tsc --noEmit",
+    "bootstrap:admin": "tsx --env-file-if-exists=.env scripts/bootstrap-admin.ts",
+    "test:guides": "node --test tests/guides.integration.mjs"
+  },
+  "dependencies": {
+    "@payloadcms/db-postgres": "3.94.2",
+    "@payloadcms/next": "3.94.2",
+    "@payloadcms/translations": "3.94.2",
+    "file-type": "21.3.4",
+    "graphql": "^16.8.1",
+    "next": "16.4.6",
+    "payload": "3.94.2",
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
+    "react-markdown": "10.1.0",
+    "sharp": "0.35.5"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.9",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
+  }
+}

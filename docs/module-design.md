@@ -1,5 +1,7 @@
 # 模块设计
 
+2026-11-27 实施进度：用户、指南、私有 PDF 附件及对应后台已落地。下文的其他模块和全站约束继续作为后续规格。[首篇指南验收记录](current/guide-mvp/README.md)
+
 本文是待实现的后端规格。2026-11-25 工作目录已有 `work/` 下的本地页面预览；预览不代表已部署 Payload、数据库、鉴权或持久文件服务。默认采用 Next.js、Payload、PostgreSQL 单体；四个业务模块为 `portal`、`guides`、`alumni`、`assistant`。
 
 ## 设计依据与取舍

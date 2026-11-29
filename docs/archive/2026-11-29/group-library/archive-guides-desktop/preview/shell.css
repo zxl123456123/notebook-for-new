@@ -1,0 +1,33 @@
+:root {
+  color-scheme: light;
+  --paper: #f8f5ed;
+  --card: #fffdf6;
+  --ink: #244639;
+  --body: #3e4e45;
+  --muted: #58675b;
+  --line: #dcded1;
+  --accent: #984b2d;
+  --lift-shadow: 0 9px 24px #3e49231c;
+  --display: "Songti SC", "Noto Serif CJK SC", "SimSun", Georgia, serif;
+  --latin: "Baskerville", "Palatino Linotype", Georgia, serif;
+  --sans: "Microsoft YaHei", "PingFang SC", sans-serif;
+  --page-width: min(calc(100% - clamp(2.25rem, 10vw, 12rem)), 1300px);
+}
+
+* { box-sizing: border-box; }
+body { margin:0; background:var(--paper); color:var(--body); font:1rem/1.7 var(--sans); }
+:focus-visible { outline: 2px solid #ac613d; outline-offset: 4px; }
+.header-inner, .footer-inner, .site-main { width: var(--page-width); margin-inline: auto; }
+.site-header { border-bottom: 1px solid var(--line); position: relative; z-index: 3; background: var(--paper); }
+.header-inner { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: 72px; }
+.site-brand { display: inline-flex; align-items: center; gap: .75rem; text-decoration: none; color: var(--ink); }
+.brand-symbol { position: relative; display: block; width: 42px; height: 42px; border-radius: 50%; background: #e7ebdd; }
+.brand-symbol i { position: absolute; height: 18px; width: 18px; left: 12px; top: 8px; transform: rotate(30deg) skew(-26deg); border: 1px solid var(--ink); border-radius: 3px; background: #faf5e7; }
+.brand-symbol i:nth-child(1) { top: 16px; background: var(--ink); }
+.brand-symbol i:nth-child(2) { top: 12px; background: #b7c5a8; }
+.brand-type { font: 700 1.27rem/1.14 var(--display); letter-spacing: .035em; }
+.main-nav { display: flex; align-items: center; gap: clamp(.15rem, .7vw, .65rem); align-self: stretch; }
+.main-nav a { min-height: 42px; display: inline-flex; align-items: center; color: var(--ink); text-decoration: none; font-size: .88rem; white-space: nowrap; border-radius: 999px; padding: .25rem .85rem; transition: background-color .2s ease, color .2s ease; }
+.main-nav > a:hover, .main-nav > a[aria-current] { background: #e8ecdf; }
+.main-nav .member-link { min-height: 40px; border: 1px solid #b8c2b4; gap: .55rem; margin-left: .45rem; }
+.main-nav .member-link:hover, .main-nav .member-link[aria-current] { color: var(--paper); background: var(--ink); }

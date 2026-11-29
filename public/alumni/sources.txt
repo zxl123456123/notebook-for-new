@@ -1,0 +1,7 @@
+Geographic sources — Natural Earth, public domain
+https://www.naturalearthdata.com/about/terms-of-use/
+1:50m land and lakes — Natural Earth vector
+https://github.com/nvkelso/natural-earth-vector/tree/master/geojson
+1:50m Gray Earth with shaded relief and hypsography
+https://www.naturalearthdata.com/downloads/50m-raster-data/50m-gray-earth/
+Local atlas derivative: muted terrain palette, fine graticules in geographic coordinates.

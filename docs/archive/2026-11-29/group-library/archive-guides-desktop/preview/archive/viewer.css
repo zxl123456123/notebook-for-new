@@ -1,0 +1,26 @@
+:root {
+  --paper:#f8f5ed; --card:#fffdf6; --ink:#244639; --body:#3e4e45; --muted:#58675b;
+  --display:"Songti SC","Noto Serif CJK SC",SimSun,Georgia,serif;
+  --sans:"Microsoft YaHei","PingFang SC",sans-serif;
+  --latin:Baskerville,"Palatino Linotype",Georgia,serif;
+}
+.archive-main { width:min(90%,1300px); margin:0 auto; padding:52px 0 78px; color:var(--body); font:16px/1.7 var(--sans); }
+.archive-main h1,.archive-main h2,dialog h2 { color:var(--ink); font-family:var(--display); line-height:1.25; }
+.archive-main h1 { font-size:clamp(32px,6vw,54.4px); }
+.archive-main a { color:var(--ink); }
+.archive-main button,dialog button { cursor:pointer; font:inherit; }
+.archive-main :is(summary,button,a):focus-visible, dialog button:focus-visible { outline:2px solid #a75e39; outline-offset:3px; }
+.archive-main .sample-label { color:var(--muted); font:400 13px/1.5 var(--sans); }
+.archive-files button { appearance:none; border:none; background:transparent; color:var(--ink); text-align:left; }
+body[data-layout="current"] .archive-main { padding-top:clamp(1.6rem,4vw,3.5rem); }
+body[data-layout="current"] .archive-files button { display:grid; grid-template-columns:auto 1fr auto; width:100%; gap:.65rem; align-items:baseline; padding:.55rem .75rem; }
+body[data-layout="current"] .archive-files button:hover { background:#f5f2e8; }
+body[data-layout="current"] .file-glyph { display:none; }
+.archive-main [aria-current="page"] { color:var(--card); }
+dialog { max-width:92vw; box-sizing:border-box; font:16px/1.55 var(--sans); color:var(--ink); }
+dialog button { padding:.45rem .9rem; border:1px solid #c5cebe; background:#f8f5ed; border-radius:6px; color:var(--ink); }
+.file-dialog { width:440px; padding:24px 28px; background:var(--card); border:1px solid #c6ccbf; border-radius:12px; }
+.file-dialog header { display:flex; align-items:center; justify-content:space-between; }
+.file-dialog h2 { font-size:27px; margin:18px 0 0; }
+.file-dialog small,.file-dialog p { color:var(--muted); }
+.file-dialog::backdrop,.album-dialog::backdrop { background:#162b24ac; }

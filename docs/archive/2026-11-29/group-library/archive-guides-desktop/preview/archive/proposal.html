@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>组内档案 · 桌面提案</title>
+  <link rel="stylesheet" href="../shell.css">
+  <link rel="stylesheet" href="proposal.css">
+  <link rel="stylesheet" href="viewer.css">
+  <script defer src="../shell.js"></script>
+  <script defer src="archive.js"></script>
+</head>
+<body data-layout="proposal">
+  <div data-site-header="archive"></div>
+  <main class="archive-main" id="main">
+    <section class="group-archive" aria-labelledby="archive-title">
+      <header class="archive-mast">
+        <h1 id="archive-title">组内档案</h1>
+        <nav class="archive-switch" aria-label="档案分类"></nav>
+      </header>
+      
+      <div id="records"></div>
+    </section>
+  </main>
+  <dialog class="album-dialog" id="photo" aria-labelledby="album-title">
+    <header><strong id="album-title"></strong><button type="button" data-close>关闭</button></header>
+    <img id="picture" alt="">
+    <footer><button type="button" id="previous">上一张</button><span aria-live="polite" id="photo-count"></span><button type="button" id="next">下一张</button></footer>
+  </dialog>
+  <dialog id="file" class="file-dialog" aria-labelledby="file-title">
+    <header><small id="file-kind"></small><button type="button" data-close>关闭</button></header>
+    <h2 id="file-title"></h2><p id="file-meeting"></p><small>附件示意 · 正文待补充</small>
+  </dialog>
+</body>
+</html>

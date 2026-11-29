@@ -1,0 +1,47 @@
+import Image from 'next/image'
+import { ResearchDirections } from './components/research-directions'
+import { ResearchIllustration } from './components/research-illustration'
+import { affiliation, getPublicTeam } from './components/team-profile'
+import { TeamWorks } from './components/team-works'
+
+const shortcuts = [
+  { href: '/library', label: '科研资料', image: '/shelf-writing.webp' },
+  { href: '/archive', label: '组内档案', image: '/shelf-lecture.webp' },
+  { href: '/guides', label: '科研指南', image: '/shelf-topic.webp' },
+]
+
+export default async function HomePage() {
+  const team = await getPublicTeam()
+  return (
+    <div className="team-home">
+      <section className="team-hero" aria-labelledby="hero-title">
+        <div className="team-hero-inner">
+          <div className="team-hero-copy">
+            <p className="hero-affiliation">{affiliation}</p>
+            <h1 id="hero-title">堵威课题组</h1>
+            <p className="hero-intro">{team.introduction}</p>
+            <div className="hero-actions">
+              <a className="button hero-primary" href="#work">浏览代表作 <span aria-hidden="true">↓</span></a>
+              <a className="text-link" id="people" href="/about#people">导师与成员 <span aria-hidden="true">→</span></a>
+            </div>
+          </div>
+          <ResearchIllustration />
+        </div>
+      </section>
+      <div className="home-collections">
+        <TeamWorks works={team.works} compact />
+        <nav className="home-shortcuts" aria-labelledby="home-resources-title">
+          <div className="editorial-heading"><h2 id="home-resources-title">组内资源</h2></div>
+          {shortcuts.map(({ href, label, image }) => (
+            <a key={href} href={href}>
+              <Image src={image} alt="" width={64} height={64} />
+              <span>{label}</span>
+              <span className="shortcut-arrow" aria-hidden="true">→</span>
+            </a>
+          ))}
+        </nav>
+      </div>
+      <ResearchDirections />
+    </div>
+  )
+}
