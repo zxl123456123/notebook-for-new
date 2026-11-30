@@ -7,6 +7,7 @@ import { Users } from './collections/Users'
 import { Guides } from './collections/Guides'
 import { Media } from './collections/Media'
 import { Library } from './collections/Library'
+import { LibraryTopics } from './collections/LibraryTopics'
 import { Archives } from './collections/Archives'
 import { TeamProfile } from './globals/TeamProfile'
 
@@ -19,7 +20,7 @@ export default buildConfig({
       baseDir: configDirectory,
     },
   },
-  collections: [Users, Guides, Media, Library, Archives],
+  collections: [Users, Guides, Media, Library, LibraryTopics, Archives],
   globals: [TeamProfile],
   db: postgresAdapter({
     pool: { connectionString: process.env.DATABASE_URL || '' },

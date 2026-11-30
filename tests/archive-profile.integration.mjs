@@ -46,8 +46,24 @@ test('组内档案与公开团队资料', async (t) => {
     const form = new FormData()
     form.set('_payload', JSON.stringify({ title, kind: 'file', topic: 'life' }))
     form.set('file', new Blob([bytes], { type: 'image/gif' }), 'activity.gif')
-    return (await json(resources, member, 'POST', form)).doc
+    return (await json(resources, editor, 'POST', form)).doc
   }
+
+  await t.test('档案上传入口按身份显示，旧上传书签跳转到对应页面', async () => {
+    const upload = '/admin/collections/resources/create'
+    for (const [token, destination] of [[member, '/archive'], [editor, upload], [admin, upload]]) {
+      const legacyEntry = await request('/library/new?kind=file', token)
+      assert.ok([307, 308].includes(legacyEntry.status), String(legacyEntry.status))
+      const location = legacyEntry.headers.get('location')
+      assert.ok(location)
+      const redirected = new URL(location, base)
+      assert.equal(redirected.origin, base.origin)
+      assert.equal(redirected.pathname, destination)
+      const archive = await request('/archive', token)
+      assert.ok(archive.ok)
+      assert.equal((await archive.text()).includes('href="' + upload), token !== member)
+    }
+  })
 
   await t.test('组会保留原件顺序，组内相册约束公开与删除', async () => {
     const photo = await image('活动照 ' + label)
@@ -86,6 +102,12 @@ test('组内档案与公开团队资料', async (t) => {
     const file = await request(filePath, member)
     assert.equal(file.status, 200)
     assert.deepEqual(Buffer.from(await file.arrayBuffer()), bytes)
+    const source = '/archive?view=meetings&page=2&record=' + meeting.id + '#record-' + meeting.id
+    const fileDetail = await request('/library/' + photo.id + '?from=' + encodeURIComponent(source), member)
+    assert.ok(fileDetail.ok)
+    const html = await fileDetail.text()
+    assert.ok(html.includes('href="' + source.replaceAll('&', '&amp;') + '"'))
+    assert.ok(html.includes('href="' + filePath + '"'))
     assert.equal((await request(resourcePath, admin, 'PATCH', { visibility: 'public' })).status, 409)
     await json(albumPath, editor, 'PATCH', { resources: [] })
     assert.equal((await json(resourcePath, member)).visibility, 'internal')

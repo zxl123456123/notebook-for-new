@@ -71,6 +71,7 @@ export interface Config {
     guides: Guide;
     media: Media;
     resources: Resource;
+    'library-topics': LibraryTopic;
     archives: Archive;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -83,6 +84,7 @@ export interface Config {
     guides: GuidesSelect<false> | GuidesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     resources: ResourcesSelect<false> | ResourcesSelect<true>;
+    'library-topics': LibraryTopicsSelect<false> | LibraryTopicsSelect<true>;
     archives: ArchivesSelect<false> | ArchivesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -200,7 +202,8 @@ export interface Resource {
   id: number;
   title: string;
   kind: 'note' | 'link' | 'file';
-  topic: 'writing' | 'research' | 'meetings' | 'onboarding' | 'tools' | 'life';
+  topicRef?: (number | null) | LibraryTopic;
+  topic?: ('writing' | 'research' | 'meetings' | 'onboarding' | 'tools' | 'life') | null;
   body?: string | null;
   externalUrl?: string | null;
   author?: (number | null) | User;
@@ -215,6 +218,17 @@ export interface Resource {
   filesize?: number | null;
   width?: number | null;
   height?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "library-topics".
+ */
+export interface LibraryTopic {
+  id: number;
+  name: string;
+  legacyCode?: string | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -275,6 +289,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'resources';
         value: number | Resource;
+      } | null)
+    | ({
+        relationTo: 'library-topics';
+        value: number | LibraryTopic;
       } | null)
     | ({
         relationTo: 'archives';
@@ -386,6 +404,7 @@ export interface MediaSelect<T extends boolean = true> {
 export interface ResourcesSelect<T extends boolean = true> {
   title?: T;
   kind?: T;
+  topicRef?: T;
   topic?: T;
   body?: T;
   externalUrl?: T;
@@ -401,6 +420,16 @@ export interface ResourcesSelect<T extends boolean = true> {
   filesize?: T;
   width?: T;
   height?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "library-topics_select".
+ */
+export interface LibraryTopicsSelect<T extends boolean = true> {
+  name?: T;
+  legacyCode?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

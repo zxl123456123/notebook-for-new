@@ -1,16 +1,44 @@
 import { randomUUID } from 'node:crypto'
 import { extname, resolve } from 'node:path'
 import { fileTypeFromBuffer } from 'file-type'
-import { APIError, Forbidden, type CollectionConfig } from 'payload'
+import { APIError, Forbidden, type CollectionConfig, type PayloadRequest } from 'payload'
 
 import { libraryFileMimeTypes, libraryKinds, libraryTopics, maxLibraryFileBytes } from '../library/model'
 import { lockResources, recordID, rejectArchiveReferences } from './archiveReferences'
-import { isAdmin } from './roles'
+import { canEdit, isAdmin } from './roles'
 
 const publicResources = { visibility: { equals: 'public' } }
 
 function invalid(message: string): never {
   throw new APIError(message, 400, null, true)
+}
+
+async function normalizeTopic(req: PayloadRequest, topicRef: unknown, legacyCode: unknown) {
+  if (topicRef === undefined && legacyCode === undefined) return {}
+  if (legacyCode != null && !libraryTopics.some((topic) => topic.value === legacyCode)) {
+    invalid('请选择有效的科研主题。')
+  }
+  if (topicRef === null || (topicRef === undefined && legacyCode === null)) {
+    if (legacyCode != null) invalid('新旧主题字段指向不同的主题。')
+    return { topicRef: null, topic: null }
+  }
+
+  const { docs: [topic] } = await req.payload.find({
+    collection: 'library-topics',
+    req,
+    overrideAccess: false,
+    where: topicRef === undefined
+      ? { legacyCode: { equals: legacyCode } }
+      : { id: { equals: recordID(topicRef) } },
+    depth: 0,
+    limit: 1,
+  })
+  if (!topic) invalid('请选择有效的科研主题。')
+  const mirror = topic.legacyCode ?? null
+  if (legacyCode !== undefined && legacyCode !== mirror) {
+    invalid('新旧主题字段指向不同的主题。')
+  }
+  return { topicRef: topic.id, topic: mirror }
 }
 
 function validateTextFile(data: Buffer) {
@@ -51,7 +79,10 @@ export const Library: CollectionConfig = {
       const id = 'id' in args ? args.id : undefined
       if (operation !== 'create' && id == null) invalid('请逐条编辑馆藏。')
 
-      const { title, body, kind, topic, externalUrl, visibility } = args.data
+      const { title, body, kind, topic, topicRef, externalUrl, visibility } = args.data
+      if (operation === 'create' && (kind === 'file' || req.file) && !canEdit(req.user)) {
+        throw new Forbidden(req.t)
+      }
       if (visibility !== undefined && visibility !== 'internal' && !isAdmin(req.user)) {
         throw new Forbidden(req.t)
       }
@@ -59,7 +90,7 @@ export const Library: CollectionConfig = {
         invalid('请填写条目标题。')
       }
       const data: Record<string, unknown> = Object.fromEntries(
-        Object.entries({ title: typeof title === 'string' ? title.trim() : title, body, kind, topic, externalUrl, visibility })
+        Object.entries({ title: typeof title === 'string' ? title.trim() : title, body, kind, externalUrl, visibility })
           .filter(([, value]) => value !== undefined),
       )
       args.data = data
@@ -72,9 +103,11 @@ export const Library: CollectionConfig = {
         const resourceID = recordID(id)
         await lockResources(req, [resourceID])
         if (visibility === 'public') await rejectArchiveReferences(req, resourceID, true)
+        Object.assign(data, await normalizeTopic(req, topicRef, topic))
         return
       }
       data.author = req.user.id
+      Object.assign(data, await normalizeTopic(req, topicRef, topic))
       if (kind !== 'file') {
         if (file) invalid('只有附件条目可以上传文件。')
         return
@@ -142,7 +175,8 @@ export const Library: CollectionConfig = {
   fields: [
     { name: 'title', label: '标题', type: 'text', required: true, maxLength: 200 },
     { name: 'kind', label: '类型', type: 'select', required: true, options: [...libraryKinds] },
-    { name: 'topic', label: '主题', type: 'select', required: true, options: [...libraryTopics] },
+    { name: 'topicRef', label: '主题', type: 'relationship', relationTo: 'library-topics', index: true },
+    { name: 'topic', type: 'select', options: [...libraryTopics], admin: { disabled: true } },
     { name: 'body', label: '正文', type: 'textarea' },
     { name: 'externalUrl', label: '网址', type: 'text', maxLength: 2048 },
     { name: 'author', label: '收录人', type: 'relationship', relationTo: 'users', index: true, admin: { readOnly: true } },

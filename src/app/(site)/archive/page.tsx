@@ -80,8 +80,13 @@ export default async function ArchivePage({ searchParams }: { searchParams: Prom
     <section className="group-archive" aria-labelledby="archive-title">
       <header className="archive-mast">
         <h1 id="archive-title">组内档案</h1>
-        {['admin', 'editor'].includes(user.role) &&
-          <a className="text-link archive-manage" href="/admin/collections/archives">管理档案 <span aria-hidden="true">↗</span></a>}
+        {['admin', 'editor'].includes(user.role) && (
+          <div className="archive-manage">
+            <a className="text-link" href="/admin/collections/resources/create">上传原件 <span aria-hidden="true">↗</span></a>
+            {' · '}
+            <a className="text-link" href="/admin/collections/archives">管理档案 <span aria-hidden="true">↗</span></a>
+          </div>
+        )}
         <nav className="archive-switch" aria-label="档案分类">
           <a href="/archive?view=meetings" aria-current={!albums ? 'page' : undefined}>组会记录</a>
           <a href="/archive?view=albums" aria-current={albums ? 'page' : undefined}>活动相册</a>

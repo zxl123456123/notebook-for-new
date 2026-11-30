@@ -1,10 +1,31 @@
-import { libraryKinds, libraryTopics } from '@/library/model'
+import { libraryKinds } from '@/library/model'
 import type { Resource, User } from '@/payload-types'
 import { notFound, redirect } from 'next/navigation'
+import type { Where } from 'payload'
 import { getSiteSession } from '../session'
+import { libraryID, type LibraryTopicOption } from './search'
 
-export function topicLabel(value: Resource['topic']) {
-  return libraryTopics.find((topic) => topic.value === value)?.label
+type SiteSession = Awaited<ReturnType<typeof getSiteSession>>
+
+export async function readLibraryTopics({ payload, user }: SiteSession): Promise<LibraryTopicOption[]> {
+  const { docs } = await payload.find({
+    collection: 'library-topics',
+    select: { name: true, legacyCode: true },
+    sort: ['name', 'id'],
+    overrideAccess: false,
+    user,
+    pagination: false,
+    depth: 0,
+  })
+  return docs
+}
+
+export function topicID(value: Resource['topicRef']) {
+  return typeof value === 'object' ? value?.id : value ?? undefined
+}
+
+export function topicLabel(value: Resource['topicRef'], topics: LibraryTopicOption[]) {
+  return topics.find(topic => topic.id === topicID(value))?.name
 }
 
 export function kindLabel(value: Resource['kind']) {
@@ -16,20 +37,24 @@ export function canEditResource(resource: Resource, user: User | null) {
   return Boolean(user && (user.role === 'admin' || (resource.visibility === 'internal' && authorId === user.id)))
 }
 
-export async function readResource(id: string, editing = false) {
-  if (!/^[1-9]\d{0,9}$/.test(id) || Number(id) > 2147483647) notFound()
-
-  const { payload, user } = await getSiteSession()
-  if (editing && !user) redirect(`/login?next=${encodeURIComponent(`/library/${id}/edit`)}`)
+export async function findResource({ payload, user }: SiteSession, id: number, filters: Where[] = []) {
   const { docs: [resource] } = await payload.find({
     collection: 'resources',
-    where: { id: { equals: Number(id) } },
+    where: { and: [{ id: { equals: id } }, ...filters] },
     overrideAccess: false,
     user,
     limit: 1,
     depth: 0,
   })
+  return resource
+}
 
+export async function readResource(id: string, editing = false) {
+  const numberID = libraryID(id)
+  if (!numberID) notFound()
+  const session = await getSiteSession()
+  if (editing && !session.user) redirect(`/login?next=${encodeURIComponent(`/library/${id}/edit`)}`)
+  const resource = await findResource(session, numberID)
   if (!resource) notFound()
-  return { resource, user }
+  return { resource, session }
 }
