@@ -1,0 +1,23 @@
+[Unit]
+Description=Notebook website (@INSTANCE@)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=@SITE_USER@
+WorkingDirectory=/srv/@INSTANCE@/current/app
+EnvironmentFile=/etc/@INSTANCE@/app.env
+Environment=NODE_ENV=production
+Environment=NEXT_TELEMETRY_DISABLED=1
+Environment=PATH=/srv/@INSTANCE@/current/app/runtime/bin:/usr/bin:/bin
+ExecStart=/srv/@INSTANCE@/current/app/runtime/bin/node node_modules/next/dist/bin/next start -H 127.0.0.1 -p ${PORT}
+Restart=on-failure
+SuccessExitStatus=143
+RestartSec=5
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

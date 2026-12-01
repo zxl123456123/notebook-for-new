@@ -1,75 +1,43 @@
 # 堵威课题组网站
 
-默认首页展示团队、研究方向和代表成果，首屏插画可切换为可拖动的目标函数曲面和等高线。启用研究成果发布模式后，首页改为可按方向筛选的论文列表。科研资料用于查找资料、写笔记、收藏网址和保存文件。资料按论文写作、科研方法、组会报告、入组指南、工具与模板、组内生活六个主题组织。成员在页面上保存后，同组账号可以在其他浏览器中检索和阅读。页面排版及前后端取舍见[设计与验收记录](docs/current/group-library/README.md)。
+课题组成员在这里查指南、写科研笔记、收藏网址、阅读组会材料。公开页面展示团队与研究方向。应用使用 Next.js、Payload 和 PostgreSQL，附件保存在私有目录，下载时按当前账号权限检查。
 
-研究方向与论文可在后台独立更新和发布。首页以中文短题展示全部已发布论文，点选彩色方向标签可筛选，再点或按 Esc 恢复全部。「团队与研究」里的论文目录保留正式题名，并列出方向、期刊或会议及年份。[本机新版首页](http://127.0.0.1:3367/) · [论文目录](http://127.0.0.1:3367/about#work) · [首批验收记录](docs/archive/2026-12-01/site-control-refinement-l1/impl_report_r1.md)。新环境默认沿用原目录，启用新栏目之前请完成迁移、草稿预填及发布核对，详见[维护与切换步骤](docs/current/group-library/home-research-showcase/README.md#管理与上线)。
-
-## 本机 UI 预览
-
-| 版本 | 预览 |
+| 页面 | 可进行的操作 |
 | --- | --- |
-| 第一版 · 手稿插画与主题入口 | [3299](http://127.0.0.1:3299/) |
-| 第二版 · 深色交互地形 | [3300](http://127.0.0.1:3300/) |
-| 第三版 · 暖纸色首页与科研资料 | [3301](http://127.0.0.1:3301/) |
-| 第四版 · 论文目录与按需加载的交互地形 | [首页](http://127.0.0.1:3302/) · [代表作](http://127.0.0.1:3302/about#work) |
-| 第五版 · 桌面紧凑首屏与代表作目录 | [首页](http://127.0.0.1:3311/) · [代表作](http://127.0.0.1:3311/about#work) |
-| 科研资料与毕业去向 | [资料页](http://127.0.0.1:3321/library) · [3D 地球](http://127.0.0.1:3321/alumni) |
-| 组内档案与科研指南 | [组会与相册](http://127.0.0.1:3324/archive) · [指南目录](http://127.0.0.1:3324/guides) · [桌面截图](docs/archive/2026-11-29/group-library/archive-guides-desktop/impl_report_r1.md) |
-| 研究方向与论文目录 · L1 | [研究方向](http://127.0.0.1:3367/) · [论文目录](http://127.0.0.1:3367/about#work) |
+| `/`、`/about` | 阅读团队介绍和成果。发布模式首页支持按方向筛选论文。完整目录保留正式题名。 |
+| `/library` | 按主题、类型或正文查找馆藏。成员可收录笔记、收藏网址，也可编辑自己的组内条目。文件由编辑或管理员从后台上传，单件上限 20 MiB。 |
+| `/archive` | 成员可浏览组会记录、原件与相册。编辑在后台关联已有馆藏。 |
+| `/guides`、`/admin` | 读者按权限检索指南与附件，编辑保存草稿、管理员审核发布。 |
+| `/alumni` | 浏览六座城市的十条示例去向，单位与岗位均为虚构。 |
 
-| 入口 | 用途 |
+新环境默认使用原有成果目录。启用论文发布模式前，先迁移、预填并审核发布内容。见[研究方向维护与切换](docs/current/group-library/home-research-showcase/README.md#管理与上线)。
+
+## 本地快速启动
+
+准备 Node.js 22.23.5 或 [engines](package.json) 支持的其他版本、npm、独立 PostgreSQL 17 数据库和可写的私有附件目录。数据库账号需有本库的迁移权限。
+
+1. 将 [.env.example](.env.example) 复制为根目录的 `.env`，填写 `DATABASE_URL`、`PRIVATE_UPLOAD_DIR` 和 `PAYLOAD_SECRET`。可用 `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"` 在本机生成密钥，单独保管。
+2. 在项目根目录执行 `npm ci` 和 `npm run payload -- migrate`。
+3. 首次建站时，在本地终端设置 `GUIDES_ADMIN_EMAIL` 与 `GUIDES_ADMIN_PASSWORD`（至少 12 个字符），执行 `npm run bootstrap:admin` 后移除这两项。账号库为空时才会建立首位管理员，后续账号由管理员在后台创建。当前没有邮件投递服务。
+4. 执行 `npm run dev -- --hostname 127.0.0.1`，打开 [本地首页](http://127.0.0.1:3000/)。检查本地生产构建时，改为先执行 `npm run build`，再执行 `npm run start -- --hostname 127.0.0.1`。
+
+## 目录与维护入口
+
+| 路径 | 归属 |
 | --- | --- |
-| `/`、`/about` | 团队首页、导师与研究；发布模式提供研究方向筛选和正式题名目录 |
-| `/alumni` | 拖动地球或选城市查看示例单位、岗位方向和毕业年份。六座城市共十条虚构记录 |
-| `/library`、`/library/[id]` | 主题目录、类型与正文检索、阅读与下载 |
-| `/library/new`、`/library/[id]/edit` | 成员收录、修改自己的组内资料；可保存 Markdown、网址及 20 MiB 以内的支持格式文件 |
-| `/guides`、`/admin` | 阅读正式指南；后台账号管理、指南发布和公开馆藏管理 |
+| [src/](src/) · [public/](public/) | 页面、后台集合与权限、数据库迁移，以及随站公开的静态资源。 |
+| [scripts/](scripts/) · [tests/](tests/) · [examples/](examples/) | 初始化脚本、写入型 HTTP 集成测试、可公开分发的指南与 PDF 样例。 |
+| [prototypes/](prototypes/) · [历史预览索引](docs/archive/previews.md) | 可单独运行的早期原型与历次 UI 验收入口。本机私有原型材料位于已忽略的 `work/private-archive/`。 |
+| [架构与数据边界](docs/architecture.md) · [数据模型](docs/data-model.md) | 设计依据与阶段目标，落地情况按相应任务验收记录核对。 |
+| [当前任务](docs/current/) · [历史归档](docs/archive/) | 开发任务与已有验收证据。 |
+| [ops/](ops/) · [单机部署](docs/operations/deploy.md) · [备份与恢复](docs/operations/recovery.md) | 制作发行包、从现有站点留存第一份备份、取回到维护者电脑，以及在独立目标恢复。 |
+| [团队协作与交接](docs/operations/team.md) · [持续集成](.github/workflows/ci.yml) | 开发环境、账号交接、发布职责和隔离回归。 |
 
-成员在 `/archive` 按年查看组会。最新一场默认展开，打开附件后可返回原场次。活动相册支持按钮和左右键翻页、Esc 关闭。科研指南可按标题或正文搜索，进入单篇后用章节侧栏定位，返回时保留查询和页码。编辑在后台按展示顺序引用已有条目；使用中的原件需先解除引用再删除。团队介绍由后台「公开团队资料」维护，编辑拟稿、管理员发布。
+## 验证入口
 
-早期本机目录查询原型位于 `work/du-group-studio`，由独立的本机档案服务读取材料。
+- 运行 `npm run typecheck` 检查类型。
+- 在准备好生产构建和回环 PostgreSQL 17 空测试库的 Linux 环境，运行 [ops/ci/check.sh](ops/ci/check.sh) 可依次检查旧模式和发布模式。[环境参数](docs/operations/team.md#双模式回归)
+- 在自己的临时测试站设置 `GUIDES_TEST_BASE_URL`、`GUIDES_ADMIN_EMAIL` 和 `GUIDES_ADMIN_PASSWORD`，再运行 `node --test --test-concurrency=1 tests/archive-profile.integration.mjs tests/guides.integration.mjs tests/library.integration.mjs`。三套测试会创建账号、修改内容和文件。其中的团队资料测试使用默认的 legacy 展示模式。
+- 运行 `node --test prototypes/du-group-studio/archive.test.cjs prototypes/du-group-studio/assistant-query.test.cjs` 验证独立原型的目录浏览和组会查询。原型启动与材料目录见[目录映射](docs/data-model.md#目录映射与后续持久导入)。
 
-## 启动
-
-使用 Node.js 22.23.5 或项目 engines 中的兼容版本、npm 和 PostgreSQL。准备一个专用于本站的空数据库，账号需能在该库执行迁移。已验版本为 PostgreSQL 17.12。应用和数据库使用同一套环境配置。
-
-1. 复制 `.env.example` 为项目根目录的 `.env`，填写真实的 `DATABASE_URL`。运行 `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"` 生成本站的 `PAYLOAD_SECRET`。保管好该密钥。
-2. 将 `PRIVATE_UPLOAD_DIR` 指向专用的可写持久目录。附件仅通过应用按当前权限提供，部署时请保留该目录的内容。
-3. 在仓库根目录运行以下命令。开发模式同样需要先执行迁移。
-
-```sh
-npm ci
-npm run payload -- migrate
-```
-
-4. 首次在本机设置环境变量 `GUIDES_ADMIN_EMAIL`、`GUIDES_ADMIN_PASSWORD`（至少 12 个字符），运行 `npm run bootstrap:admin`，然后从环境中移除这两项。脚本只在账号库为空时创建首位管理员。日后由管理员在后台管理账号。
-5. 本地开发运行 `npm run dev -- --hostname 127.0.0.1`。生产模式验证运行以下命令。
-
-```sh
-npm run build
-npm run start -- --hostname 127.0.0.1
-```
-
-默认端口为 3000。打开 `/` 进入团队首页，`/guides` 阅读和搜索，`/login` 登录，`/admin` 管理内容。管理员在后台的用户集合创建 editor（编辑）与 member（成员）账号。当前没有邮件投递服务，邀请和密码重置邮件未接通。
-
-## 保存一条论文写作技巧
-
-成员进入「科研资料」，点击「收录资源」，选择「笔记」和「论文写作」，填写标题与正文后保存。换一个成员账号，按正文用词检索，应能读到同一条记录。收录网址和文件使用同一个入口；文件的下载权限跟随资料条目。
-
-## 发出第一篇组内指南
-
-1. 编辑登录后台，在「附件」上传 [组会准备单](examples/first-meeting/meeting-notes.pdf)。每个附件属于一篇指南，首版接受 20 MiB 以内的 PDF。
-2. 新建指南，标题填「第一次组会怎么准备」，将 [指南正文](examples/first-meeting/guide.md) 粘贴到正文栏。可见性选「组内」，选择已上传的 PDF，保存草稿。
-3. 管理员登录后台，打开该草稿，核对内容和附件，点击「发布修改」。
-4. 成员通过书桌进入科研指南，搜索正文中的「种群规模」，打开结果和附件。访客只能看到已发布的公开指南。
-5. 编辑可以继续保存修订草稿。管理员撤回发布后，读者下次搜索、打开原指南或请求原下载链接时，均无法再取得已撤回的内容。
-
-## 验证与恢复
-
-`npm run typecheck` 检查类型。`node --test work/du-group-studio/archive.test.cjs work/du-group-studio/assistant-query.test.cjs` 运行原型回归。
-
-`npm run test:guides` 连接正在运行的**专用本机测试站点**。运行前在当前终端设置 `GUIDES_TEST_BASE_URL`、`GUIDES_ADMIN_EMAIL`、`GUIDES_ADMIN_PASSWORD`。测试会创建带随机后缀的账号和草稿，发布并撤回该测试指南，保留测试数据以供检查。测试覆盖成员/访客、草稿修订、中文正文搜索、附件原始字节和撤回后的旧链接。
-
-在相同的专用测试环境下运行 `node --test --test-concurrency=1 tests/library.integration.mjs tests/archive-profile.integration.mjs` 可验证共享馆藏、受限相册和团队发布流程。
-
-备份时暂停站点写入，将数据库和整个私有附件目录作为同一批次保存，并单独妥善保管运行密钥。物理备份需干净关闭 PostgreSQL 并复制完整数据目录，恢复实例使用相同 PostgreSQL 主版本及兼容平台。逻辑备份可以使用 `pg_dump -Fc` 和 `pg_restore`。在新库和新的私有目录恢复后，用原有成员账号核对可见指南、附件哈希及访客访问结果，再切换站点连接。
+指南发布和撤回可用[第一次组会指南](examples/first-meeting/guide.md)与[附件](examples/first-meeting/meeting-notes.pdf)演练，步骤见[维护者手册](docs/operations/team.md#内容验收)。

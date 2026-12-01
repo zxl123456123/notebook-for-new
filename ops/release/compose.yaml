@@ -1,0 +1,42 @@
+services:
+  db:
+    image: ${PG_IMAGE:?set the verified PostgreSQL 17 image}
+    pull_policy: never
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${PG_DATABASE:?}
+      POSTGRES_USER: ${PG_USER:?}
+      POSTGRES_PASSWORD_FILE: /run/secrets/pg-password
+    secrets: [pg-password]
+    volumes:
+      - type: bind
+        source: ${PG_DATA_DIR:?set an absolute dedicated directory}
+        target: /var/lib/postgresql/data
+        bind: { create_host_path: false }
+    ports:
+      - "127.0.0.1:${PG_PORT:?}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+  proxy:
+    image: ${NGINX_IMAGE:?set the verified Nginx image}
+    pull_policy: never
+    restart: unless-stopped
+    # The existing natively hosted Next.js process listens on the host loopback.
+    network_mode: host
+    environment:
+      APP_PORT: ${APP_PORT:?}
+      PROXY_BIND: ${PROXY_BIND:-127.0.0.1}
+      PROXY_PORT: ${PROXY_PORT:?}
+      NGINX_ENVSUBST_FILTER: '^(APP_PORT|PROXY_BIND|PROXY_PORT)$$'
+    volumes:
+      - type: bind
+        source: ./nginx.conf.template
+        target: /etc/nginx/templates/default.conf.template
+        read_only: true
+        bind: { create_host_path: false }
+secrets:
+  pg-password:
+    file: ${PG_PASSWORD_FILE:?}

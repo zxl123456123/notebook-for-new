@@ -1,0 +1,49 @@
+name: Portal checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  portal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: notebook_ci_portal
+          POSTGRES_USER: notebook_test
+          POSTGRES_PASSWORD: synthetic_ci_password
+        ports:
+          - 127.0.0.1:55432:5432
+        options: >-
+          --health-cmd "pg_isready -U notebook_test -d notebook_ci_portal"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgresql://notebook_test:synthetic_ci_password@127.0.0.1:55432/notebook_ci_portal
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22.23.5
+          cache: npm
+      - run: npm ci
+      - name: Check production types and build
+        env:
+          PAYLOAD_SECRET: synthetic-build-secret-for-disposable-postgres
+          PRIVATE_UPLOAD_DIR: ${{ runner.temp }}/portal-build-uploads
+        run: |
+          npx --no-install next typegen
+          npm run typecheck
+          npm run build
+      - name: Test legacy and published modes
+        run: bash ops/ci/check.sh
