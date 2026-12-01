@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { getPublicResearchDirections, getPublicWorks, publishedResearchEnabled } from '../components/research-catalog'
+import { ResearchPaperTable } from '../components/research-paper-table'
 import '../components/research-showcase.css'
 import { ResearchDirections } from '../components/research-directions'
 import { affiliation, facultyPage, getPublicTeam, publicUrl } from '../components/team-profile'
@@ -14,12 +15,6 @@ export default async function AboutPage() {
     modern ? getPublicResearchDirections() : [],
     modern ? getPublicWorks() : [],
   ])
-  const directionNames = new Map<number, string[]>()
-  for (const direction of directions) {
-    for (const work of direction.works) {
-      directionNames.set(work.id, [...(directionNames.get(work.id) || []), direction.title])
-    }
-  }
   return (
     <article className="team-about" aria-labelledby="about-title">
       <header className="about-intro">
@@ -29,21 +24,19 @@ export default async function AboutPage() {
       </header>
       <div className="about-layout">
         <nav className="about-index" aria-label="本页章节">
-          <a href="#work">代表作</a>
+          <a href="#work">{modern ? '论文目录' : '代表作'}</a>
           <a href="#research">研究方向</a>
           <a href="#people">导师与成员</a>
         </nav>
         <div className="about-sections">
           {modern ? <>
-            <section id="work" aria-labelledby="catalog-title">
-              <div className="rs-directory-head"><h2 id="catalog-title">代表作</h2><span>{papers.length} 项成果</span></div>
-              {papers.length ? <ol className="rs-catalog">{papers.map(paper => (
-                <li key={paper.id}>
-                  <small>{[paper.year, paper.venue, ...(directionNames.get(paper.id) || [])].filter(Boolean).join(' · ')}</small>
-                  <p>{paper.url ? <a href={paper.url} dir="auto">{paper.title}</a> : paper.title}</p>
-                  {paper.summary && <p>{paper.summary}</p>}
-                </li>
-              ))}</ol> : <p>暂无已发布成果。</p>}
+            <section id="work" className="rs-catalog" aria-labelledby="catalog-title">
+              <h2 id="catalog-title" className="rs-heading">论文目录</h2>
+              <div className="rs-library">
+                {papers.length > 0 ? (
+                  <ResearchPaperTable papers={papers} directions={directions} caption="论文目录" formalTitle />
+                ) : <p className="rs-empty">暂无已发布成果。</p>}
+              </div>
             </section>
             <section id="research" className="rs-about-directions" aria-labelledby="catalog-directions-title">
               <h2 id="catalog-directions-title">研究方向</h2>

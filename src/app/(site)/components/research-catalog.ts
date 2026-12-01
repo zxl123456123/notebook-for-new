@@ -15,7 +15,6 @@ export type ShowcaseWork = {
   shortTitle: string
   year: string
   venue: string
-  summary: string
   url?: string
   draftOnly: boolean
 }
@@ -24,19 +23,26 @@ export type ShowcaseDirection = {
   id: number
   title: string
   summary: string
-  featuredCount: number
+  tone: 'green' | 'blue' | 'purple' | 'amber' | 'teal' | 'slate'
   works: ShowcaseWork[]
 }
+
+const importedTones = new Map<string, ShowcaseDirection['tone']>([
+  ['direction:evolution', 'green'],
+  ['direction:scale', 'blue'],
+  ['direction:robustness', 'purple'],
+  ['direction:process', 'amber'],
+])
+const customTones = ['teal', 'slate'] as const
 
 function toWork(row: ResearchWork, draftOnly = false): ShowcaseWork {
   return {
     id: row.id,
     title: row.title || '待填写题名',
     shortTitle: row.shortTitle?.trim() || row.title || '待填写题名',
-    summary: row.summary?.trim() || '',
     year: String(row.year ?? ''),
     venue: row.venue?.trim() || '',
-    url: publicUrl(row.url),
+    url: draftOnly ? undefined : publicUrl(row.url),
     draftOnly,
   }
 }
@@ -49,13 +55,13 @@ function toDirection(row: ResearchDirection, papers: Map<number, ShowcaseWork>):
   const works = (row.entries || []).flatMap(entry => {
     const id = workId(entry)
     const work = id == null ? undefined : papers.get(id)
-    return work ? [{ ...work, summary: entry.summaryOverride?.trim() || work.summary }] : []
+    return work ? [work] : []
   })
   return {
     id: row.id,
     title: row.title || '待命名方向',
     summary: row.summary || '',
-    featuredCount: Number(row.featuredCount) === 3 ? 3 : 2,
+    tone: importedTones.get(row.sourceKey ?? '') ?? customTones[row.id % customTones.length],
     works,
   }
 }

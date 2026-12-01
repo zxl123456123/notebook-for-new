@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>堵威课题组 · 研究方向与论文</title>
+<style>
+:root {
+  color-scheme: light;
+  --canvas: #f7f8f8;
+  --surface: #fff;
+  --ink: #242c30;
+  --secondary: #546168;
+  --line: #dee3e5;
+  --hairline: #e9edef;
+  --focus: #326752;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--canvas); color: var(--ink); font: 400 .875rem/1.5 var(--sans); }
+.frame { width: min(65rem, calc(100% - 3rem)); margin-inline: auto; }
+header { background: var(--surface); border-bottom: 1px solid var(--line); }
+.bar { display: flex; align-items: center; justify-content: space-between; min-height: 3.25rem; gap: 1rem; }
+.brand { color: #2e433a; font: 650 .9375rem/1.4 var(--sans); white-space: nowrap; }
+nav { display: flex; align-self: stretch; gap: 1.3rem; }
+nav a { display: inline-flex; align-items: center; position: relative; font-size: .8125rem; color: var(--secondary); text-decoration: none; }
+nav a[aria-current] { color: #27523e; font-weight: 600; }
+nav a[aria-current]::after { content: ""; position: absolute; inset: auto 0 0; height: 2px; background: currentColor; border-radius: 2px 2px 0 0; }
+main { padding-block: 2rem 4rem; }
+h1 { font: 600 1.375rem/1.35 var(--sans); letter-spacing: -.025em; margin: 0 0 1rem; }
+.library { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.directions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 12px 16px; }
+.direction {
+
+  display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; padding: 2px 0;
+  color: var(--ink); font: 400 .8125rem/1.35 var(--sans); cursor: pointer; border-radius: 7px;
+}
+[data-id="1"] { --mark: #477154; --wash: #eaf3ed; --label: #325a40; }
+[data-id="2"] { --mark: #4c6f9b; --wash: #eaf1fc; --label: #345683; }
+[data-id="3"] { --mark: #785a90; --wash: #f2ebf7; --label: #64477c; }
+[data-id="4"] { --mark: #96662d; --wash: #f9efde; --label: #74501f; }
+.topic-badge {
+  display: inline-block;
+  margin: 2px 4px 2px 0;
+  padding: 2px 7px;
+  border-radius: 5px;
+  color: var(--label);
+  background: var(--wash);
+  font: 500 .75rem/1.5 var(--sans);
+  white-space: nowrap;
+}
+.with-topics thead th:first-child { width: 44%; }
+.with-topics thead th:nth-child(2) { width: 15%; }
+.with-topics thead th:nth-child(3) { width: 33%; }
+.chip { display: inline-flex; align-items: center; gap: 7px; border: 1px solid #c9d1d4; border-radius: 6px; min-height: 28px; padding: 3px 10px; background: var(--surface); }
+.chip i { display: block; position: relative; flex: none; width: 9px; height: 9px; border-radius: 3px; background: var(--mark); }
+.direction .chip { color: var(--label); background: var(--wash); border-color: transparent; }
+.direction[aria-pressed=true] .chip { border-color: var(--mark); box-shadow: inset 0 0 0 .5px var(--mark); }
+.direction[aria-pressed=true] i::after { content: ""; position: absolute; width: 4px; height: 2px; left: 2px; top: 2px; border-left: 1.4px solid white; border-bottom: 1.4px solid white; transform: rotate(-45deg); }
+table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+th,td { text-align: left; vertical-align: middle; font-weight: 400; overflow-wrap: anywhere; }
+thead th { padding: 8px 10px; background: #f2f4f5; color: #526068; border-block: 1px solid var(--line); font: 500 .75rem/1.35 var(--sans); }
+thead th:first-child { width: 47%; } thead th:nth-child(2) { width: 44%; }
+thead th:last-child,.year { text-align: right; }
+thead th:first-child,tbody th { padding-left: 18px; }
+thead th:last-child,.year { padding-right: 18px; }
+tbody th,tbody td { padding-block: 10px; font-size: .8125rem; line-height: 1.5; }
+tbody th { padding-right: 16px; }
+tbody td { padding-left: 10px; }
+tbody tr+tr > * { border-top: 1px solid var(--hairline); }
+tbody a { color: #2e493e; font: 500 .875rem/1.5 var(--sans); text-decoration: underline; text-decoration-color: #a2b5aa; text-decoration-thickness: 1px; text-underline-offset: .23em; }
+cite { font: normal .8125rem/1.5 var(--sans); color: var(--secondary); }
+.year { color: var(--secondary); font-size:.75rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#catalog thead th { border-top: 0; }
+#catalog thead th:first-child { border-top-left-radius: 10px; }
+#catalog thead th:last-child { border-top-right-radius: 10px; }
+tbody tr:last-child th { border-bottom-left-radius: 10px; }
+tbody tr:last-child .year { border-bottom-right-radius: 10px; }
+.mobile-label { display: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media(hover:hover) {
+  nav a:hover { color: var(--ink); }
+  .direction:hover .chip { border-color: var(--mark); background: var(--wash); }
+  tbody tr:hover > * { background: #f7f9f8; }
+  tbody a:hover { color: #1d4b35; text-decoration-color: currentColor; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .chip { transition: background-color 140ms, border-color 140ms, transform 230ms cubic-bezier(.18,1.45,.3,1); }
+  .direction:active .chip { transform: scale(.97); }
+}
+@media(max-width:700px) {
+  .frame { width: calc(100% - 2rem); }
+  main { padding-block: 1.5rem 3rem; } h1 { font-size: 1.25rem; margin-bottom: .75rem; }
+  .bar { min-height: 3rem; }
+  nav { gap: 1rem; }
+  .directions { gap: 0 6px; padding: 6px 12px; }
+  .direction { min-height: 44px; }
+  .chip { padding-inline: 8px; }
+  table,tbody { display: block; }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #directions table { border-top: 1px solid var(--line); }
+  tbody tr { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: baseline; gap: 4px 8px; padding: 12px 14px; }
+  tbody tr+tr { border-top: 1px solid var(--hairline); }
+  tbody tr > th,tbody tr > td { padding: 0; }
+  tbody tr+tr > * { border: 0; }
+  tbody th { grid-row: 1; grid-column: 1; }
+  tbody a { display: inline-block; padding-block: 2px; }
+  .year { grid-column: 2; grid-row: 1; }
+  .journal { grid-column: 1/-1; grid-row: 2; }
+  .with-topics tbody th { grid-column: 1/-1; }
+  .with-topics .topics { grid-column: 1; grid-row: 2; }
+  .with-topics .year { grid-column: 2; grid-row: 2; align-self: center; }
+  .with-topics .journal { grid-row: 3; }
+  .topic-badge { margin-block: 0; }
+  .mobile-label { display: inline; margin-right: .5em; color: var(--secondary); font-size: .75rem; }
+  cite { font-size: .8125rem; }
+}
+@media(max-width:480px) {
+  .directions { display: grid; grid-template-columns: max-content max-content; column-gap: 10px; }
+  .direction { justify-self: start; }
+}
+@media(pointer:coarse) { .direction { min-height: 44px; } }
+@media(forced-colors:active) {
+  .chip i { background: ButtonText; }
+  .direction[aria-pressed=true] .chip { outline: 2px solid Highlight; outline-offset: -2px; }
+  .direction[aria-pressed=true] i::after { border-color: Canvas; }
+}
+</style>
+</head>
+<body>
+<header><div class="bar frame"><strong class="brand">堵威课题组</strong><nav aria-label="页面"><a href="#directions">研究方向</a><a href="#catalog">论文目录</a></nav></div></header>
+<main class="frame">
+<section id="directions">
+  <h1>研究方向</h1>
+  <div class="library">
+    <div class="directions" role="group" aria-label="按研究方向筛选"><button class="direction" type="button" data-id="1" aria-pressed="false" aria-controls="topic-results"><span class="chip"><i aria-hidden="true"></i><span>进化计算</span></span></button><button class="direction" type="button" data-id="2" aria-pressed="false" aria-controls="topic-results"><span class="chip"><i aria-hidden="true"></i><span>大规模优化</span></span></button><button class="direction" type="button" data-id="3" aria-pressed="false" aria-controls="topic-results"><span class="chip"><i aria-hidden="true"></i><span>鲁棒优化</span></span></button><button class="direction" type="button" data-id="4" aria-pressed="false" aria-controls="topic-results"><span class="chip"><i aria-hidden="true"></i><span>工业过程优化</span></span></button></div>
+    <div id="topic-results"><div id="unfiltered"><table class="with-topics"><caption class="sr">全部方向论文</caption><thead><tr><th scope="col">论文</th><th scope="col">方向</th><th scope="col">期刊</th><th scope="col">年份</th></tr></thead><tbody><tr><th scope="row"><a href="https://doi.org/10.1109/TEVC.2025.3622888" target="_blank" rel="noopener noreferrer">重叠变量的学习型分解</a></th><td class="topics"><span class="topic-badge" data-id="2">大规模优化</span></td><td class="journal"><span class="mobile-label" aria-hidden="true">期刊</span><cite>IEEE Transactions on Evolutionary Computation</cite></td><td class="year">2026</td></tr><tr><th scope="row"><a href="https://doi.org/10.1109/TAI.2024.3444736" target="_blank" rel="noopener noreferrer">汽油调合调度</a></th><td class="topics"><span class="topic-badge" data-id="4">工业过程优化</span></td><td class="journal"><span class="mobile-label" aria-hidden="true">期刊</span><cite>IEEE Transactions on Artificial Intelligence</cite></td><td class="year">2025</td></tr><tr><th scope="row"><a href="https://doi.org/10.1109/TAI.2024.3373391" target="_blank" rel="noopener noreferrer">大规模全局优化的组合分解</a></th><td class="topics"><span class="topic-badge" data-id="2">大规模优化</span></td><td class="journal"><span class="mobile-label" aria-hidden="true">期刊</span><cite>IEEE Transactions on Artificial Intelligence</cite></td><td class="year">2024</td></tr><tr><th scope="row"><a href="https://doi.org/10.1109/TETCI.2024.3369710" target="_blank" rel="noopener noreferrer">两阶段搜索鲁棒解</a></th><td class="topics"><span class="topic-badge" data-id="3">鲁棒优化</span></td><td class="journal"><span class="mobile-label" aria-hidden="true">期刊</span><cite>IEEE Transactions on Emerging Topics in Computational Intelligence</cite></td><td class="year">2024</td></tr><tr><th scope="row"><a href="https://doi.org/10.1109/TETCI.2024.3353590" target="_blank" rel="noopener noreferrer">大规模原油调度</a></th><td class="topics"><span class="topic-badge" data-id="4">工业过程优化</span></td><td class="journal"><span class="mobile-label" aria-hidden="true">期刊</span><cite>IEEE Transactions on Emerging Topics in Computational Intelligence</cite></td><td class="year">2024</td></tr><tr><th scope="row"><a href="https://doi.org/10.1109/TEVC.2022.3218375" target="_blank" rel="noopener noreferrer">可分问题的变量分解</a></th><td class="topics"><span class="topic-badge" data-id="2">大规模优化</span></td><td class="journal"><span class="mobile-label" aria-hidden="true">期刊</span><cite>IEEE Transactions on Evolutionary Computation</cite></td><td class="year">2023</td></tr><tr><th scope="row"><a href="https://doi.org/10.1109/TEVC.2021.3092343" target="_blank" rel="noopener noreferrer">搜索方案的鲁棒区间</a></th><td class="topics"><span class="topic-badge" data-id="3">鲁棒优化</span></td><td class="journal"><span class="mobile-label" aria-hidden="true">期刊</span><cite>IEEE Transactions on Evolutionary Computation</cite></td><td class="year">2022</td></tr><tr><th scope="row"><a href="https://doi.org/10.1021/acs.iecr.0c05416" target="_blank" rel="noopener noreferrer">加氢裂化过程优化</a></th><td class="topics"><span class="topic-badge" data-id="4">工业过程优化</span></td><td class="journal"><span class="mobile-label" aria-hidden="true">期刊</span><cite>Industrial &amp; Engineering Chemistry Research</cite></td><td class="year">2021</td></tr><tr><th scope="row"><a href="https://doi.org/10.1016/j.swevo.2020.100741" target="_blank" rel="noopener noreferrer">多目标优化的路径繁殖算子</a></th><td class="topics"><span class="topic-badge" data-id="1">进化计算</span></td><td class="journal"><span class="mobile-label" aria-hidden="true">期刊</span><cite>Swarm and Evolutionary Computation</cite></td><td class="year">2020</td></tr><tr><th scope="row"><a href="https://doi.org/10.1016/j.ins.2019.03.062" target="_blank" rel="noopener noreferrer">自适应分解进化算法</a></th><td class="topics"><span class="topic-badge" data-id="1">进化计算</span></td><td class="journal"><span class="mobile-label" aria-hidden="true">期刊</span><cite>Information Sciences</cite></td><td class="year">2019</td></tr><tr><th scope="row"><a href="https://doi.org/10.1109/TII.2018.2836189" target="_blank" rel="noopener noreferrer">订单调度中的变量分类</a></th><td class="topics"><span class="topic-badge" data-id="3">鲁棒优化</span></td><td class="journal"><span class="mobile-label" aria-hidden="true">期刊</span><cite>IEEE Transactions on Industrial Informatics</cite></td><td class="year">2019</td></tr><tr><th scope="row"><a href="https://doi.org/10.1109/TCYB.2015.2512942" target="_blank" rel="noopener noreferrer">带脉冲控制的差分进化</a></th><td class="topics"><span class="topic-badge" data-id="1">进化计算</span></td><td class="journal"><span class="mobile-label" aria-hidden="true">期刊</span><cite>IEEE Transactions on Cybernetics</cite></td><td class="year">2017</td></tr></tbody></table></div><section class="paper-panel" id="panel-1" aria-label="进化计算论文" hidden><table><caption class="sr">进化计算论文</caption><thead><tr><th scope="col">论文</th><th scope="col">期刊</th><th scope="col">年份</th></tr></thead><tbody><tr><th scope="row"><a href="https://doi.org/10.1016/j.swevo.2020.100741" target="_blank" rel="noopener noreferrer">多目标优化的路径繁殖算子</a></th><td class="journal"><span class="mobile-label" aria-hidden="true">期刊</span><cite>Swarm and Evolutionary Computation</cite></td><td class="year">2020</td></tr><tr><th scope="row"><a href="https://doi.org/10.1016/j.ins.2019.03.062" target="_blank" rel="noopener noreferrer">自适应分解进化算法</a></th><td class="journal"><span class="mobile-label" aria-hidden="true">期刊</span><cite>Information Sciences</cite></td><td class="year">2019</td></tr><tr><th scope="row"><a href="https://doi.org/10.1109/TCYB.2015.2512942" target="_blank" rel="noopener noreferrer">带脉冲控制的差分进化</a></th><td class="journal"><span class="mobile-label" aria-hidden="true">期刊</span><cite>IEEE Transactions on Cybernetics</cite></td><td class="year">2017</td></tr></tbody></table></section><section class="paper-panel" id="panel-2" aria-label="大规模优化论文" hidden><table><caption class="sr">大规模优化论文</caption><thead><tr><th scope="col">论文</th><th scope="col">期刊</th><th scope="col">年份</th></tr></thead><tbody><tr><th scope="row"><a href="https://doi.org/10.1109/TEVC.2025.3622888" target="_blank" rel="noopener noreferrer">重叠变量的学习型分解</a></th><td class="journal"><span class="mobile-label" aria-hidden="true">期刊</span><cite>IEEE Transactions on Evolutionary Computation</cite></td><td class="year">2026</td></tr><tr><th scope="row"><a href="https://doi.org/10.1109/TAI.2024.3373391" target="_blank" rel="noopener noreferrer">大规模全局优化的组合分解</a></th><td class="journal"><span class="mobile-label" aria-hidden="true">期刊</span><cite>IEEE Transactions on Artificial Intelligence</cite></td><td class="year">2024</td></tr><tr><th scope="row"><a href="https://doi.org/10.1109/TEVC.2022.3218375" target="_blank" rel="noopener noreferrer">可分问题的变量分解</a></th><td class="journal"><span class="mobile-label" aria-hidden="true">期刊</span><cite>IEEE Transactions on Evolutionary Computation</cite></td><td class="year">2023</td></tr></tbody></table></section><section class="paper-panel" id="panel-3" aria-label="鲁棒优化论文" hidden><table><caption class="sr">鲁棒优化论文</caption><thead><tr><th scope="col">论文</th><th scope="col">期刊</th><th scope="col">年份</th></tr></thead><tbody><tr><th scope="row"><a href="https://doi.org/10.1109/TETCI.2024.3369710" target="_blank" rel="noopener noreferrer">两阶段搜索鲁棒解</a></th><td class="journal"><span class="mobile-label" aria-hidden="true">期刊</span><cite>IEEE Transactions on Emerging Topics in Computational Intelligence</cite></td><td class="year">2024</td></tr><tr><th scope="row"><a href="https://doi.org/10.1109/TEVC.2021.3092343" target="_blank" rel="noopener noreferrer">搜索方案的鲁棒区间</a></th><td class="journal"><span class="mobile-label" aria-hidden="true">期刊</span><cite>IEEE Transactions on Evolutionary Computation</cite></td><td class="year">2022</td></tr><tr><th scope="row"><a href="https://doi.org/10.1109/TII.2018.2836189" target="_blank" rel="noopener noreferrer">订单调度中的变量分类</a></th><td class="journal"><span class="mobile-label" aria-hidden="true">期刊</span><cite>IEEE Transactions on Industrial Informatics</cite></td><td class="year">2019</td></tr></tbody></table></section><section class="paper-panel" id="panel-4" aria-label="工业过程优化论文" hidden><table><caption class="sr">工业过程优化论文</caption><thead><tr><th scope="col">论文</th><th scope="col">期刊</th><th scope="col">年份</th></tr></thead><tbody><tr><th scope="row"><a href="https://doi.org/10.1109/TAI.2024.3444736" target="_blank" rel="noopener noreferrer">汽油调合调度</a></th><td class="journal"><span class="mobile-label" aria-hidden="true">期刊</span><cite>IEEE Transactions on Artificial Intelligence</cite></td><td class="year">2025</td></tr><tr><th scope="row"><a href="https://doi.org/10.1109/TETCI.2024.3353590" target="_blank" rel="noopener noreferrer">大规模原油调度</a></th><td class="journal"><span class="mobile-label" aria-hidden="true">期刊</span><cite>IEEE Transactions on Emerging Topics in Computational Intelligence</cite></td><td class="year">2024</td></tr><tr><th scope="row"><a href="https://doi.org/10.1021/acs.iecr.0c05416" target="_blank" rel="noopener noreferrer">加氢裂化过程优化</a></th><td class="journal"><span class="mobile-label" aria-hidden="true">期刊</span><cite>Industrial &amp; Engineering Chemistry Research</cite></td><td class="year">2021</td></tr></tbody></table></section></div>
+  </div>
+</section>
+<section id="catalog" hidden><h1>论文目录</h1><div class="library"><table class="with-topics"><caption class="sr">论文目录</caption><thead><tr><th scope="col">论文</th><th scope="col">方向</th><th scope="col">期刊</th><th scope="col">年份</th></tr></thead><tbody><tr><th scope="row"><a href="https://doi.org/10.1109/TEVC.2025.3622888" target="_blank" rel="noopener noreferrer">Learning to Decompose and Optimize for Large Scale Overlapping Problems</a></th><td class="topics"><span class="topic-badge" data-id="2">大规模优化</span></td><td class="journal"><span class="mobile-label" aria-hidden="true">期刊</span><cite>IEEE Transactions on Evolutionary Computation</cite></td><td class="year">2026</td></tr><tr><th scope="row"><a href="https://doi.org/10.1109/TAI.2024.3444736" target="_blank" rel="noopener noreferrer">Preference Prediction-Based Evolutionary Multiobjective Optimization for Gasoline Blending Scheduling</a></th><td class="topics"><span class="topic-badge" data-id="4">工业过程优化</span></td><td class="journal"><span class="mobile-label" aria-hidden="true">期刊</span><cite>IEEE Transactions on Artificial Intelligence</cite></td><td class="year">2025</td></tr><tr><th scope="row"><a href="https://doi.org/10.1109/TAI.2024.3373391" target="_blank" rel="noopener noreferrer">A Composite Decomposition Method for Large-Scale Global Optimization</a></th><td class="topics"><span class="topic-badge" data-id="2">大规模优化</span></td><td class="journal"><span class="mobile-label" aria-hidden="true">期刊</span><cite>IEEE Transactions on Artificial Intelligence</cite></td><td class="year">2024</td></tr><tr><th scope="row"><a href="https://doi.org/10.1109/TETCI.2024.3369710" target="_blank" rel="noopener noreferrer">A Novel Dual-Stage Evolutionary Algorithm for Finding Robust Solutions</a></th><td class="topics"><span class="topic-badge" data-id="3">鲁棒优化</span></td><td class="journal"><span class="mobile-label" aria-hidden="true">期刊</span><cite>IEEE Transactions on Emerging Topics in Computational Intelligence</cite></td><td class="year">2024</td></tr><tr><th scope="row"><a href="https://doi.org/10.1109/TETCI.2024.3353590" target="_blank" rel="noopener noreferrer">Knowledge-Assisted Dual-Stage Evolutionary Optimization of Large-Scale Crude Oil Scheduling</a></th><td class="topics"><span class="topic-badge" data-id="4">工业过程优化</span></td><td class="journal"><span class="mobile-label" aria-hidden="true">期刊</span><cite>IEEE Transactions on Emerging Topics in Computational Intelligence</cite></td><td class="year">2024</td></tr><tr><th scope="row"><a href="https://doi.org/10.1109/TEVC.2022.3218375" target="_blank" rel="noopener noreferrer">A Decomposition Method for Both Additively and Nonadditively Separable Problems</a></th><td class="topics"><span class="topic-badge" data-id="2">大规模优化</span></td><td class="journal"><span class="mobile-label" aria-hidden="true">期刊</span><cite>IEEE Transactions on Evolutionary Computation</cite></td><td class="year">2023</td></tr><tr><th scope="row"><a href="https://doi.org/10.1109/TEVC.2021.3092343" target="_blank" rel="noopener noreferrer">Searching for Robustness Intervals in Evolutionary Robust Optimization</a></th><td class="topics"><span class="topic-badge" data-id="3">鲁棒优化</span></td><td class="journal"><span class="mobile-label" aria-hidden="true">期刊</span><cite>IEEE Transactions on Evolutionary Computation</cite></td><td class="year">2022</td></tr><tr><th scope="row"><a href="https://doi.org/10.1021/acs.iecr.0c05416" target="_blank" rel="noopener noreferrer">Adaptive Weighted Hybrid Modeling of Hydrocracking Process and Its Operational Optimization</a></th><td class="topics"><span class="topic-badge" data-id="4">工业过程优化</span></td><td class="journal"><span class="mobile-label" aria-hidden="true">期刊</span><cite>Industrial &amp; Engineering Chemistry Research</cite></td><td class="year">2021</td></tr><tr><th scope="row"><a href="https://doi.org/10.1016/j.swevo.2020.100741" target="_blank" rel="noopener noreferrer">A novel path-based reproduction operator for multi-objective optimization</a></th><td class="topics"><span class="topic-badge" data-id="1">进化计算</span></td><td class="journal"><span class="mobile-label" aria-hidden="true">期刊</span><cite>Swarm and Evolutionary Computation</cite></td><td class="year">2020</td></tr><tr><th scope="row"><a href="https://doi.org/10.1016/j.ins.2019.03.062" target="_blank" rel="noopener noreferrer">An adaptive decomposition-based evolutionary algorithm for many-objective optimization</a></th><td class="topics"><span class="topic-badge" data-id="1">进化计算</span></td><td class="journal"><span class="mobile-label" aria-hidden="true">期刊</span><cite>Information Sciences</cite></td><td class="year">2019</td></tr><tr><th scope="row"><a href="https://doi.org/10.1109/TII.2018.2836189" target="_blank" rel="noopener noreferrer">High-Dimensional Robust Multi-Objective Optimization for Order Scheduling: A Decision Variable Classification Approach</a></th><td class="topics"><span class="topic-badge" data-id="3">鲁棒优化</span></td><td class="journal"><span class="mobile-label" aria-hidden="true">期刊</span><cite>IEEE Transactions on Industrial Informatics</cite></td><td class="year">2019</td></tr><tr><th scope="row"><a href="https://doi.org/10.1109/TCYB.2015.2512942" target="_blank" rel="noopener noreferrer">Differential Evolution With Event-Triggered Impulsive Control</a></th><td class="topics"><span class="topic-badge" data-id="1">进化计算</span></td><td class="journal"><span class="mobile-label" aria-hidden="true">期刊</span><cite>IEEE Transactions on Cybernetics</cite></td><td class="year">2017</td></tr></tbody></table></div></section>
+</main>
+<script>
+const buttons = Array.from(document.querySelectorAll('.direction'));
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+let motion = [];
+function stopMotion() {
+  motion.forEach(animation => animation.cancel());
+  motion = [];
+}
+function selectTopic(button, animate = true) {
+  stopMotion();
+  const activePanel = button ? document.getElementById('panel-' + button.dataset.id) : document.getElementById('unfiltered');
+  for (const panel of document.getElementById('topic-results').children) panel.hidden = panel !== activePanel;
+  buttons.forEach(item => item.setAttribute('aria-pressed',String(item === button)));
+  if (animate && !reduce.matches) {
+    if (button) motion.push(button.firstElementChild.animate([
+      {transform:'scale(.97)'}, {transform:'scale(1.014)',offset:.53}, {transform:'scale(.998)',offset:.8}, {transform:'none'}
+    ],{duration:245}));
+    motion.push(activePanel.querySelector('tbody').animate([
+      {opacity:.7,transform:'translateY(3px)'},{opacity:1,transform:'translateY(-.4px)',offset:.7},{transform:'none'}
+    ],{duration:190}));
+  }
+}
+buttons.forEach(button => button.addEventListener('click', () => {
+  selectTopic(button.getAttribute('aria-pressed') === 'true' ? null : button);
+}));
+document.getElementById('directions').addEventListener('keydown',event => {
+  const button = buttons.find(item => item.getAttribute('aria-pressed') === 'true');
+  if (button && event.key === 'Escape') {selectTopic(null);button.focus();}
+});
+function showPage() {
+  const page = location.hash === '#catalog' ? 'catalog' : 'directions';
+  document.querySelectorAll('main > section').forEach(section => {section.hidden = section.id !== page;});
+  document.querySelectorAll('nav a').forEach(link => {
+    if (link.hash === '#' + page) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  });
+}
+reduce.addEventListener('change',event => {if(event.matches)stopMotion();});
+window.addEventListener('hashchange',() => {showPage();window.scrollTo(0,0);});
+selectTopic(null,false);
+showPage();
+</script></body></html>

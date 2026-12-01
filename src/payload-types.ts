@@ -284,7 +284,7 @@ export interface ResearchDirection {
   sortOrder: number;
   featuredCount: number;
   /**
-   * 拖动排列顺序。第一项作为方向封面，前 2 或 3 项作为精选。
+   * 拖动调整该方向下的论文顺序。
    */
   entries?:
     | {

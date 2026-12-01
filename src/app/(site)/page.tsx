@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import { getPublicResearchDirections, publishedResearchEnabled } from './components/research-catalog'
+import { getPublicResearchDirections, getPublicWorks, publishedResearchEnabled } from './components/research-catalog'
 import { ResearchHome } from './components/research-home'
 import { ResearchDirections } from './components/research-directions'
 import { ResearchIllustration } from './components/research-illustration'
@@ -13,7 +13,10 @@ const shortcuts = [
 ]
 
 export default async function HomePage() {
-  if (publishedResearchEnabled()) return <ResearchHome directions={await getPublicResearchDirections()} />
+  if (publishedResearchEnabled()) {
+    const [directions, papers] = await Promise.all([getPublicResearchDirections(), getPublicWorks()])
+    return <ResearchHome directions={directions} papers={papers} />
+  }
   const team = await getPublicTeam()
   return (
     <div className="team-home">
