@@ -1,4 +1,6 @@
 import Image from 'next/image'
+import { getPublicResearchDirections, publishedResearchEnabled } from './components/research-catalog'
+import { ResearchHome } from './components/research-home'
 import { ResearchDirections } from './components/research-directions'
 import { ResearchIllustration } from './components/research-illustration'
 import { affiliation, getPublicTeam } from './components/team-profile'
@@ -11,6 +13,7 @@ const shortcuts = [
 ]
 
 export default async function HomePage() {
+  if (publishedResearchEnabled()) return <ResearchHome directions={await getPublicResearchDirections()} />
   const team = await getPublicTeam()
   return (
     <div className="team-home">

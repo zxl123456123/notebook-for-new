@@ -73,6 +73,8 @@ export interface Config {
     resources: Resource;
     'library-topics': LibraryTopic;
     archives: Archive;
+    'research-works': ResearchWork;
+    'research-directions': ResearchDirection;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -86,6 +88,8 @@ export interface Config {
     resources: ResourcesSelect<false> | ResourcesSelect<true>;
     'library-topics': LibraryTopicsSelect<false> | LibraryTopicsSelect<true>;
     archives: ArchivesSelect<false> | ArchivesSelect<true>;
+    'research-works': ResearchWorksSelect<false> | ResearchWorksSelect<true>;
+    'research-directions': ResearchDirectionsSelect<false> | ResearchDirectionsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -251,6 +255,50 @@ export interface Archive {
   createdAt: string;
 }
 /**
+ * 同一篇论文只需维护一条记录。发布修改会更新所有引用此成果的方向。
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "research-works".
+ */
+export interface ResearchWork {
+  id: number;
+  title: string;
+  shortTitle: string;
+  summary: string;
+  year?: string | null;
+  venue?: string | null;
+  url: string;
+  sourceKey?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "research-directions".
+ */
+export interface ResearchDirection {
+  id: number;
+  title: string;
+  summary: string;
+  sortOrder: number;
+  featuredCount: number;
+  /**
+   * 拖动排列顺序。第一项作为方向封面，前 2 或 3 项作为精选。
+   */
+  entries?:
+    | {
+        work: number | ResearchWork;
+        summaryOverride?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  sourceKey?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -297,6 +345,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'archives';
         value: number | Archive;
+      } | null)
+    | ({
+        relationTo: 'research-works';
+        value: number | ResearchWork;
+      } | null)
+    | ({
+        relationTo: 'research-directions';
+        value: number | ResearchDirection;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -443,6 +499,43 @@ export interface ArchivesSelect<T extends boolean = true> {
   resources?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "research-works_select".
+ */
+export interface ResearchWorksSelect<T extends boolean = true> {
+  title?: T;
+  shortTitle?: T;
+  summary?: T;
+  year?: T;
+  venue?: T;
+  url?: T;
+  sourceKey?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "research-directions_select".
+ */
+export interface ResearchDirectionsSelect<T extends boolean = true> {
+  title?: T;
+  summary?: T;
+  sortOrder?: T;
+  featuredCount?: T;
+  entries?:
+    | T
+    | {
+        work?: T;
+        summaryOverride?: T;
+        id?: T;
+      };
+  sourceKey?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

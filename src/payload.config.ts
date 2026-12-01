@@ -9,6 +9,8 @@ import { Media } from './collections/Media'
 import { Library } from './collections/Library'
 import { LibraryTopics } from './collections/LibraryTopics'
 import { Archives } from './collections/Archives'
+import { ResearchWorks } from './collections/ResearchWorks'
+import { ResearchDirections } from './collections/ResearchDirections'
 import { TeamProfile } from './globals/TeamProfile'
 
 const configDirectory = dirname(fileURLToPath(import.meta.url))
@@ -20,7 +22,7 @@ export default buildConfig({
       baseDir: configDirectory,
     },
   },
-  collections: [Users, Guides, Media, Library, LibraryTopics, Archives],
+  collections: [Users, Guides, Media, Library, LibraryTopics, Archives, ResearchWorks, ResearchDirections],
   globals: [TeamProfile],
   db: postgresAdapter({
     pool: { connectionString: process.env.DATABASE_URL || '' },

@@ -2,6 +2,7 @@ import * as migration_20261127_094229_initial from './20261127_094229_initial';
 import * as migration_20261127_150810_library from './20261127_150810_library';
 import * as migration_20261127_155759_archives_team from './20261127_155759_archives_team';
 import * as migration_20261130_022037_library_topics from './20261130_022037_library_topics';
+import * as migration_20261130_140446_research_showcase from './20261130_140446_research_showcase';
 
 export const migrations = [
   {
@@ -22,6 +23,11 @@ export const migrations = [
   {
     up: migration_20261130_022037_library_topics.up,
     down: migration_20261130_022037_library_topics.down,
-    name: '20261130_022037_library_topics'
+    name: '20261130_022037_library_topics',
+  },
+  {
+    up: migration_20261130_140446_research_showcase.up,
+    down: migration_20261130_140446_research_showcase.down,
+    name: '20261130_140446_research_showcase'
   },
 ];

@@ -1,3 +1,4 @@
+import { publicationYear } from './publication-year'
 import { publicUrl } from './team-profile'
 import './team-works.css'
 
@@ -12,11 +13,6 @@ type Work = {
 }
 
 const directionOrder = ['大规模优化', '工业过程优化', '鲁棒优化', '进化计算']
-
-function publicationYear(value: Work['year']) {
-  const match = /^(\d{4})年?$/.exec(String(value ?? '').trim())
-  return match ? Number(match[1]) : -1
-}
 
 function PaperList({ works, compact = false }: { works: Work[]; compact?: boolean }) {
   return (

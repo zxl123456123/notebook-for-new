@@ -15,6 +15,7 @@
     "generate:types": "payload generate:types",
     "typecheck": "tsc --noEmit",
     "bootstrap:admin": "tsx --env-file-if-exists=.env scripts/bootstrap-admin.ts",
+    "seed:research": "tsx --env-file-if-exists=.env scripts/seed-research.ts",
     "test:guides": "node --test tests/guides.integration.mjs"
   },
   "dependencies": {

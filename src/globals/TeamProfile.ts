@@ -1,4 +1,4 @@
-import { Forbidden, ValidationError, type GlobalConfig, type PayloadRequest, type TextField } from 'payload'
+import { APIError, Forbidden, ValidationError, type GlobalConfig, type PayloadRequest, type TextField } from 'payload'
 
 import { canEdit, isAdmin } from '../collections/roles'
 import type { TeamProfile as TeamProfileData } from '../payload-types'
@@ -18,6 +18,13 @@ function checkPublishedWorks(doc: Pick<TeamProfileData, '_status' | 'works'>, re
   if (errors.length) throw new ValidationError({ errors, global: 'team-profile', req }, req.t)
 }
 
+function assertLegacyWorksUnchanged(previous: TeamProfileData['works'], next: TeamProfileData['works']) {
+  const fields = (rows: TeamProfileData['works']) => (rows ?? []).map(row =>
+    [row.id, row.title, row.year, row.summary, row.url].map(value => value ?? null))
+  if (JSON.stringify(fields(previous)) !== JSON.stringify(fields(next))) {
+    throw new APIError('旧成果目录已冻结。请在「研究成果」中编辑。', 409, null, true)
+  }
+}
 const sourceURL: TextField = {
   name: 'url', label: '来源链接', type: 'text', maxLength: 2048,
   validate: (value) => !value || validSource(value) || '请填写有效的 HTTP 或 HTTPS 链接。',
@@ -38,11 +45,17 @@ export const TeamProfile: GlobalConfig = {
       if (operation === 'restoreVersion') {
         if (!overrideAccess && !isAdmin(req.user)) throw new Forbidden(req.t)
         // Payload restores a version directly, without running beforeChange.
-        if (!args.draft) {
+        const frozen = process.env.RESEARCH_SHOWCASE_MODE === 'published'
+        if (!args.draft || frozen) {
           const { version } = await req.payload.findGlobalVersionByID({
             slug: 'team-profile', id: args.id, depth: 0, req, overrideAccess,
           })
-          checkPublishedWorks(version, req)
+          if (frozen) {
+            const current = await req.payload.findGlobal({ slug: 'team-profile', req, draft: !!args.draft,
+              overrideAccess: true, depth: 0, select: { works: true } })
+            assertLegacyWorksUnchanged(current.works, version.works)
+          }
+          if (!args.draft) checkPublishedWorks(version, req)
         }
         return
       }
@@ -52,8 +65,13 @@ export const TeamProfile: GlobalConfig = {
         throw new Forbidden(req.t)
       }
     }],
-    beforeChange: [({ data, req }) => {
+    beforeChange: [async ({ data, req }) => {
       // Field-level beforeValidate has already merged omitted rows and the current status.
+      if (process.env.RESEARCH_SHOWCASE_MODE === 'published') {
+        const current = await req.payload.findGlobal({ slug: 'team-profile', req, draft: data._status !== 'published',
+          overrideAccess: true, depth: 0, select: { works: true } })
+        assertLegacyWorksUnchanged(current.works, data.works)
+      }
       checkPublishedWorks(data, req)
     }],
   },
@@ -69,7 +87,8 @@ export const TeamProfile: GlobalConfig = {
       ],
     },
     {
-      name: 'works', type: 'array', label: '代表成果', labels: { singular: '成果', plural: '成果' },
+      name: 'works', type: 'array', label: '代表成果',
+      admin: { readOnly: process.env.RESEARCH_SHOWCASE_MODE === 'published' }, labels: { singular: '成果', plural: '成果' },
       fields: [
         { name: 'title', type: 'text', label: '成果标题', required: true, maxLength: 500 },
         { name: 'year', type: 'text', label: '年份', maxLength: 20 },
