@@ -1,0 +1,53 @@
+{
+  "base": "http://127.0.0.1:3376",
+  "name": "before",
+  "width": 390,
+  "height": 844,
+  "DPR": 2,
+  "latencyMs": 100,
+  "downBits": 1600000,
+  "upBits": 750000,
+  "cache": "disabled, fresh context",
+  "gpu": "ANGLE SwiftShader",
+  "samples": [
+    {
+      "backend": "webgl",
+      "pinMs": 4714,
+      "size": 20,
+      "clouds": [
+        {
+          "file": "/alumni/clouds.webp",
+          "transfer": 106446,
+          "body": 106146,
+          "finishMs": 5362
+        }
+      ]
+    },
+    {
+      "backend": "webgl",
+      "pinMs": 4803,
+      "size": 20,
+      "clouds": [
+        {
+          "file": "/alumni/clouds.webp",
+          "transfer": 106446,
+          "body": 106146,
+          "finishMs": 5461
+        }
+      ]
+    },
+    {
+      "backend": "webgl",
+      "pinMs": 4768,
+      "size": 20,
+      "clouds": [
+        {
+          "file": "/alumni/clouds.webp",
+          "transfer": 106446,
+          "body": 106146,
+          "finishMs": 5417
+        }
+      ]
+    }
+  ]
+}

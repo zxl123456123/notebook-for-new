@@ -1,0 +1,31 @@
+{
+  "tested": [
+    "1280 landing, real data, single title and correct initial frame",
+    "1280 keyboard replay",
+    "actual WebGL depth hides back-slope markers",
+    "camera changes geometry, data stable, stops drawing when idle",
+    "390 landing, real data, single title and correct initial frame",
+    "390 keyboard replay",
+    "touch rotates horizontally and vertical swipe scrolls page",
+    "320 landing, real data, single title and correct initial frame",
+    "320 keyboard replay",
+    "no WebGL shows a usable same-generation fallback",
+    "SSR renders terrain alternative and fitness without Javascript",
+    "legacy route keeps illustration and preview is isolated"
+  ],
+  "layout": [
+    [
+      1280,
+      1280
+    ],
+    [
+      390,
+      390
+    ],
+    [
+      320,
+      320
+    ]
+  ],
+  "errors": []
+}

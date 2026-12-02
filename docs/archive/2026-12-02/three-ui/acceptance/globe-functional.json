@@ -1,0 +1,46 @@
+{
+  "base": "http://127.0.0.1:3388",
+  "checks": [
+    {
+      "name": "320px real taps, adjacent cities and enlarged edge",
+      "ok": true
+    },
+    {
+      "name": "390px real taps, adjacent cities and enlarged edge",
+      "ok": true
+    },
+    {
+      "name": "390px horizontal rotation and vertical document scrolling",
+      "ok": true
+    },
+    {
+      "name": "Keyboard Enter, Escape and focus return",
+      "ok": true
+    },
+    {
+      "name": "3g on wide viewport requests sole small cloud",
+      "ok": true
+    },
+    {
+      "name": "save on wide viewport requests sole small cloud",
+      "ok": true
+    },
+    {
+      "name": "WebGL disabled -> Canvas -> physical tap",
+      "ok": true
+    },
+    {
+      "name": "Missing optional cloud keeps interactive WebGL globe",
+      "ok": true
+    },
+    {
+      "name": "Missing base texture leaves working HTML city index",
+      "ok": true
+    },
+    {
+      "name": "No page exceptions",
+      "ok": true
+    }
+  ],
+  "errors": []
+}
