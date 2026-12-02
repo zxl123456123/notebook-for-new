@@ -1,7 +1,22 @@
-Geographic sources — Natural Earth, public domain
-https://www.naturalearthdata.com/about/terms-of-use/
-1:50m land and lakes — Natural Earth vector
-https://github.com/nvkelso/natural-earth-vector/tree/master/geojson
-1:50m Gray Earth with shaded relief and hypsography
-https://www.naturalearthdata.com/downloads/50m-raster-data/50m-gray-earth/
-Local atlas derivative: muted terrain palette, fine graticules in geographic coordinates.
+Earth surface — NASA Earth Observatory, Blue Marble: Next Generation
+Reto Stöckli / NASA Goddard Space Flight Center. August 2004 monthly composite, with topography.
+Collection: https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography/
+Source: https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-topography/august/world.topo.200408.3x5400x2700.jpg
+Source SHA-256: 3dd0e487d9cc0fe5fd85c3912c3782473bd50efd9ac1b5b7edf74b3733ca18b1
+
+Earth clouds — NASA Goddard Space Flight Center, Blue Marble (2002)
+Image by Reto Stöckli. The separate cloud map is a historical composite of MODIS observations.
+Collection: https://science.nasa.gov/earth/earth-observatory/the-blue-marble-true-color-global-imagery-at-1km-resolution/
+Original file: https://eoimages.gsfc.nasa.gov/images/imagerecords/57000/57747/cloud_combined_2048.jpg
+Archived JPEG retrieved from: https://raw.githubusercontent.com/Depal-Jakub/orbital-bloom/main/public/assets/earth-clouds-2048.jpg
+Source SHA-256: daddaad84d7a33bbbc86cdda3f591099f57cee8607b7bcf3b67eb7e4f7a1c793
+
+NASA imagery usage: https://www.nasa.gov/nasa-brand-center/images-and-media/
+All local WebP derivatives use the same north-up 2:1 longitude/latitude projection.
+The surface was downsampled and its deepest blue water lifted for the lit globe.
+The cloud JPEG was reduced to a 1024 × 512 grayscale density map, rendered as an illustrative atmospheric layer.
+The smaller cloud texture is a 512 × 256 derivative of that local density map.
+City markers and sample alumni records are added by the site.
+
+To regenerate with Python and Pillow (built with Pillow 12.3.0):
+python scripts/render-alumni-atlas.py world.topo.200408.3x5400x2700.jpg cloud_combined_2048.jpg public/alumni

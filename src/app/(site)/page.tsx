@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import { FitnessReplay } from './components/fitness-replay'
 import { getPublicResearchDirections, getPublicWorks, publishedResearchEnabled } from './components/research-catalog'
 import { ResearchHome } from './components/research-home'
 import { ResearchDirections } from './components/research-directions'
@@ -14,8 +15,21 @@ const shortcuts = [
 
 export default async function HomePage() {
   if (publishedResearchEnabled()) {
-    const [directions, papers] = await Promise.all([getPublicResearchDirections(), getPublicWorks()])
-    return <ResearchHome directions={directions} papers={papers} />
+    const [team, directions, papers] = await Promise.all([
+      getPublicTeam(), getPublicResearchDirections(), getPublicWorks(),
+    ])
+    return <>
+      <section className="research-intro" aria-labelledby="team-title">
+        <div className="research-intro-copy">
+          <p className="research-affiliation">{affiliation}</p>
+          <h1 id="team-title">堵威课题组</h1>
+          <p className="research-introduction">{team.introduction}</p>
+          <a className="research-team-link" href="/about">认识课题组 <span aria-hidden="true">›</span></a>
+        </div>
+        <FitnessReplay />
+      </section>
+      <ResearchHome directions={directions} papers={papers} />
+    </>
   }
   const team = await getPublicTeam()
   return (

@@ -11,7 +11,7 @@ const initialCity = 'shanghai'
 const recordCount = cities.reduce((sum, city) => sum + city.records.length, 0)
 const mapMessages: Record<MapState, string> = {
   loading: '正在加载地球…',
-  ready: '拖动旋转 · 点选城市',
+  ready: '',
   unavailable: '地图暂不可用，请从下方选择城市。',
 }
 
@@ -22,22 +22,45 @@ function coordinate(value: number, positive: string, negative: string) {
 export function AlumniAtlas() {
   const hostRef = useRef<HTMLDivElement>(null)
   const earthRef = useRef<Earth | null>(null)
-  const latestSelection = useRef<string | null>(null)
-  const [selectedId, setSelectedId] = useState(initialCity)
+  const [selection, setSelection] = useState({ id: initialCity, expanded: false })
+  const latestSelection = useRef(selection)
+  const opener = useRef<HTMLButtonElement | null>(null)
+  const keyboardOpen = useRef(false)
+  const closeButton = useRef<HTMLButtonElement>(null)
+  const cityList = useRef<HTMLDivElement>(null)
   const [mapState, setMapState] = useState<MapState>('loading')
-  const [rotating, setRotating] = useState(false)
-  const selected = cities.find(city => city.id === selectedId)!
+  const selected = cities.find(city => city.id === selection.id)!
 
-  const showCity = useCallback((id: string) => {
-    latestSelection.current = id
-    setSelectedId(id)
+  const chooseCity = useCallback((id: string, trigger: HTMLButtonElement, keyboard: boolean) => {
+    opener.current = trigger
+    keyboardOpen.current = keyboard
+    setSelection(previous => ({ id, expanded: previous.id !== id || !previous.expanded }))
   }, [])
 
-  const reset = useCallback(() => {
-    showCity(initialCity)
-    setRotating(false)
-    earthRef.current?.reset()
-  }, [showCity])
+  function closeCard() {
+    setSelection(previous => ({ ...previous, expanded: false }))
+  }
+
+  useEffect(() => {
+    latestSelection.current = selection
+    earthRef.current?.select(selection.id, selection.expanded)
+    if (selection.expanded) {
+      if (keyboardOpen.current) closeButton.current?.focus()
+      function onKey(event: KeyboardEvent) {
+        if (event.key === 'Escape') { event.preventDefault(); closeCard() }
+      }
+      document.addEventListener('keydown', onKey)
+      return () => document.removeEventListener('keydown', onKey)
+    }
+    const trigger = opener.current
+    if (trigger) {
+      const available = trigger.isConnected && !trigger.disabled && getComputedStyle(trigger).visibility === 'visible'
+      const fallback = cityList.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')
+      const target = available ? trigger : fallback
+      target?.focus()
+      opener.current = null
+    }
+  }, [selection])
 
   useEffect(() => {
     const host = hostRef.current
@@ -54,7 +77,6 @@ export function AlumniAtlas() {
     function unavailable() {
       if (disposed) return
       release()
-      setRotating(false)
       setMapState('unavailable')
     }
 
@@ -63,17 +85,16 @@ export function AlumniAtlas() {
       if (disposed) return
       instance = createEarth(container, {
         cities,
-        selectedId: initialCity,
-        onSelect: id => { if (!disposed) showCity(id) },
-        onResetRequest: () => { if (!disposed) reset() },
-        onRotationChange: on => { if (!disposed) setRotating(on) },
+        selectedId: latestSelection.current.id,
+        onActivate: chooseCity,
         onUnavailable: unavailable,
       })
+      earthRef.current = instance
+      // Restore a selection made before the map module loaded.
+      const { id, expanded } = latestSelection.current
+      instance.select(id, expanded)
       await instance.ready
       if (disposed || !instance) return
-      // A list choice may have changed while the texture was decoding.
-      if (latestSelection.current !== null) instance.select(latestSelection.current)
-      earthRef.current = instance
       setMapState('ready')
     }
 
@@ -82,13 +103,7 @@ export function AlumniAtlas() {
       disposed = true
       release()
     }
-  }, [reset, showCity])
-
-  function chooseCity(id: string) {
-    showCity(id)
-    earthRef.current?.setRotation(false)
-    earthRef.current?.select(id)
-  }
+  }, [chooseCity])
 
   return (
     <article className="alumni-atlas" aria-labelledby="alumni-title">
@@ -97,23 +112,40 @@ export function AlumniAtlas() {
         <span className="atlas-example">示例数据 · 单位与岗位记录均为虚构</span>
       </header>
       <div className="atlas-spread">
-        <section className="atlas-map" aria-label="交互式城市地球">
-          <div id="earth" ref={hostRef} role="group" aria-label="可拖动的三维地球，城市亦可从下方列表选择" />
-          <div className="atlas-map-head">
-            <span className="atlas-map-label">城市分布</span>
-            <span id="coords">{coordinate(selected.lat, 'N', 'S')} / {coordinate(selected.lon, 'E', 'W')}</span>
-          </div>
-          <div className="atlas-map-foot">
-            <span id="map-status" role="status">{mapMessages[mapState]}</span>
-            <div className="atlas-controls">
-              <button id="rotate" type="button" disabled={mapState !== 'ready'} aria-pressed={rotating}
-                onClick={() => earthRef.current?.setRotation(!rotating)}>
-                <span className="atlas-play-icon" aria-hidden="true" />
-                <span id="rotate-name">{rotating ? '暂停旋转' : '自动旋转'}</span>
-              </button>
-              <button id="reset" type="button" disabled={mapState !== 'ready'} onClick={reset}
-                aria-label="返回初始视角" title="返回初始视角"><span aria-hidden="true">↺</span></button>
+        <section className="atlas-map" data-state={mapState} aria-label="城市分布">
+          <div className="atlas-map-stage">
+            <div id="earth" ref={hostRef} />
+            <div className="atlas-map-head">
+              <span className="atlas-map-label">城市分布</span>
+              <span id="coords">{coordinate(selected.lat, 'N', 'S')} / {coordinate(selected.lon, 'E', 'W')}</span>
             </div>
+            <div className="atlas-map-foot">
+              <span id="map-status" role="status">{mapMessages[mapState]}</span>
+            </div>
+          </div>
+          {selection.expanded && (
+            <section id="atlas-city-card" className="atlas-city-card" aria-labelledby="atlas-card-title">
+              <header>
+                <h3 id="atlas-card-title">{selected.name}</h3>
+                <button ref={closeButton} className="atlas-card-close" type="button" aria-label="关闭城市卡片" onClick={closeCard}>×</button>
+              </header>
+              <ul>{selected.records.map(record => (
+                <li key={record.unit}><strong>{record.unit}</strong><time dateTime={record.year}>{record.year}</time></li>
+              ))}</ul>
+            </section>
+          )}
+        </section>
+        <section className="atlas-index" aria-label="选择城市">
+          <span>选择城市</span>
+          <div id="city-list" role="group" aria-label="城市" ref={cityList}>
+            {cities.map(city => (
+              <button className="city-button" type="button" data-city={city.id} key={city.id}
+                aria-label={city.name + '，' + city.records.length + '条去向'} aria-pressed={city.id === selection.id}
+                aria-expanded={city.id === selection.id && selection.expanded} aria-controls="atlas-city-card"
+                onClick={event => chooseCity(city.id, event.currentTarget, event.detail === 0)}>
+                {city.name}<small aria-hidden="true">{city.records.length}</small>
+              </button>
+            ))}
           </div>
         </section>
         <section className="atlas-details" aria-labelledby="city-name">
@@ -131,18 +163,6 @@ export function AlumniAtlas() {
           <span className="atlas-sr-only" id="announce" role="status">已选择{selected.name}，{selected.records.length}条示例去向</span>
         </section>
       </div>
-      <section className="atlas-index" aria-label="选择城市">
-        <span>选择城市</span>
-        <div id="city-list" role="group" aria-label="城市">
-          {cities.map(city => (
-            <button className="city-button" type="button" data-city={city.id} key={city.id}
-              aria-label={city.name + '，' + city.records.length + '条去向'} aria-pressed={city.id === selectedId}
-              onClick={() => chooseCity(city.id)}>
-              {city.name}<small aria-hidden="true">{city.records.length}</small>
-            </button>
-          ))}
-        </div>
-      </section>
       <div className="atlas-source"><a href="/alumni/sources.txt">地图来源</a></div>
     </article>
   )

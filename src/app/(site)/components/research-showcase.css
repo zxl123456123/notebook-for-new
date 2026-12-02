@@ -195,3 +195,38 @@
 .rs-links { display: flex; gap: .75rem 1.6rem; flex-wrap: wrap; margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: .95rem; }
 .rs-preview-note { padding: .65rem 1rem; border-left: 3px solid var(--accent); background: var(--card); }
 .rs-preview-note, .rs-about-directions { overflow-wrap: anywhere; }
+.research-intro {
+  display: grid;
+  grid-template-columns: minmax(0, .81fr) minmax(0, 1.19fr);
+  align-items: center;
+  gap: clamp(1.75rem, 4.5vw, 5rem);
+  max-width: 65rem;
+  margin: 0 auto clamp(2rem, 4vw, 3.5rem);
+  padding-bottom: clamp(1.75rem, 4vw, 3.5rem);
+  border-bottom: 1px solid var(--line);
+}
+.research-intro h1 {
+  margin: .65rem 0 1rem;
+  font-size: clamp(2.25rem, 4vw, 3.4rem);
+  letter-spacing: -.035em;
+}
+.research-affiliation { margin: 0; color: var(--muted); font-size: .82rem; letter-spacing: .045em; }
+.research-introduction { max-width: 26em; margin: 0; color: var(--body); line-height: 1.9; }
+.research-team-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .8rem;
+  min-height: 44px;
+  margin-top: 1.2rem;
+  padding: .3rem 1rem;
+  background: #e4e9de;
+  border-radius: .5rem;
+  text-decoration: none;
+}
+.research-team-link:hover, .research-team-link:focus-visible { background: #d8e1d4; color: var(--ink); }
+.research-team-link span { font-size: 1.3em; }
+@media (max-width: 700px) {
+  .research-intro { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
+  .research-intro h1 { margin-block: .35rem .6rem; }
+  .research-team-link { margin-top: .75rem; }
+}

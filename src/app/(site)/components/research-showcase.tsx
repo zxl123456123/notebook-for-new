@@ -15,6 +15,7 @@ export function ResearchShowcase({ directions, papers, previewId }: ResearchShow
   const [selectedId, setSelectedId] = useState<number | null>(previewId ?? null)
   const selected = directions.find(direction => direction.id === selectedId)
   const visiblePapers = selected ? selected.works : papers
+  const Heading = previewId === undefined ? 'h2' : 'h1'
 
   return (
     <section id="research" className="rs-showcase" aria-labelledby="work" onKeyDown={event => {
@@ -23,7 +24,7 @@ export function ResearchShowcase({ directions, papers, previewId }: ResearchShow
         document.getElementById(`rs-toggle-${selected.id}`)?.focus()
       }
     }}>
-      <h1 className="rs-heading" id="work">研究方向</h1>
+      <Heading className="rs-heading" id="work">研究方向</Heading>
       <div className="rs-library">
         {directions.length > 0 && (
           <div className="rs-filters" role="group" aria-label="按研究方向筛选">

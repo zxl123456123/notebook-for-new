@@ -8,6 +8,11 @@
   --line: #dcded1;
   --accent: #984b2d;
   --lift-shadow: 0 9px 24px #3e49231c;
+  --section-title-size: clamp(2rem, 3.6vw, 2.75rem);
+  --section-title-leading: 1.18;
+  --section-top: clamp(1.6rem, 3.75vw, 3rem);
+  --section-heading-gap: clamp(1rem, 2vw, 1.5rem);
+  --section-rule: #cbd2c2;
   --display: "Songti SC", "Noto Serif CJK SC", "SimSun", Georgia, serif;
   --latin: "Baskerville", "Palatino Linotype", Georgia, serif;
   --sans: "Microsoft YaHei", "PingFang SC", sans-serif;

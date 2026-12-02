@@ -5,15 +5,15 @@ type City = { id: string; name: string; lat: number; lon: number }
 type EarthOptions = {
   cities: readonly City[]
   selectedId: string
-  onSelect(id: string): void
-  onRotationChange(value: boolean): void
-  onResetRequest(): void
+  onActivate(id: string, trigger: HTMLButtonElement, keyboard: boolean): void
   onUnavailable(): void
 }
 type View = { lon: number; lat: number }
-type Travel = View & { dLon: number; dLat: number; start: number; duration: number }
-type Drag = View & { pointerId: number; x: number; y: number }
-const initialView: View = { lon: 110, lat: 28 }
+type Travel = View & { dLon: number; dLat: number; elapsed: number; duration: number }
+type Gesture = View & {
+  id: number; x: number; y: number
+  capture: HTMLElement; dragged: boolean; cancelled: boolean
+}
 const radians = Math.PI / 180
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value))
 const wrap = (longitude: number) => ((longitude + 180) % 360 + 360) % 360 - 180
@@ -31,19 +31,15 @@ export function createEarth(host: HTMLElement, options: EarthOptions) {
   label.className = 'earth-marker-label'
   label.setAttribute('aria-hidden', 'true')
   let canvas = document.createElement('canvas')
-  canvas.tabIndex = 0
-  canvas.setAttribute('role', 'img')
-  canvas.setAttribute('aria-label', '毕业去向地球，拖动或使用方向键旋转，Home 复位')
   surface.append(halo, canvas, label)
   host.append(surface)
 
   let renderer: EarthRenderer | null = null
   let selected = options.selectedId
-  let { lon, lat } = initialView
-  let rotating = false
+  let { lon, lat } = options.cities.find(city => city.id === selected)!
   let travel: Travel | null = null
-  let drag: Drag | null = null
-  let dragMoved = false
+  let gesture: Gesture | null = null
+  let suppressClick = false
   let visible = false
   let destroyed = false
   let frame = 0, lastDraw = 0, pixelSize = 0
@@ -51,24 +47,42 @@ export function createEarth(host: HTMLElement, options: EarthOptions) {
   let width = 0, height = 0, radius = 0
 
   const markers = options.cities.map(city => {
-    const button = document.createElement('button')
-    button.type = 'button'
-    button.className = 'earth-marker'
-    button.dataset.cityId = city.id
-    button.setAttribute('aria-label', '在地球上选择' + city.name)
-    button.append(document.createElement('span'))
-    button.addEventListener('click', event => {
-      if (event.detail > 0 && dragMoved) return
-      select(city.id)
-      options.onSelect(city.id)
+    const marker = document.createElement('button')
+    marker.type = 'button'
+    marker.className = 'earth-marker'
+    marker.dataset.cityId = city.id
+    marker.setAttribute('aria-label', city.name)
+    marker.setAttribute('aria-controls', 'atlas-city-card')
+    marker.setAttribute('aria-expanded', 'false')
+    marker.disabled = true
+    marker.addEventListener('click', event => {
+      if (event.detail === 0) options.onActivate(city.id, marker, true)
+      else if (!suppressClick) activateAt(event.clientX, event.clientY, marker)
     }, { signal })
-    surface.append(button)
-    return { city, button }
+    surface.append(marker)
+    return { city, marker, x: 0, y: 0 }
   })
 
-  function markSelected() {
-    for (const { city, button } of markers) {
-      button.setAttribute('aria-pressed', String(city.id === selected))
+  function activateAt(clientX: number, clientY: number, trigger: HTMLButtonElement) {
+    const bounds = surface.getBoundingClientRect()
+    const x = clientX - bounds.left, y = clientY - bounds.top
+    const hitRadius = trigger.offsetWidth / 2
+    let closest = trigger, distance = Infinity
+    // Two near-side buttons can overlap near the limb. Use the nearest beacon.
+    for (const point of markers) {
+      if (point.marker.disabled) continue
+      const dx = x - point.x, dy = y - point.y
+      if (Math.abs(dx) > hitRadius || Math.abs(dy) > hitRadius) continue
+      const squared = dx * dx + dy * dy
+      if (squared < distance) { closest = point.marker; distance = squared }
+    }
+    options.onActivate(closest.dataset.cityId!, closest, false)
+  }
+
+  function markSelected(expanded: boolean) {
+    for (const { city, marker } of markers) {
+      marker.dataset.selected = String(city.id === selected)
+      marker.setAttribute('aria-expanded', String(expanded && city.id === selected))
     }
     label.textContent = options.cities.find(city => city.id === selected)?.name ?? ''
   }
@@ -84,20 +98,24 @@ export function createEarth(host: HTMLElement, options: EarthOptions) {
     renderer.draw(lon, lat)
     const sin = Math.sin(lat * radians), cos = Math.cos(lat * radians)
     label.style.visibility = 'hidden'
-    for (const { city, button } of markers) {
+    for (const point of markers) {
+      const { city, marker } = point
       const delta = (city.lon - lon) * radians
       const phi = city.lat * radians, cp = Math.cos(phi), sp = Math.sin(phi)
       const depth = sp * sin + cp * cos * Math.cos(delta)
       const shown = depth > 0.025
-      button.style.visibility = shown ? 'visible' : 'hidden'
+      marker.disabled = !shown
+      marker.style.visibility = shown ? 'visible' : 'hidden'
       if (!shown) continue
       const x = width / 2 + radius * cp * Math.sin(delta)
       const y = height / 2 - radius * (sp * cos - cp * sin * Math.cos(delta))
-      button.style.transform = `translate(${Math.round(x - 10)}px, ${Math.round(y - 10)}px)`
+      point.x = x
+      point.y = y
+      marker.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -50%)`
       if (city.id === selected) {
         label.style.visibility = 'visible'
-        const left = clamp(x + 13, 4, width - label.offsetWidth - 4)
-        const top = clamp(y - 24, 4, height - 30)
+        const left = clamp(x + 13, 12, width - label.offsetWidth - 12)
+        const top = clamp(y - 24, 12, height - label.offsetHeight - 12)
         label.style.transform = `translate(${left}px, ${top}px)`
       }
     }
@@ -108,6 +126,10 @@ export function createEarth(host: HTMLElement, options: EarthOptions) {
     if (!destroyed && renderer && !frame && canDraw()) {
       frame = requestAnimationFrame(render)
     }
+  }
+
+  function animating() {
+    return !gesture && (!media.matches || travel !== null)
   }
 
   function invalidate() {
@@ -123,16 +145,19 @@ export function createEarth(host: HTMLElement, options: EarthOptions) {
 
   function render(now: number) {
     frame = 0
+    if (!renderer || !canDraw()) { lastDraw = 0; return }
     const elapsed = lastDraw ? now - lastDraw : 0
-    if (dirty || !lastDraw || elapsed >= 29) {
-      if (travel) {
-        const t = clamp((now - travel.start) / travel.duration, 0, 1)
+    const minimumFrameTime = renderer.backend === 'canvas' ? 1000 / 24 : 1000 / 32
+    if (dirty || !lastDraw || elapsed >= minimumFrameTime) {
+      if (travel && !gesture) {
+        travel.elapsed += elapsed
+        const t = Math.min(travel.elapsed / travel.duration, 1)
         const progress = t * t * (3 - 2 * t)
         lon = wrap(travel.lon + travel.dLon * progress)
         lat = travel.lat + travel.dLat * progress
         if (t === 1) travel = null
-      } else if (rotating && !drag) {
-        lon = wrap(lon + Math.min(elapsed, 64) * 0.0029)
+      } else if (!gesture && !media.matches) {
+        lon = wrap(lon + elapsed * 360 / 100_000)
       }
       try {
         draw()
@@ -142,7 +167,7 @@ export function createEarth(host: HTMLElement, options: EarthOptions) {
       }
       lastDraw = now
     }
-    if (rotating || travel) schedule()
+    if (animating()) schedule()
     else lastDraw = 0
   }
 
@@ -164,90 +189,88 @@ export function createEarth(host: HTMLElement, options: EarthOptions) {
     }
   }
 
-  function setRotation(value: boolean) {
-    if (destroyed) return
-    if (rotating !== value) {
-      rotating = value
-      lastDraw = 0
-      options.onRotationChange(value)
-    }
-    if (rotating) travel = null
-    invalidate()
-  }
-
   function moveTo(target: View) {
+    lastDraw = 0
     const dLon = wrap(target.lon - lon), dLat = target.lat - lat
-    if (media.matches || Math.abs(dLon) + Math.abs(dLat) < 0.2) {
+    if (!renderer || media.matches || Math.abs(dLon) + Math.abs(dLat) < 0.2) {
       lon = target.lon
       lat = target.lat
       travel = null
     } else {
-      travel = { lon, lat, dLon, dLat, start: performance.now(), duration: clamp(Math.hypot(dLon, dLat) * 7, 340, 1020) }
+      travel = { lon, lat, dLon, dLat, elapsed: 0, duration: clamp(Math.hypot(dLon, dLat) * 7, 340, 1020) }
     }
     invalidate()
   }
 
-  function select(id: string) {
+  function select(id: string, expanded: boolean) {
     const city = options.cities.find(item => item.id === id)
     if (destroyed || !city) return
-    setRotation(false)
     selected = id
-    markSelected()
-    moveTo(city)
+    markSelected(expanded)
+    if (expanded) moveTo(city)
+    else invalidate()
   }
 
-  function reset() {
-    if (destroyed) return
-    setRotation(false)
-    selected = 'shanghai'
-    markSelected()
-    moveTo(initialView)
-  }
-
-  function onPointerDown(event: PointerEvent) {
-    if (event.button !== 0 || !event.isPrimary || event.target === surface || event.target === halo) return
-    dragMoved = false
-    setRotation(false)
+  function startGesture(event: PointerEvent) {
+    if (gesture && gesture.id !== event.pointerId) {
+      gesture.cancelled = true
+      suppressClick = true
+      return
+    }
+    if (!event.isPrimary || event.button !== 0 || !renderer) return
+    const capture = (event.target instanceof Element && event.target.closest('button.earth-marker')) || surface
+    if (!(capture instanceof HTMLElement)) return
+    suppressClick = false
     travel = null
-    drag = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, lon, lat }
-    if (event.target === canvas) canvas.setPointerCapture(event.pointerId)
+    stopFrame()
+    gesture = { id: event.pointerId, x: event.clientX, y: event.clientY, lon, lat, capture, dragged: false, cancelled: false }
+    capture.setPointerCapture(event.pointerId)
   }
 
-  function onPointerMove(event: PointerEvent) {
-    if (!drag || drag.pointerId !== event.pointerId) return
-    const dx = event.clientX - drag.x, dy = event.clientY - drag.y
-    if (Math.hypot(dx, dy) > 3) dragMoved = true
-    if (!dragMoved) return
-    lon = wrap(drag.lon - dx * 58 / Math.max(radius, 1))
-    lat = clamp(drag.lat + dy * 58 / Math.max(radius, 1), -85, 85)
+  function drag(event: PointerEvent) {
+    if (!gesture || gesture.id !== event.pointerId || gesture.cancelled) return
+    const dx = event.clientX - gesture.x, dy = event.clientY - gesture.y
+    if (!gesture.dragged) {
+      if (Math.hypot(dx, dy) < 5) return
+      suppressClick = true
+      if (event.pointerType === 'touch' && Math.abs(dy) > Math.abs(dx)) {
+        gesture.cancelled = true
+        return
+      }
+      gesture.dragged = true
+      // A beacon can rotate behind the limb during a long drag.
+      if (gesture.capture !== surface) {
+        gesture.capture = surface
+        surface.setPointerCapture(event.pointerId)
+      }
+      surface.dataset.dragging = 'true'
+    }
+    lon = wrap(gesture.lon - dx * 58 / Math.max(radius, 1))
+    lat = clamp(gesture.lat + dy * 58 / Math.max(radius, 1), -85, 85)
     invalidate()
   }
 
-  function onPointerUp(event: PointerEvent) {
-    if (drag?.pointerId === event.pointerId) drag = null
+  function releaseGesture(cancelled: boolean) {
+    if (!gesture) return
+    const { id, capture } = gesture
+    gesture = null
+    if (cancelled) suppressClick = true
+    delete surface.dataset.dragging
+    if (capture.hasPointerCapture(id)) capture.releasePointerCapture(id)
+    lastDraw = 0
+    invalidate()
   }
 
-  function onKey(event: KeyboardEvent) {
-    if (event.key === 'Home') {
-      event.preventDefault()
-      options.onResetRequest()
-      return
-    }
-    switch (event.key) {
-      case 'ArrowLeft': lon = wrap(lon - 9); break
-      case 'ArrowRight': lon = wrap(lon + 9); break
-      case 'ArrowUp': lat = clamp(lat + 7, -85, 85); break
-      case 'ArrowDown': lat = clamp(lat - 7, -85, 85); break
-      default: return
-    }
-    event.preventDefault()
-    travel = null
-    setRotation(false)
+  function endGesture(event: PointerEvent) {
+    if (event.type === 'lostpointercapture' && event.target !== gesture?.capture) return
+    if (gesture?.id === event.pointerId) releaseGesture(event.type !== 'pointerup')
   }
 
   function onVisibility() {
-    if (document.hidden || !visible) stopFrame()
-    else invalidate()
+    if (document.hidden || !visible) {
+      releaseGesture(true)
+      stopFrame()
+    } else invalidate()
   }
 
   const intersection = new IntersectionObserver(entries => {
@@ -279,22 +302,17 @@ export function createEarth(host: HTMLElement, options: EarthOptions) {
   function startCanvas() {
     stopFrame()
     const oldCanvas = canvas
-    const hadFocus = document.activeElement === oldCanvas
     oldCanvas.removeEventListener('webglcontextlost', onContextLost)
-    oldCanvas.removeEventListener('keydown', onKey)
     renderer?.destroy()
     renderer = null
     pixelSize = 0
     canvas = oldCanvas.cloneNode(false) as HTMLCanvasElement
     oldCanvas.replaceWith(canvas)
-    canvas.addEventListener('keydown', onKey, { signal })
-    drag = null
     renderer = canvasRenderer(canvas, image)
     measure()
     draw()
     host.dataset.earthBackend = renderer.backend
-    if (hadFocus) canvas.focus({ preventScroll: true })
-    if (rotating || travel) schedule()
+    if (animating()) schedule()
   }
 
   function recoverRenderer() {
@@ -316,25 +334,30 @@ export function createEarth(host: HTMLElement, options: EarthOptions) {
     recoverRenderer()
   }
 
-  surface.addEventListener('pointerdown', onPointerDown, { signal })
-  window.addEventListener('pointermove', onPointerMove, { signal })
-  window.addEventListener('pointerup', onPointerUp, { signal })
-  window.addEventListener('pointercancel', onPointerUp, { signal })
-  canvas.addEventListener('keydown', onKey, { signal })
   document.addEventListener('visibilitychange', onVisibility, { signal })
+  surface.addEventListener('pointerdown', startGesture, { signal })
+  surface.addEventListener('pointermove', drag, { signal })
+  surface.addEventListener('pointerup', endGesture, { signal })
+  surface.addEventListener('pointercancel', endGesture, { signal })
+  surface.addEventListener('lostpointercapture', endGesture, { signal })
+  window.addEventListener('blur', () => releaseGesture(true), { signal })
   media.addEventListener('change', () => {
-    if (!media.matches) return
-    setRotation(false)
-    if (travel) moveTo({ lon: wrap(travel.lon + travel.dLon), lat: travel.lat + travel.dLat })
+    if (media.matches && travel) {
+      lon = wrap(travel.lon + travel.dLon)
+      lat = travel.lat + travel.dLat
+      travel = null
+    }
+    lastDraw = 0
+    invalidate()
   }, { signal })
   intersection.observe(host)
   resizing.observe(host)
-  markSelected()
+  markSelected(false)
   image.src = '/alumni/atlas.webp'
   const ready = image.decode().then(() => {
     if (destroyed) return
     try {
-      renderer = webglRenderer(canvas, image)
+      renderer = webglRenderer(canvas, image, invalidate)
       measure()
       draw()
       host.dataset.earthBackend = renderer.backend
@@ -342,9 +365,10 @@ export function createEarth(host: HTMLElement, options: EarthOptions) {
     } catch {
       startCanvas()
     }
+    if (animating()) schedule()
   }).catch(error => {
     destroy()
     throw error
   })
-  return { ready, select, setRotation, reset, destroy }
+  return { ready, select, destroy }
 }
