@@ -15,16 +15,18 @@ export function ResearchShowcase({ directions, papers, previewId }: ResearchShow
   const [selectedId, setSelectedId] = useState<number | null>(previewId ?? null)
   const selected = directions.find(direction => direction.id === selectedId)
   const visiblePapers = selected ? selected.works : papers
-  const Heading = previewId === undefined ? 'h2' : 'h1'
+  const catalog = previewId === undefined
+  const Heading = catalog ? 'h2' : 'h1'
+  const titleId = catalog ? 'catalog-title' : 'work'
 
   return (
-    <section id="research" className="rs-showcase" aria-labelledby="work" onKeyDown={event => {
+    <section id={catalog ? 'work' : 'research'} className={catalog ? 'rs-catalog' : 'rs-showcase'} aria-labelledby={titleId} onKeyDown={event => {
       if (event.key === 'Escape' && selected) {
         setSelectedId(null)
         document.getElementById(`rs-toggle-${selected.id}`)?.focus()
       }
     }}>
-      <Heading className="rs-heading" id="work">研究方向</Heading>
+      <Heading className="rs-heading" id={titleId}>{catalog ? '论文目录' : '研究方向'}</Heading>
       <div className="rs-library">
         {directions.length > 0 && (
           <div className="rs-filters" role="group" aria-label="按研究方向筛选">
@@ -42,7 +44,7 @@ export function ResearchShowcase({ directions, papers, previewId }: ResearchShow
           {visiblePapers.length > 0 ? (
             <ResearchPaperTable key={selected?.id ?? 'all'} papers={visiblePapers}
               directions={selected ? undefined : directions}
-              caption={selected ? `${selected.title}论文` : '全部已发布论文'} />
+              formalTitle={catalog} caption={selected ? `${selected.title}论文` : '全部已发布论文'} />
           ) : <p className="rs-empty">{selected ? '该方向暂无论文。' : '暂无已发布论文。'}</p>}
         </div>
       </div>

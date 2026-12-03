@@ -1,7 +1,8 @@
 import Image from 'next/image'
 import { FitnessReplay } from './components/fitness-replay'
 import { getPublicResearchDirections, getPublicWorks, publishedResearchEnabled } from './components/research-catalog'
-import { ResearchHome } from './components/research-home'
+import { RecentWorks } from './components/recent-works'
+import './components/research-showcase.css'
 import { ResearchDirections } from './components/research-directions'
 import { ResearchIllustration } from './components/research-illustration'
 import { affiliation, getPublicTeam } from './components/team-profile'
@@ -18,7 +19,7 @@ export default async function HomePage() {
     const [team, directions, papers] = await Promise.all([
       getPublicTeam(), getPublicResearchDirections(), getPublicWorks(),
     ])
-    return <>
+    return <div className="published-home">
       <section className="research-intro" aria-labelledby="team-title">
         <div className="research-intro-copy">
           <p className="research-affiliation">{affiliation}</p>
@@ -28,8 +29,8 @@ export default async function HomePage() {
         </div>
         <FitnessReplay />
       </section>
-      <ResearchHome directions={directions} papers={papers} />
-    </>
+      <RecentWorks directions={directions} papers={papers.slice(0, 3)} />
+    </div>
   }
   const team = await getPublicTeam()
   return (

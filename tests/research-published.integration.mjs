@@ -43,10 +43,35 @@ test('发布模式的论文目录、可见范围与编辑预览', { timeout: 120
     title: 'Formal-' + name + '-' + tag, shortTitle: 'Short-' + name + '-' + tag,
     summary: 'Synthetic ' + name, url: 'https://example.invalid/' + name + '/' + tag, _status: status,
   })
-  const publicWork = work('public', 'published')
+  const publicWork = { ...work('public', 'published'), year: '2024', venue: 'Fixture Journal' }
   const draftWork = work('draft', 'draft')
   const publicDirection = 'Public-direction-' + tag
   const draftDirection = 'Draft-direction-' + tag
+  async function page(path, token) {
+    const response = await request(path, token)
+    assert.equal(response.status, 200, path)
+    return response.text()
+  }
+
+  function recentRows(html) {
+    const section = html.match(/<section\b[^>]*\bid="recent-papers"[^>]*>([\s\S]*?)<\/section>/)?.[1]
+    assert.ok(section?.includes('研究近作'), 'Expected the rendered recent works section')
+    return [...section.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/g)].map(match => match[1])
+  }
+
+  await t.test('空库首页保留研究近作标题，目录为空', async () => {
+    assert.deepEqual(recentRows(await page('/')), [])
+    const catalog = await json(paths.works)
+    assert.equal(catalog.totalDocs, 0, 'Use an empty disposable research catalog')
+    assert.doesNotMatch(await page('/about'), /<tbody>/)
+  })
+
+  await t.test('缺少原文链接的成果不能发布到公开列表', async () => {
+    const response = await request(paths.works, admin, 'POST', { ...publicWork, url: '' })
+    assert.equal(response.status, 400)
+    assert.deepEqual(recentRows(await page('/')), [])
+  })
+
   const published = await json(paths.works, admin, 'POST', publicWork)
   const draft = await json(paths.works + '?draft=true', editor, 'POST', draftWork)
   assert.equal(published.doc._status, 'published')
@@ -59,14 +84,44 @@ test('发布模式的论文目录、可见范围与编辑预览', { timeout: 120
   })
   const previewPath = '/research-preview/' + preview.doc.id
 
-  await t.test('访客与成员的两处目录只展示公开成果', async () => {
+  await t.test('仅一篇公开成果时只显示一行，保留来源和方向', async () => {
+    const rows = recentRows(await page('/'))
+    assert.equal(rows.length, 1)
+    for (const value of [publicWork.shortTitle, publicWork.venue, publicWork.year, publicDirection]) {
+      assert.ok(rows[0].includes(value), 'Missing from the recent work: ' + value)
+    }
+    assert.ok(rows[0].includes('href="' + publicWork.url + '"'))
+  })
+
+  const second = { ...work('second', 'published'), year: '2024' }
+  const fourth = { ...work('fourth', 'published'), year: '2024' }
+  const newest = { ...work('newest', 'published'), year: '2026' }
+  for (const entry of [second, fourth, newest]) {
+    await json(paths.works, admin, 'POST', entry)
+  }
+
+  await t.test('访客和成员看到最新三篇、同年稳定排序及完整团队目录', async () => {
     for (const token of [null, member]) {
-      for (const [path, title] of [['/', publicWork.shortTitle], ['/about', publicWork.title]]) {
-        const response = await request(path, token)
-        assert.equal(response.status, 200)
-        const html = await response.text()
-        const table = html.match(/<table\b[^>]*class="rs-paper-table"[^>]*>([\s\S]*?)<\/table>/)?.[1]
-        assert.ok(table?.includes(title) && table.includes(publicDirection) && table.includes(publicWork.url))
+      const home = await page('/', token)
+      const about = await page('/about', token)
+      const recent = recentRows(home)
+      const expected = [newest, publicWork, second]
+      assert.equal(recent.length, expected.length)
+      for (const [index, entry] of expected.entries()) {
+        assert.ok(recent[index].includes(entry.shortTitle))
+        assert.ok(recent[index].includes('href="' + entry.url + '"'))
+      }
+      assert.ok(!recent[0].includes(publicDirection), 'Unassociated work acquired a topic')
+      assert.doesNotMatch(home, /<table\b[^>]*class="rs-paper-table"/)
+      const body = about.match(/<table\b[^>]*class="rs-paper-table"[^>]*>[\s\S]*?<tbody>([\s\S]*?)<\/tbody>/)?.[1]
+      assert.ok(body, 'Expected a server-rendered team catalog')
+      const rows = [...body.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/g)].map(match => match[1])
+      assert.equal(rows.length, 4)
+      for (const [index, entry] of [...expected, fourth].entries()) {
+        assert.ok(rows[index].includes(entry.title) && rows[index].includes('href="' + entry.url + '"'))
+      }
+      assert.ok(rows[1].includes(publicDirection))
+      for (const [path, html] of [['/', home], ['/about', about]]) {
         for (const value of [draftWork.title, draftWork.shortTitle, draftWork.url, draftDirection]) {
           assert.ok(!html.includes(value), 'Draft content in ' + path)
         }

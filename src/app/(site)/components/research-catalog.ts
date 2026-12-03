@@ -23,15 +23,16 @@ export type ShowcaseDirection = {
   id: number
   title: string
   summary: string
+  question?: string
   tone: 'green' | 'blue' | 'purple' | 'amber' | 'teal' | 'slate'
   works: ShowcaseWork[]
 }
 
-const importedTones = new Map<string, ShowcaseDirection['tone']>([
-  ['direction:evolution', 'green'],
-  ['direction:scale', 'blue'],
-  ['direction:robustness', 'purple'],
-  ['direction:process', 'amber'],
+const importedDirections = new Map<string, { tone: ShowcaseDirection['tone']; question: string }>([
+  ['direction:evolution', { tone: 'green', question: '怎样逐代找到更好的解？' }],
+  ['direction:scale', { tone: 'blue', question: '变量太多，哪些要一起求解？' }],
+  ['direction:robustness', { tone: 'purple', question: '条件变了，哪个解仍然可靠？' }],
+  ['direction:process', { tone: 'amber', question: '原油怎样排，汽油怎样调？' }],
 ])
 const customTones = ['teal', 'slate'] as const
 
@@ -52,6 +53,7 @@ function workId(entry: NonNullable<ResearchDirection['entries']>[number]) {
 }
 
 function toDirection(row: ResearchDirection, papers: Map<number, ShowcaseWork>): ShowcaseDirection {
+  const presentation = importedDirections.get(row.sourceKey ?? '')
   const works = (row.entries || []).flatMap(entry => {
     const id = workId(entry)
     const work = id == null ? undefined : papers.get(id)
@@ -61,7 +63,8 @@ function toDirection(row: ResearchDirection, papers: Map<number, ShowcaseWork>):
     id: row.id,
     title: row.title || '待命名方向',
     summary: row.summary || '',
-    tone: importedTones.get(row.sourceKey ?? '') ?? customTones[row.id % customTones.length],
+    question: presentation?.question,
+    tone: presentation?.tone ?? customTones[row.id % customTones.length],
     works,
   }
 }

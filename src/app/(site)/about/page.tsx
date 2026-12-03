@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { getPublicResearchDirections, getPublicWorks, publishedResearchEnabled } from '../components/research-catalog'
-import { ResearchPaperTable } from '../components/research-paper-table'
-import '../components/research-showcase.css'
+import { ResearchShowcase } from '../components/research-showcase'
+import './research-team.css'
 import { ResearchDirections } from '../components/research-directions'
 import { affiliation, facultyPage, getPublicTeam, publicUrl } from '../components/team-profile'
 import { TeamWorks } from '../components/team-works'
@@ -15,8 +15,11 @@ export default async function AboutPage() {
     modern ? getPublicResearchDirections() : [],
     modern ? getPublicWorks() : [],
   ])
+  const chapters = modern
+    ? [['people', '导师与成员'], ['research', '研究方向'], ['work', '论文目录']]
+    : [['work', '代表作'], ['research', '研究方向'], ['people', '导师与成员']]
   return (
-    <article className="team-about" aria-labelledby="about-title">
+    <article className={modern ? 'team-about published-team' : 'team-about'} aria-labelledby="about-title">
       <header className="about-intro">
         <p className="about-affiliation">{affiliation}</p>
         <h1 id="about-title">团队与研究</h1>
@@ -24,25 +27,10 @@ export default async function AboutPage() {
       </header>
       <div className="about-layout">
         <nav className="about-index" aria-label="本页章节">
-          <a href="#work">{modern ? '论文目录' : '代表作'}</a>
-          <a href="#research">研究方向</a>
-          <a href="#people">导师与成员</a>
+          {chapters.map(([id, title]) => <a key={id} href={`#${id}`}>{title}</a>)}
         </nav>
         <div className="about-sections">
-          {modern ? <>
-            <section id="work" className="rs-catalog" aria-labelledby="catalog-title">
-              <h2 id="catalog-title" className="rs-heading">论文目录</h2>
-              <div className="rs-library">
-                {papers.length > 0 ? (
-                  <ResearchPaperTable papers={papers} directions={directions} caption="论文目录" formalTitle />
-                ) : <p className="rs-empty">暂无已发布成果。</p>}
-              </div>
-            </section>
-            <section id="research" className="rs-about-directions" aria-labelledby="catalog-directions-title">
-              <h2 id="catalog-directions-title">研究方向</h2>
-              {directions.map(direction => <p key={direction.id}><b>{direction.title}</b>　{direction.summary}</p>)}
-            </section>
-          </> : <><TeamWorks works={team.works} /><ResearchDirections /></>}
+          {!modern && <><TeamWorks works={team.works} /><ResearchDirections /></>}
           <section className="about-people" id="people" aria-labelledby="people-title">
             <div className="editorial-heading"><h2 id="people-title">导师与成员</h2></div>
             <div className="person-row">
@@ -62,6 +50,25 @@ export default async function AboutPage() {
               )
             })}
           </section>
+          {modern && <>
+            <section id="research" className="rs-about-directions" aria-labelledby="catalog-directions-title">
+              <h2 id="catalog-directions-title">研究方向</h2>
+              {directions.length > 0 ? (
+                <div className="direction-spread">
+                  {directions.map(direction => (
+                    <article className="direction-note" data-tone={direction.tone} key={direction.id}>
+                      {direction.question ? <>
+                        <span className="category-chip">{direction.title}</span>
+                        <h3>{direction.question}</h3>
+                      </> : <h3>{direction.title}</h3>}
+                      {direction.summary && <p>{direction.summary}</p>}
+                    </article>
+                  ))}
+                </div>
+              ) : <p>暂无已发布研究方向。</p>}
+            </section>
+            <ResearchShowcase directions={directions} papers={papers} />
+          </>}
         </div>
       </div>
     </article>
