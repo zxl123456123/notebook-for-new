@@ -46,7 +46,7 @@ export default async function GuidesPage({ searchParams }: { searchParams: Promi
           <h2>{query ? '搜索结果' : '指南目录'}</h2>
           <span>{guides.totalDocs} 篇</span>
           {query && <a href="/guides">清除搜索</a>}
-          {!user && <a href="/login">组内指南登录 <span aria-hidden="true">→</span></a>}
+          {!user && <a href={'/login?next=' + encodeURIComponent(guideHref(query, page))}>组内指南登录 <span aria-hidden="true">→</span></a>}
         </div>
         <div>
           {guides.docs.length ? (

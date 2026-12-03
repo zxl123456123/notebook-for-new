@@ -16,6 +16,7 @@ const navigation = [
 export function SiteHeader() {
   const pathname = usePathname()
   const [expanded, setExpanded] = useState(false)
+  const header = useRef<HTMLElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
@@ -31,13 +32,30 @@ export function SiteHeader() {
     }
   }, [])
 
-  return (
-    <header className="site-header" onKeyDown={(event) => {
-      if (event.key === 'Escape' && expanded) {
-        setExpanded(false)
+  useEffect(() => {
+    if (!expanded) return
+    const events = new AbortController()
+    const options = { capture: true, signal: events.signal }
+    function closeOutside(event: Event) {
+      if (event.target instanceof Node && !header.current?.contains(event.target)) setExpanded(false)
+    }
+    function onKey(event: KeyboardEvent) {
+      if (event.key !== 'Escape') return
+      setExpanded(false)
+      if (event.target instanceof Node && header.current?.contains(event.target)) {
+        event.preventDefault()
         trigger.current?.focus()
       }
-    }}>
+    }
+    document.addEventListener('pointerdown', closeOutside, options)
+    document.addEventListener('focusin', closeOutside, options)
+    document.addEventListener('keydown', onKey, options)
+    window.addEventListener('blur', () => setExpanded(false), { signal: events.signal })
+    return () => events.abort()
+  }, [expanded])
+
+  return (
+    <header className="site-header" ref={header}>
       <div className="header-inner">
         <Link className="site-brand" href="/" onClick={() => setExpanded(false)}>
           <span className="brand-symbol" aria-hidden="true"><i /><i /><i /></span>

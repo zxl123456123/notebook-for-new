@@ -7,8 +7,9 @@ import { redirect } from 'next/navigation'
 import { loginDestination } from './destination'
 
 export async function signIn(formData: FormData) {
-  const next = loginDestination(formData.get('next'))
-  const failure = '/login?error=credentials&next=' + encodeURIComponent(next)
+  const requested = formData.get('next')
+  const next = loginDestination(requested)
+  const failure = '/login?error=credentials' + (requested ? '&next=' + encodeURIComponent(next) : '')
   const email = formData.get('email')
   const password = formData.get('password')
 

@@ -146,20 +146,27 @@ input {
 }
 .markdown hr { border: 0; border-top: 1px solid var(--line); }
 .attachments { border-top: 1px solid var(--line); overflow-wrap: anywhere; }
-.login-form { display: grid; gap: .5rem; }
-.login-form input { margin-bottom: .35rem; }
-.login-form button { justify-self: start; }
-.login-page .back-link { margin-top: 1.25rem; }
-.form-error { color: #943519; }
-
+/* The member entry uses the same paper, rule and type as the reading pages. */
+.site-main:has(> .login-page) { padding-top: var(--section-top); }
 .login-page {
-  max-width: 460px;
-  padding: clamp(1.15rem, 4vw, 2rem);
+  max-width: 30rem;
+  padding: clamp(1.25rem, 3.5vw, 2.25rem);
   background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 1.5rem;
-  box-shadow: var(--lift-shadow);
+  border: 1px solid var(--section-rule);
+  border-radius: .875rem;
 }
+.login-page header { padding-bottom: var(--section-heading-gap); border-bottom: 1px solid var(--section-rule); }
+.login-page h1 { margin: 0; font-size: var(--section-title-size); line-height: var(--section-title-leading); letter-spacing: -.025em; font-weight: 600; }
+.login-page header p { margin: .65rem 0 0; color: var(--muted); font-size: .9375rem; }
+.login-page form { margin-top: 1.5rem; }
+.login-form { display: grid; gap: .4rem; }
+.login-form label { color: var(--ink); font-size: .875rem; font-weight: 600; }
+.login-form input { min-height: 44px; margin-bottom: .65rem; background: var(--card); border-radius: .45rem; }
+.login-page button { min-height: 44px; border-radius: .45rem; padding-inline: 1.5rem; font-size: .9375rem; }
+.login-form button { margin-top: .25rem; }
+.login-page .back-link { display: inline-flex; align-items: center; min-height: 44px; gap: .5rem; margin: .85rem 0 -.4rem; color: var(--muted); font-size: .875rem; text-decoration: none; }
+.login-page .back-link:is(:hover, :focus-visible) { color: var(--ink); text-decoration: underline; }
+.form-error { color: #943519; }
 
 .team-hero {
   overflow: hidden;

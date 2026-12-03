@@ -33,15 +33,20 @@ export function ResourceReading({ resource, topic, editHref, standalone }: {
         </div>
       )}
       {website && ['https:', 'http:'].includes(website.protocol) && (
-        <p className="library-resource-action">{website.hostname} · <a href={website.href} rel="noreferrer">打开收藏的网址 ↗</a></p>
+        <a className="library-resource-action" href={website.href} rel="noreferrer">
+          <span><strong>打开收藏的网址</strong><small>{website.hostname}</small></span>
+          <span aria-hidden="true">↗</span>
+        </a>
       )}
       {resource.kind === 'file' && resource.filename && (
-        <p className="library-resource-action">
-          <small>{[resource.filename.split('.').at(-1)?.toUpperCase(), fileSize(resource.filesize)].filter(Boolean).join(' · ')}</small><br />
-          <a href={`/api/resources/file/${encodeURIComponent(resource.filename)}`} download={resource.originalName || true}>
-            下载 {resource.originalName || resource.filename}
-          </a>
-        </p>
+        <a className="library-resource-action" href={`/api/resources/file/${encodeURIComponent(resource.filename)}`}
+          download={resource.originalName || true}>
+          <span>
+            <strong>下载 {resource.originalName || resource.filename}</strong>
+            <small>{[resource.filename.split('.').at(-1)?.toUpperCase(), fileSize(resource.filesize)].filter(Boolean).join(' · ')}</small>
+          </span>
+          <span aria-hidden="true">↓</span>
+        </a>
       )}
     </article>
   )

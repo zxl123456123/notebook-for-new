@@ -40,9 +40,12 @@ export function AlbumViewer({ title, date, photos }: AlbumProps) {
       if (event.key === 'ArrowLeft') { event.preventDefault(); step(-1) }
     }}>
       <header><strong>{title}</strong><button type="button" onClick={() => dialog.current?.close()}>关闭</button></header>
-      {open && <img key={photo.id} src={photo.src} alt={photo.title} />}
+      {open && <figure key={photo.id}>
+        <img src={photo.src} alt={photo.title} />
+        <figcaption>{photo.title}</figcaption>
+      </figure>}
       <footer><button type="button" disabled={photos.length < 2} onClick={() => step(-1)}>上一张</button>
-        <span aria-live="polite">{current + 1} / {photos.length} · {photo.title}</span>
+        <span aria-live="polite" aria-atomic="true">{current + 1} / {photos.length}</span>
         <button type="button" disabled={photos.length < 2} onClick={() => step(1)}>下一张</button></footer>
     </dialog>
   </>

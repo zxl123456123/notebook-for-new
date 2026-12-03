@@ -97,7 +97,8 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
   const hasFilters = Boolean(state.q || state.kind || state.topic)
   const currentTopic = topics.find(topic => topic.id === state.topic)
   const options = topics.map(({ id, name }) => ({ id, name, href: libraryHref({ ...listing, topic: id, page: 1 }) }))
-  const openOnNarrowScreen = params.resource !== undefined || state.mode !== undefined
+  const readerRequested = params.resource !== undefined || state.mode !== undefined
+  const showReader = !singleColumn && (resources.docs.length > 0 || readerRequested)
 
   return (
     <section className="library-index" aria-labelledby="library-title">
@@ -113,7 +114,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
         </div>
       </header>
 
-      <div className={singleColumn ? 'library-view library-view--single' : 'library-view'} data-reading={!singleColumn && openOnNarrowScreen}>
+      <div className={showReader ? 'library-view' : 'library-view library-view--single'} data-reading={showReader && readerRequested}>
         <section className="library-results" aria-label="资料列表">
           <form className="library-search" action="/library" method="get" role="search" aria-label="搜索科研资料" key={`${state.q}:${state.kind}:${state.topic}`}>
             <input name="q" type="search" aria-label="搜索标题或正文" placeholder="搜索标题或正文" defaultValue={state.q} maxLength={120} />
@@ -171,10 +172,10 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
             </nav>
           )}
         </section>
-        {!singleColumn && (
+        {!singleColumn && <ReaderFocus selected={state.resource} open={readerRequested} />}
+        {showReader && (
           <section className="library-reader" aria-label="阅读资料">
             <Link className="back-link library-mobile-back" href={back} scroll={false}>← 返回资料列表</Link>
-            <ReaderFocus selected={state.resource} open={openOnNarrowScreen} />
             <Suspense key={`${selectedID}:${state.mode}:${back}`} fallback={<p className="empty-note" role="status">正在读取资料…</p>}>
               {params.resource !== undefined && !state.resource ? <p className="empty-note" role="status">这条资料目前不可用。</p>
                 : <LibraryReaderContent id={selectedID} state={state} session={session} topics={topics} />}

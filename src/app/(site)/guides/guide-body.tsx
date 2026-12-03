@@ -1,7 +1,6 @@
 import type { ElementContent, Root } from 'hast'
 import Markdown from 'react-markdown'
-
-type Section = { id: string; title: string; level: number }
+import { GuideContents, type GuideSection } from './guide-contents'
 
 function headingText(node: ElementContent): string {
   if (node.type === 'text') return node.value
@@ -10,7 +9,7 @@ function headingText(node: ElementContent): string {
 }
 
 export function GuideBody({ body, attachment }: { body: string; attachment: string | null | undefined }) {
-  const sections: Section[] = []
+  const sections: GuideSection[] = []
 
   function markHeadings(node: ElementContent) {
     if (node.type !== 'element') return
@@ -19,6 +18,7 @@ export function GuideBody({ body, attachment }: { body: string; attachment: stri
       if (title) {
         const id = 'guide-section-' + (sections.length + 1)
         node.properties.id = id
+        node.properties.tabIndex = -1
         sections.push({ id, title, level: Number(node.tagName[1]) })
       }
     } else {
@@ -39,16 +39,7 @@ export function GuideBody({ body, attachment }: { body: string; attachment: stri
     <Markdown skipHtml disallowedElements={['img']} rehypePlugins={[outlinePlugin]} components={{
       article: ({ children }) => (
         <div className={sections.length ? 'guide-reading-grid' : 'guide-reading-single'}>
-          {sections.length > 0 && (
-            <nav className="guide-toc" aria-label="本文目录">
-              <h2>本文目录</h2>
-              <ol>{sections.map(section => (
-                <li key={section.id} className={section.level > 2 ? 'guide-subsection' : undefined}>
-                  <a href={'#' + section.id}>{section.title}</a>
-                </li>
-              ))}</ol>
-            </nav>
-          )}
+          {sections.length > 0 && <GuideContents sections={sections} />}
           <div className="guide-text">
             <div className="markdown">{children}</div>
             {attachment && (
