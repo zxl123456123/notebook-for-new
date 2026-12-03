@@ -176,14 +176,14 @@
 .atlas-source { padding-top: 12px; text-align: right; font-size: 12px; }
 .atlas-source a { color: var(--muted); }
 @media (prefers-reduced-motion: no-preference) {
-  .atlas-city-card, .atlas-detail-intro { animation: motion-rise var(--motion-base) var(--ease-settle); }
-  .atlas-details #records li { animation: motion-rise var(--motion-fast) var(--ease-settle) backwards; }
+  .atlas-city-card, .atlas-detail-intro { animation: rise-bold var(--motion-spring) var(--ease-spring); }
+  .atlas-details #records li { animation: rise-bold var(--motion-base) var(--ease-spring) backwards; }
   .atlas-details #records li:nth-child(2) { animation-delay: 36ms; }
   .atlas-details #records li:nth-child(n+3) { animation-delay: 70ms; }
   .atlas-index .city-button {
-    transition: background-color var(--motion-fast) ease, color var(--motion-base) var(--ease-settle), border-color var(--motion-fast) ease, transform var(--motion-fast) var(--ease-press);
+    transition: background-color var(--motion-fast) ease, color var(--motion-spring) var(--ease-spring), border-color var(--motion-fast) ease, transform var(--motion-spring) var(--ease-spring);
   }
-  .atlas-index .city-button:active { transform: scale(.98); }
+  .atlas-index .city-button:active { transform: scale(.94); }
 }
 @media (min-width: 701px) {
   .atlas-spread:has(.atlas-map[data-state="unavailable"]) {

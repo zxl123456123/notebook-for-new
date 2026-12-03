@@ -128,17 +128,13 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .guide-list a { transition: background-color var(--motion-fast) ease, border-color var(--motion-fast) ease, transform var(--motion-fast) var(--ease-press); }
-  .guide-list a:active { transform: scale(.98); }
-  .guide-list li { animation: motion-rise var(--motion-base) var(--ease-settle) backwards; }
-  .guide-list li:nth-child(2) { animation-delay: 28ms; }
-  .guide-list li:nth-child(3) { animation-delay: 56ms; }
-  .guide-list li:nth-child(4) { animation-delay: 84ms; }
-  .guide-list li:nth-child(n+5) { animation-delay: 110ms; }
+  .guide-list a { transition: background-color var(--motion-fast) ease, border-color var(--motion-fast) ease, transform var(--motion-spring) var(--ease-spring), box-shadow var(--motion-base) ease; }
+  .guide-list a:active { transform: scale(.97); }
+  .guide-list a.is-glow { box-shadow: 0 10px 28px #24382c18; }
 }
 @media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
-  .guide-toc-toggle::after { transition: transform var(--motion-fast) var(--ease-settle); }
-  .guide-toc-panel { transition: grid-template-rows var(--motion-base) var(--ease-settle), visibility 0s linear var(--motion-base); }
-  .guide-toc[data-expanded="true"] .guide-toc-panel { transition: grid-template-rows var(--motion-base) var(--ease-settle), visibility 0s; }
+  .guide-toc-toggle::after { transition: transform var(--motion-spring) var(--ease-spring); }
+  .guide-toc-panel { transition: grid-template-rows var(--motion-spring) var(--ease-spring), visibility 0s linear var(--motion-spring); }
+  .guide-toc[data-expanded="true"] .guide-toc-panel { transition: grid-template-rows var(--motion-spring) var(--ease-spring), visibility 0s; }
   .guide-toc[data-instant] .guide-toc-panel { transition: none; }
 }

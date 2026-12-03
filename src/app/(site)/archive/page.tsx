@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import type { Archive } from '@/payload-types'
+import { CountUp } from '../components/count-up'
+import { PaperWash } from '../components/paper-wash'
 import { SlideNav } from '../components/slide-indicator'
 import { getSiteSession } from '../session'
 import { kindLabel } from '../library/resource'
@@ -34,7 +36,7 @@ function MeetingRow({ record, day, open, source }: { record: Archive; day: strin
         <time dateTime={day}>{day.slice(5).replace('-', '.')}</time>
         <strong>{record.title}</strong>
         <span className="archive-presenter">{record.presenter || '—'}</span>
-        <span className="archive-file-count">{resources.length} 项</span>
+        <span className="archive-file-count"><CountUp value={resources.length} /> 项</span>
         <span className="archive-chevron" aria-hidden="true" />
       </summary>
       {resources.length ? (
@@ -80,6 +82,7 @@ export default async function ArchivePage({ searchParams }: { searchParams: Prom
 
   return (
     <section className="group-archive" aria-labelledby="archive-title">
+      <PaperWash className="archive-wash" />
       <header className="archive-mast">
         <h1 id="archive-title">组内档案</h1>
         {['admin', 'editor'].includes(user.role) && (
@@ -98,7 +101,7 @@ export default async function ArchivePage({ searchParams }: { searchParams: Prom
         <section className="archive-year" key={year} aria-labelledby={'archive-year-' + year}>
           <header className="archive-year-heading">
             <h2 id={'archive-year-' + year}>{year} 年</h2>
-            <span>{records.totalPages > 1 && '本页 '}{items.length} {albums ? '本相册' : '次组会'}</span>
+            <span>{records.totalPages > 1 && '本页 '}<CountUp value={items.length} /> {albums ? '本相册' : '次组会'}</span>
           </header>
           {albums ? (
             <div className="archive-albums">{items.map(({ record, day }) => (

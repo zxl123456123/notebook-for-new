@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { CountUp } from '../components/count-up'
 import { useSlideIndicator } from '../components/slide-indicator'
 import { cities } from './destinations'
 import type { createEarth } from './earth'
@@ -110,7 +111,7 @@ export function AlumniAtlas() {
   return (
     <article className="alumni-atlas" aria-labelledby="alumni-title">
       <header className="atlas-heading">
-        <div><h1 id="alumni-title">毕业去向</h1><span id="scope">{cities.length} 座城市 · {recordCount} 条去向</span></div>
+        <div><h1 id="alumni-title">毕业去向</h1><span id="scope"><CountUp value={cities.length} /> 座城市 · <CountUp value={recordCount} /> 条去向</span></div>
         <span className="atlas-example">示例数据 · 单位与岗位记录均为虚构</span>
       </header>
       <div className="atlas-spread">
@@ -158,7 +159,7 @@ export function AlumniAtlas() {
         <section className="atlas-details" aria-labelledby="city-name">
           <div className="atlas-detail-intro" key={selected.id + '-intro'}>
             <div className="atlas-region" id="region">{selected.region}</div>
-            <div className="atlas-city-head"><h2 id="city-name">{selected.name}</h2><span id="city-count">{selected.records.length} 条去向</span></div>
+            <div className="atlas-city-head"><h2 id="city-name">{selected.name}</h2><span id="city-count"><CountUp value={selected.records.length} /> 条去向</span></div>
           </div>
           <div className="atlas-list-head"><span>工作单位 / 岗位方向</span><span>毕业年份</span></div>
           <ul id="records" key={selected.id + '-records'}>

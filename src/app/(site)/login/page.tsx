@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { getSiteSession } from '../session'
 import { signIn, signOut } from './actions'
 import { loginDestination } from './destination'
+import { PaperWash } from '../components/paper-wash'
 import { SubmitButton } from './submit-button'
 
 export const metadata: Metadata = { title: '成员登录' }
@@ -32,6 +33,7 @@ export default async function LoginPage({
   const entry = entryContext(destination, !next)
   return (
     <section className="reading-page login-page" aria-labelledby="login-title">
+      <PaperWash className="login-wash" />
       <header>
         <h1 id="login-title">{user ? '成员账号' : '成员登录'}</h1>
         <p>{user ? '当前登录账号为 ' + user.email + '。' : entry.hint}</p>

@@ -167,8 +167,8 @@
   display: block;
   height: .8rem;
   border-radius: .35rem;
-  background: linear-gradient(100deg, #e4ebdd 32%, #f7f4ea 50%, #e4ebdd 68%);
-  background-size: 220% 100%;
+  background: linear-gradient(105deg, #d9e4cc 0%, #eef3e6 36%, #ffffff 50%, #eef3e6 64%, #d9e4cc 100%);
+  background-size: 260% 100%;
 }
 .skeleton-title { height: 1.65rem; width: min(16rem, 72%); }
 .skeleton-meta { width: 9rem; height: .7rem; }
@@ -204,7 +204,7 @@
   .library-panel-content { animation: library-reader-enter var(--motion-slow) var(--library-settle); }
   .library-form[data-pending] button { opacity: .8; }
   form[data-pending] input[type='search'] { opacity: .72; }
-  .skeleton-block { animation: skeleton-shimmer 1.6s ease-in-out infinite; }
+  .skeleton-block { animation: skeleton-shimmer 1.05s ease-in-out infinite; }
   @keyframes skeleton-shimmer {
     from { background-position: 100% 0; }
     to { background-position: -100% 0; }

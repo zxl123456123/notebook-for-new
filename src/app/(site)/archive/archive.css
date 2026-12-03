@@ -101,11 +101,13 @@
   border: 1px solid var(--line);
   border-radius: 12px;
   color: var(--ink);
-  background: var(--paper);
+  background: #fffdf6f2;
+  box-shadow: 0 30px 80px #10241c42, 0 1px 0 #ffffffc0 inset;
+  backdrop-filter: blur(16px);
 }
-.album-dialog::backdrop { background: #162b24ac; }
-.album-dialog figure[data-dir='next'] { --photo-x: 10px; }
-.album-dialog figure[data-dir='prev'] { --photo-x: -10px; }
+.album-dialog::backdrop { background: #14282078; backdrop-filter: blur(12px); }
+.album-dialog figure[data-dir='next'] { --photo-x: 28px; }
+.album-dialog figure[data-dir='prev'] { --photo-x: -28px; }
 .album-dialog header, .album-dialog footer { display: flex; align-items: center; justify-content: space-between; gap: 15px; }
 .album-dialog header strong { font: 600 22px/1.5 var(--display); overflow-wrap: anywhere; }
 .album-dialog figure { margin: 12px 0; }
@@ -150,25 +152,29 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .archive-meeting summary, .archive-switch a { transition: background-color var(--motion-fast) ease, color var(--motion-base) var(--ease-settle); }
-  .archive-chevron { transition: transform var(--motion-fast) var(--ease-settle); }
-  .archive-album-art img { transition: transform var(--motion-base) var(--ease-settle); }
-  .archive-album-cover:hover img { transform: scale(1.025); }
+  .archive-chevron { transition: transform var(--motion-spring) var(--ease-spring); }
+  .archive-album-art img { transition: transform var(--motion-spring) var(--ease-spring); }
+  .archive-album-cover:hover img { transform: scale(1.045); }
   .album-dialog, .album-dialog::backdrop {
-    transition: opacity var(--motion-base) var(--ease-settle), transform var(--motion-base) var(--ease-settle);
+    transition: opacity var(--motion-spring) var(--ease-spring), transform var(--motion-spring) var(--ease-spring);
   }
-  .album-dialog { opacity: 0; transform: translateY(10px) scale(.985); }
+  .album-dialog { opacity: 0; transform: translateY(36px) scale(.9); }
   .album-dialog[open] { opacity: 1; transform: none; }
-  .album-dialog[data-closing] { opacity: 0; transform: translateY(8px) scale(.992); }
+  .album-dialog[data-morph], .album-dialog[data-morph]::backdrop { opacity: 1; transform: none; transition: none; }
+  .album-dialog[data-morph] figure { animation: none; }
+  .album-dialog[data-closing] { opacity: 0; transform: translateY(24px) scale(.94); }
   .album-dialog::backdrop { opacity: 0; }
   .album-dialog[open]::backdrop { opacity: 1; }
   .album-dialog[data-closing]::backdrop { opacity: 0; }
   @starting-style {
-    .album-dialog[open] { opacity: 0; transform: translateY(10px) scale(.985); }
+    .album-dialog[open] { opacity: 0; transform: translateY(36px) scale(.9); }
     .album-dialog[open]::backdrop { opacity: 0; }
   }
-  .album-dialog figure { animation: album-photo var(--motion-base) var(--ease-settle); }
+  .album-dialog figure[data-dir='next'] { --photo-x: 28px; }
+  .album-dialog figure[data-dir='prev'] { --photo-x: -28px; }
+  .album-dialog figure { animation: album-photo var(--motion-spring) var(--ease-spring); }
   @keyframes album-photo {
-    from { opacity: 0; transform: translateX(var(--photo-x, 0)); }
+    from { opacity: 0; transform: translateX(var(--photo-x, 0)) scale(.96); }
     to { opacity: 1; transform: none; }
   }
   @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
@@ -176,11 +182,11 @@
       interpolate-size: allow-keywords;
       block-size: 0;
       overflow: clip;
-      transition: block-size var(--motion-base) var(--ease-standard), content-visibility var(--motion-base) allow-discrete;
+      transition: block-size var(--motion-spring) var(--ease-spring), content-visibility var(--motion-spring) allow-discrete;
     }
     .archive-meeting[open]::details-content { block-size: auto; }
   }
-  .archive-meeting[open] > .archive-files > li { animation: motion-rise var(--motion-fast) var(--ease-settle) backwards; }
+  .archive-meeting[open] > .archive-files > li { animation: rise-bold var(--motion-base) var(--ease-spring) backwards; }
   .archive-meeting[open] > .archive-files > li:nth-child(2) { animation-delay: 30ms; }
   .archive-meeting[open] > .archive-files > li:nth-child(n+3) { animation-delay: 50ms; }
 }

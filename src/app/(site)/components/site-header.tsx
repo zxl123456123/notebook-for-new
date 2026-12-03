@@ -62,7 +62,7 @@ export function SiteHeader() {
   }, [expanded])
 
   return (
-    <header className="site-header" ref={header}>
+    <header className="site-header" ref={header} style={{ viewTransitionName: 'site-header' }}>
       <div className="header-inner">
         <Link className="site-brand" href="/" onClick={() => setExpanded(false)}>
           <span className="brand-symbol" aria-hidden="true"><i /><i /><i /></span>

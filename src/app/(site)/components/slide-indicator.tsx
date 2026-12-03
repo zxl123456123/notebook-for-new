@@ -69,7 +69,8 @@ export function useSlideIndicator<T extends HTMLElement>(
     if (next) {
       const previous = last.current ?? armedPrevious()
       remember(next)
-      if (previous && !same(previous, next) && !reduce) {
+      const transitioning = document.documentElement.dataset.vt
+      if (previous && !same(previous, next) && !reduce && !transitioning) {
         destination = next
         commit(previous, false)
         frame.current = requestAnimationFrame(() => {

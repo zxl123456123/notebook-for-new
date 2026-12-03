@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
+import { MotionField } from './components/motion-field'
 import { SiteHeader } from './components/site-header'
 import './site.css'
 
@@ -14,6 +15,7 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="zh-CN" data-scroll-behavior="smooth">
       <body>
+        <MotionField />
         <a className="skip-link" href="#main">跳到正文</a>
         <SiteHeader />
         <main className="site-main" id="main">{children}</main>
