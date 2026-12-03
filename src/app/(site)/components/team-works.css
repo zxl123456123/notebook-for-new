@@ -140,7 +140,7 @@ a.paper-row:focus-visible { outline-offset: 1px; background: var(--card); }
   a.paper-row:hover .paper-title, .paper-group > summary:hover { color: var(--accent); }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .paper-file, .paper-arrow { transition: transform .23s cubic-bezier(.2,.75,.25,1); }
+  .paper-file, .paper-arrow { transition: transform var(--motion-base) var(--ease-standard); }
   a.paper-row:hover .paper-file { transform: translateY(-2px) rotate(-3deg); }
   a.paper-row:hover .paper-arrow { transform: translate(2px, -2px); }
 }
@@ -150,12 +150,12 @@ a.paper-row:focus-visible { outline-offset: 1px; background: var(--card); }
       interpolate-size: allow-keywords;
       block-size: 0;
       overflow: clip;
-      transition: block-size .26s cubic-bezier(.2,.75,.25,1), content-visibility .26s allow-discrete;
+      transition: block-size var(--motion-base) var(--ease-standard), content-visibility var(--motion-base) allow-discrete;
     }
     .paper-group[open]::details-content { block-size: auto; }
   }
-  .paper-toggle::after { transition: transform .2s ease; }
-  .paper-group[open] > .paper-list > li { animation: paper-appear .24s ease-out backwards; }
+  .paper-toggle::after { transition: transform var(--motion-fast) var(--ease-settle); }
+  .paper-group[open] > .paper-list > li { animation: paper-appear var(--motion-base) var(--ease-settle) backwards; }
   .paper-group[open] > .paper-list > li:nth-child(2) { animation-delay: .025s; }
   .paper-group[open] > .paper-list > li:nth-child(n+3) { animation-delay: .05s; }
   @keyframes paper-appear {

@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import type { Archive } from '@/payload-types'
+import { SlideNav } from '../components/slide-indicator'
 import { getSiteSession } from '../session'
 import { kindLabel } from '../library/resource'
 import { resourceHref } from '../library/return-link'
@@ -87,10 +89,10 @@ export default async function ArchivePage({ searchParams }: { searchParams: Prom
             <a className="text-link" href="/admin/collections/archives">管理档案 <span aria-hidden="true">↗</span></a>
           </div>
         )}
-        <nav className="archive-switch" aria-label="档案分类">
-          <a href="/archive?view=meetings" aria-current={!albums ? 'page' : undefined}>组会记录</a>
-          <a href="/archive?view=albums" aria-current={albums ? 'page' : undefined}>活动相册</a>
-        </nav>
+        <SlideNav className="archive-switch" label="档案分类" marker={tab} storageKey="seg-archive" selector="a[aria-current='page']">
+          <Link href="/archive?view=meetings" prefetch={false} aria-current={!albums ? 'page' : undefined}>组会记录</Link>
+          <Link href="/archive?view=albums" prefetch={false} aria-current={albums ? 'page' : undefined}>活动相册</Link>
+        </SlideNav>
       </header>
       {Array.from(groups, ([year, items]) => (
         <section className="archive-year" key={year} aria-labelledby={'archive-year-' + year}>
@@ -117,7 +119,10 @@ export default async function ArchivePage({ searchParams }: { searchParams: Prom
           )}
         </section>
       ))}
-      {!records.docs.length && <p className="empty-note">{albums ? '当前页没有可查看的相册。' : '当前页没有可查看的组会记录。'}</p>}
+      {!records.docs.length && <p className="empty-note">
+        {albums ? '当前页没有可查看的相册。' : '当前页没有可查看的组会记录。'}
+        <a className="empty-action" href={albums ? '/archive?view=meetings' : '/archive?view=albums'}>{albums ? '查看组会记录' : '查看活动相册'}</a>
+      </p>}
       {(records.totalPages > 1 || page > 1) && <nav className="pagination" aria-label="档案分页">
         {page > 1 && <a href={url(page <= records.totalPages ? page - 1 : 1)}>返回上一页</a>}
         {records.nextPage && <a href={url(records.nextPage)}>下一页 →</a>}

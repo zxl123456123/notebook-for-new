@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useSlideIndicator } from '../components/slide-indicator'
 import { cities } from './destinations'
 import type { createEarth } from './earth'
 
@@ -28,6 +29,7 @@ export function AlumniAtlas() {
   const keyboardOpen = useRef(false)
   const closeButton = useRef<HTMLButtonElement>(null)
   const cityList = useRef<HTMLDivElement>(null)
+  const slide = useSlideIndicator(cityList, 'button[aria-pressed="true"]', selection.id)
   const [mapState, setMapState] = useState<MapState>('loading')
   const selected = cities.find(city => city.id === selection.id)!
 
@@ -124,7 +126,7 @@ export function AlumniAtlas() {
             </div>
           </div>
           {selection.expanded && (
-            <section id="atlas-city-card" className="atlas-city-card" aria-labelledby="atlas-card-title">
+            <section id="atlas-city-card" className="atlas-city-card" key={selected.id} aria-labelledby="atlas-card-title">
               <header>
                 <h3 id="atlas-card-title">{selected.name}</h3>
                 <button ref={closeButton} className="atlas-card-close" type="button" aria-label="关闭城市卡片" onClick={closeCard}>×</button>
@@ -137,7 +139,12 @@ export function AlumniAtlas() {
         </section>
         <section className="atlas-index" aria-label="选择城市">
           <span>选择城市</span>
-          <div id="city-list" role="group" aria-label="城市" ref={cityList}>
+          <div id="city-list" role="group" aria-label="城市" ref={cityList} className={slide.box ? 'has-slide' : undefined}>
+            {slide.box && (
+              <span className="slide-indicator" data-animate={slide.animate ? '' : undefined} aria-hidden="true" style={{
+                width: slide.box.w, height: slide.box.h, transform: `translate3d(${slide.box.x}px, ${slide.box.y}px, 0)`,
+              }} />
+            )}
             {cities.map(city => (
               <button className="city-button" type="button" data-city={city.id} key={city.id}
                 aria-label={city.name + '，' + city.records.length + '条去向'} aria-pressed={city.id === selection.id}
@@ -149,10 +156,12 @@ export function AlumniAtlas() {
           </div>
         </section>
         <section className="atlas-details" aria-labelledby="city-name">
-          <div className="atlas-region" id="region">{selected.region}</div>
-          <div className="atlas-city-head"><h2 id="city-name">{selected.name}</h2><span id="city-count">{selected.records.length} 条去向</span></div>
+          <div className="atlas-detail-intro" key={selected.id + '-intro'}>
+            <div className="atlas-region" id="region">{selected.region}</div>
+            <div className="atlas-city-head"><h2 id="city-name">{selected.name}</h2><span id="city-count">{selected.records.length} 条去向</span></div>
+          </div>
           <div className="atlas-list-head"><span>工作单位 / 岗位方向</span><span>毕业年份</span></div>
-          <ul id="records">
+          <ul id="records" key={selected.id + '-records'}>
             {selected.records.map(record => (
               <li key={record.unit}>
                 <strong>{record.unit}</strong><time dateTime={record.year}>{record.year}</time>

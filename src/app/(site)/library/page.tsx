@@ -2,10 +2,13 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { Suspense } from 'react'
+import { PendingSearchForm } from '../components/search-submit'
+import { SlideNav } from '../components/slide-indicator'
 import { getSiteSession } from '../session'
 import { ReaderFocus, ReaderLink, ReaderRetry, TopicDisclosure } from './reader-controls'
 import { canEditResource, findResource, kindLabel, readLibraryTopics, topicLabel } from './resource'
 import { ResourceForm } from './resource-form'
+import { ReaderSkeleton } from './reader-skeleton'
 import { ResourceReading } from './resource-reading'
 import { resourceHref } from './return-link'
 import { libraryHref, libraryPageSize, libraryState, libraryWhere, readableKinds, type LibrarySearch, type LibraryState, type LibraryTopicOption } from './search'
@@ -116,19 +119,18 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
 
       <div className={showReader ? 'library-view' : 'library-view library-view--single'} data-reading={showReader && readerRequested}>
         <section className="library-results" aria-label="资料列表">
-          <form className="library-search" action="/library" method="get" role="search" aria-label="搜索科研资料" key={`${state.q}:${state.kind}:${state.topic}`}>
+          <PendingSearchForm className="library-search" action="/library" role="search" aria-label="搜索科研资料" key={`${state.q}:${state.kind}:${state.topic}`}>
             <input name="q" type="search" aria-label="搜索标题或正文" placeholder="搜索标题或正文" defaultValue={state.q} maxLength={120} />
             {state.topic && <input name="topic" type="hidden" value={state.topic} />}
             {state.kind && <input name="kind" type="hidden" value={state.kind} />}
-            <button type="submit">搜索</button>
-          </form>
+          </PendingSearchForm>
           <div className="library-filters">
-            <nav className="library-types" aria-label="资料类型">
+            <SlideNav className="library-types" label="资料类型" marker={state.kind ?? 'all'} storageKey="seg-library-types" selector="a[aria-current='page']">
               {[{ value: undefined, label: '全部' }, ...readableKinds].map(({ value, label }) => (
                 <Link href={libraryHref({ ...listing, kind: value === 'note' || value === 'link' ? value : undefined, page: 1 })}
                   prefetch={false} key={label} aria-current={state.kind === value ? 'page' : undefined}>{label}</Link>
               ))}
-            </nav>
+            </SlideNav>
             <TopicDisclosure name={currentTopic?.name ?? '全部主题'} current={state.topic} options={options}
               allHref={libraryHref({ ...listing, topic: undefined, page: 1 })} />
           </div>
@@ -160,7 +162,10 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
             </ul>
           ) : <p className="empty-note">
             {state.page > resources.totalPages && resources.totalDocs > 0
-              ? '这一页没有资料。' : hasFilters ? '没有找到符合条件的资料。' : '暂无可查看的资料。'}
+              ? '这一页没有资料。'
+              : hasFilters
+                ? <>没有找到符合条件的资料。<Link className="empty-action" href="/library" prefetch={false}>清除筛选</Link></>
+                : '暂无可查看的资料。'}
           </p>}
           {state.page > 1 && state.page > resources.totalPages ? (
             <Link href={libraryHref({ ...listing, page: 1 })}>返回第一页</Link>
@@ -176,7 +181,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
         {showReader && (
           <section className="library-reader" aria-label="阅读资料">
             <Link className="back-link library-mobile-back" href={back} scroll={false}>← 返回资料列表</Link>
-            <Suspense key={`${selectedID}:${state.mode}:${back}`} fallback={<p className="empty-note" role="status">正在读取资料…</p>}>
+            <Suspense key={`${selectedID}:${state.mode}:${back}`} fallback={<ReaderSkeleton />}>
               {params.resource !== undefined && !state.resource ? <p className="empty-note" role="status">这条资料目前不可用。</p>
                 : <LibraryReaderContent id={selectedID} state={state} session={session} topics={topics} />}
             </Suspense>

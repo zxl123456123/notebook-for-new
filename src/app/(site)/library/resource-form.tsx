@@ -4,6 +4,7 @@ import type { Resource } from '@/payload-types'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useRef, useState, type FormEvent } from 'react'
+import { showToast } from '../components/save-toast'
 import { locateSavedResource } from './actions'
 import { readableKinds, type LibraryTopicOption } from './search'
 
@@ -19,6 +20,7 @@ export function ResourceForm({ resource, initialKind, topics, source }: {
   const [kind, setKind] = useState(resource?.kind ?? initialKind ?? 'note')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [invalid, setInvalid] = useState<string[]>([])
   const [savedID, setSavedID] = useState<number>()
   const inProgress = useRef(false)
   const selectedTopic = typeof resource?.topicRef === 'object' ? resource.topicRef?.id : resource?.topicRef
@@ -67,13 +69,19 @@ export function ResourceForm({ resource, initialKind, topics, source }: {
       ...(kind === 'link' ? { externalUrl: String(fields.get('externalUrl') ?? '').trim() } : {}),
     }
     if (!data.title || (kind === 'note' && !data.body.trim())) {
+      setInvalid([
+        ...(!data.title ? ['title'] : []),
+        ...(kind === 'note' && !data.body.trim() ? ['body'] : []),
+      ])
       setError('请填写标题和笔记正文。')
       return
     }
     if (kind === 'link' && !/^https?:\/\//i.test(data.externalUrl ?? '')) {
+      setInvalid(['externalUrl'])
       setError('请输入以 http:// 或 https:// 开头的网址。')
       return
     }
+    setInvalid([])
 
     inProgress.current = true
     setBusy(true)
@@ -100,6 +108,7 @@ export function ResourceForm({ resource, initialKind, topics, source }: {
         return
       }
       setSavedID(result.doc.id)
+      showToast(resource ? '修改已保存' : '资料已收录')
       await openSaved(result.doc.id)
     } catch {
       setError('连接中断，请先在科研资料中确认保存状态。')
@@ -110,7 +119,13 @@ export function ResourceForm({ resource, initialKind, topics, source }: {
   }
 
   return (
-    <form className="library-form" method="post" onSubmit={save}>
+    <form className="library-form" method="post" aria-busy={busy || undefined} data-pending={busy || undefined} onSubmit={save} onChange={event => {
+      const name = event.target instanceof HTMLElement ? event.target.getAttribute('name') : ''
+      if (!name) return
+      const next = invalid.filter(item => item !== name)
+      if (next.length !== invalid.length) setInvalid(next)
+      if (error && next.length === 0) setError('')
+    }}>
       <p>可见范围 · {resource?.visibility === 'public' ? '公开' : '组内'}</p>
       <fieldset disabled={busy || savedID !== undefined}>
         {!resource && !initialKind && (
@@ -123,12 +138,14 @@ export function ResourceForm({ resource, initialKind, topics, source }: {
         )}
         <label>
           <span>标题</span>
-          <input name="title" maxLength={200} defaultValue={resource?.title ?? ''} required />
+          <input name="title" maxLength={200} defaultValue={resource?.title ?? ''} required
+            aria-invalid={invalid.includes('title') || undefined} aria-describedby={invalid.includes('title') ? 'resource-error' : undefined} />
         </label>
         {kind === 'link' && (
           <label>
             <span>网址</span>
-            <input type="url" name="externalUrl" defaultValue={resource?.externalUrl ?? ''} placeholder="https://" required />
+            <input type="url" name="externalUrl" defaultValue={resource?.externalUrl ?? ''} placeholder="https://" required
+              aria-invalid={invalid.includes('externalUrl') || undefined} aria-describedby={invalid.includes('externalUrl') ? 'resource-error' : undefined} />
           </label>
         )}
         {kind === 'file' && resource && (
@@ -136,7 +153,9 @@ export function ResourceForm({ resource, initialKind, topics, source }: {
         )}
         <label>
           <span>{kind === 'note' ? '正文' : '备注（可选）'}</span>
-          <textarea name="body" rows={kind === 'note' ? 9 : 4} defaultValue={resource?.body ?? ''} required={kind === 'note'} aria-describedby="library-markdown-hint" />
+          <textarea name="body" rows={kind === 'note' ? 9 : 4} defaultValue={resource?.body ?? ''} required={kind === 'note'}
+            aria-invalid={invalid.includes('body') || undefined}
+            aria-describedby={['library-markdown-hint', invalid.includes('body') ? 'resource-error' : ''].filter(Boolean).join(' ')} />
         </label>
         <p id="library-markdown-hint" className="library-form-hint">支持 Markdown。</p>
         <label>
@@ -146,9 +165,9 @@ export function ResourceForm({ resource, initialKind, topics, source }: {
             {topics.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
           </select>
         </label>
-        <button type="submit">{busy ? '正在保存…' : savedID ? '已保存' : resource ? '保存修改' : '收录资源'}</button>
+        <button type="submit" aria-busy={busy || undefined} data-pending={busy || undefined}>{busy ? '正在保存…' : savedID ? '已保存' : resource ? '保存修改' : '收录资源'}</button>
       </fieldset>
-      {error && <p className="form-error" role="alert">{error}</p>}
+      {error && <p className="form-error" id="resource-error" role="alert">{error}</p>}
       {savedID && error && (
         <div className="library-form-retry">
           <button type="button" disabled={busy} onClick={retryLocation}>重新定位</button>

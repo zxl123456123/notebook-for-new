@@ -14,9 +14,11 @@
   font: 600 var(--section-title-size)/var(--section-title-leading) var(--display);
   letter-spacing: -.025em;
 }
-.archive-switch { display: flex; gap: 4px; padding: 3px; border: 1px solid #cbd1c2; border-radius: 8px; }
-.archive-switch a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 19px; border-radius: 5px; font: 500 14px/1.45 var(--sans); text-decoration: none; }
+.archive-switch { position: relative; display: flex; gap: 4px; padding: 3px; border: 1px solid #cbd1c2; border-radius: 8px; }
+.archive-switch .slide-indicator { border-radius: 5px; background: var(--ink); }
+.archive-switch a { position: relative; z-index: 1; display: inline-flex; align-items: center; min-height: 44px; padding: 8px 19px; border-radius: 5px; font: 500 14px/1.45 var(--sans); text-decoration: none; }
 .archive-switch a[aria-current] { color: var(--card); background: var(--ink); }
+.archive-switch.has-slide a[aria-current] { background: transparent; }
 .archive-switch a:not([aria-current]):hover { background: #e9eddf; }
 .archive-year-heading { display: flex; align-items: baseline; gap: 12px; margin: 28px 0 15px; }
 .archive-year-heading h2 { margin: 0; font: 600 29px/1.25 var(--display); }
@@ -102,6 +104,8 @@
   background: var(--paper);
 }
 .album-dialog::backdrop { background: #162b24ac; }
+.album-dialog figure[data-dir='next'] { --photo-x: 10px; }
+.album-dialog figure[data-dir='prev'] { --photo-x: -10px; }
 .album-dialog header, .album-dialog footer { display: flex; align-items: center; justify-content: space-between; gap: 15px; }
 .album-dialog header strong { font: 600 22px/1.5 var(--display); overflow-wrap: anywhere; }
 .album-dialog figure { margin: 12px 0; }
@@ -145,7 +149,38 @@
   .archive-file-count { grid-area: 2 / 3 / 3 / 5; justify-self: end; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .archive-meeting summary, .archive-switch a { transition: background-color .16s; }
-  .archive-album-art img { transition: transform .25s; }
+  .archive-meeting summary, .archive-switch a { transition: background-color var(--motion-fast) ease, color var(--motion-base) var(--ease-settle); }
+  .archive-chevron { transition: transform var(--motion-fast) var(--ease-settle); }
+  .archive-album-art img { transition: transform var(--motion-base) var(--ease-settle); }
   .archive-album-cover:hover img { transform: scale(1.025); }
+  .album-dialog, .album-dialog::backdrop {
+    transition: opacity var(--motion-base) var(--ease-settle), transform var(--motion-base) var(--ease-settle);
+  }
+  .album-dialog { opacity: 0; transform: translateY(10px) scale(.985); }
+  .album-dialog[open] { opacity: 1; transform: none; }
+  .album-dialog[data-closing] { opacity: 0; transform: translateY(8px) scale(.992); }
+  .album-dialog::backdrop { opacity: 0; }
+  .album-dialog[open]::backdrop { opacity: 1; }
+  .album-dialog[data-closing]::backdrop { opacity: 0; }
+  @starting-style {
+    .album-dialog[open] { opacity: 0; transform: translateY(10px) scale(.985); }
+    .album-dialog[open]::backdrop { opacity: 0; }
+  }
+  .album-dialog figure { animation: album-photo var(--motion-base) var(--ease-settle); }
+  @keyframes album-photo {
+    from { opacity: 0; transform: translateX(var(--photo-x, 0)); }
+    to { opacity: 1; transform: none; }
+  }
+  @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+    .archive-meeting::details-content {
+      interpolate-size: allow-keywords;
+      block-size: 0;
+      overflow: clip;
+      transition: block-size var(--motion-base) var(--ease-standard), content-visibility var(--motion-base) allow-discrete;
+    }
+    .archive-meeting[open]::details-content { block-size: auto; }
+  }
+  .archive-meeting[open] > .archive-files > li { animation: motion-rise var(--motion-fast) var(--ease-settle) backwards; }
+  .archive-meeting[open] > .archive-files > li:nth-child(2) { animation-delay: 30ms; }
+  .archive-meeting[open] > .archive-files > li:nth-child(n+3) { animation-delay: 50ms; }
 }

@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
 import { getSiteSession } from '../session'
 import { signIn, signOut } from './actions'
-
 import { loginDestination } from './destination'
+import { SubmitButton } from './submit-button'
 
 export const metadata: Metadata = { title: '成员登录' }
 
@@ -38,23 +38,25 @@ export default async function LoginPage({
       </header>
       {user ? (
         <>
-          {error === 'logout' && <p className="form-error" role="alert">暂时无法退出，请重试。</p>}
+          {error === 'logout' && <p className="form-error" id="logout-error" role="alert">暂时无法退出，请重试。</p>}
           <form action={signOut}>
-            <button type="submit">退出登录</button>
+            <SubmitButton idle="退出登录" pending="正在退出…" />
           </form>
         </>
       ) : (
         <>
-          {error === 'credentials' && (
-            <p className="form-error" role="alert">登录失败，请检查邮箱和密码后重试。</p>
-          )}
           <form className="login-form" action={signIn}>
+            {error === 'credentials' && (
+              <p className="form-error" id="login-error" role="alert">登录失败，请检查邮箱和密码后重试。</p>
+            )}
             {next && <input type="hidden" name="next" value={destination} />}
             <label htmlFor="email">邮箱</label>
-            <input id="email" name="email" type="email" autoComplete="username" required />
+            <input id="email" name="email" type="email" autoComplete="username" required
+              aria-invalid={error === 'credentials' || undefined} aria-describedby={error === 'credentials' ? 'login-error' : undefined} />
             <label htmlFor="password">密码</label>
-            <input id="password" name="password" type="password" autoComplete="current-password" required />
-            <button type="submit">登录</button>
+            <input id="password" name="password" type="password" autoComplete="current-password" required
+              aria-invalid={error === 'credentials' || undefined} aria-describedby={error === 'credentials' ? 'login-error' : undefined} />
+            <SubmitButton idle="登录" pending="正在登录…" />
           </form>
         </>
       )}

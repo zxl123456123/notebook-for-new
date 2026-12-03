@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import type { Where } from 'payload'
+import { PendingSearchForm } from '../components/search-submit'
 import { getSiteSession } from '../session'
 import { guideHref, guideSearch, type GuideSearch } from './search'
 import './guides.css'
@@ -34,12 +35,11 @@ export default async function GuidesPage({ searchParams }: { searchParams: Promi
     <section className="guide-catalog" aria-labelledby="page-title">
       <header className="guide-head">
         <h1 id="page-title">科研指南</h1>
-        <form className="guide-search" action="/guides" method="get" role="search">
+        <PendingSearchForm className="guide-search" action="/guides" role="search">
           <label>
             <input type="search" name="q" aria-label="搜索指南标题或正文" placeholder="搜索标题或正文" defaultValue={query} maxLength={120} />
           </label>
-          <button type="submit">搜索</button>
-        </form>
+        </PendingSearchForm>
       </header>
       <div className="guide-catalog-body">
         <div className="guide-rail">
@@ -64,7 +64,7 @@ export default async function GuidesPage({ searchParams }: { searchParams: Promi
             </ul>
           ) : (
             <p className="guide-empty">
-              {guides.totalDocs ? '这一页没有指南。' : query ? '没有找到可查看的指南。' : '目前没有可查看的指南。'}
+              {guides.totalDocs ? '这一页没有指南。' : query ? <>没有找到可查看的指南。<a className="empty-action" href="/guides">清除搜索</a></> : '目前没有可查看的指南。'}
             </p>
           )}
           {page > 1 && page > guides.totalPages ? (

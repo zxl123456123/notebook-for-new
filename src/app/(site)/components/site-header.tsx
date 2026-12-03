@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
+import { useSlideIndicator } from './slide-indicator'
 
 const navigation = [
   ['首页', '/'],
@@ -17,7 +18,13 @@ export function SiteHeader() {
   const pathname = usePathname()
   const [expanded, setExpanded] = useState(false)
   const header = useRef<HTMLElement>(null)
+  const nav = useRef<HTMLElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
+  const slide = useSlideIndicator(
+    nav,
+    'a[aria-current="page"]:not(.member-link), a[aria-current="location"]:not(.member-link)',
+    pathname,
+  )
 
   useEffect(() => {
     const close = () => setExpanded(false)
@@ -63,17 +70,26 @@ export function SiteHeader() {
         </Link>
         <button className="nav-toggle" type="button" aria-controls="main-navigation" aria-expanded={expanded}
           ref={trigger} onClick={() => setExpanded(!expanded)}>
-          {expanded ? '收起导航' : '菜单'}<span className="menu-symbol" aria-hidden="true" />
+          {expanded ? '收起导航' : '菜单'}
+          <span className="menu-symbol" aria-hidden="true"><i /><i /><i /></span>
         </button>
-        <nav id="main-navigation" aria-label="主导航" className={expanded ? 'main-nav expanded' : 'main-nav'}>
-          {navigation.map(([label, href]) => (
-            <Link key={href} href={href} onClick={() => setExpanded(false)}
-              aria-current={pathname === href ? 'page' : href !== '/' && pathname.startsWith(href + '/') ? 'location' : undefined}>
-              {label}
-            </Link>
-          ))}
-          <Link className="member-link" href="/login" aria-current={pathname === '/login' ? 'page' : undefined}
-            onClick={() => setExpanded(false)}>成员入口 <span aria-hidden="true">↗</span></Link>
+        <nav id="main-navigation" aria-label="主导航" ref={nav}
+          className={['main-nav', expanded ? 'expanded' : '', slide.box ? 'has-slide' : ''].filter(Boolean).join(' ')}>
+          {slide.box && (
+            <span className="slide-indicator" data-animate={slide.animate ? '' : undefined} aria-hidden="true" style={{
+              width: slide.box.w, height: slide.box.h, transform: `translate3d(${slide.box.x}px, ${slide.box.y}px, 0)`,
+            }} />
+          )}
+          <div className="main-nav-panel">
+            {navigation.map(([label, href]) => (
+              <Link key={href} href={href} onClick={() => setExpanded(false)}
+                aria-current={pathname === href ? 'page' : href !== '/' && pathname.startsWith(href + '/') ? 'location' : undefined}>
+                {label}
+              </Link>
+            ))}
+            <Link className="member-link" href="/login" aria-current={pathname === '/login' ? 'page' : undefined}
+              onClick={() => setExpanded(false)}>成员入口 <span aria-hidden="true">↗</span></Link>
+          </div>
         </nav>
       </div>
     </header>
