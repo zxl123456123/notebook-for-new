@@ -1,0 +1,512 @@
+{
+  "base": "http://127.0.0.1:3376",
+  "checks": [
+    {
+      "name": "Desktop actual WebGL2 drawing, rotation, hold, drag, release",
+      "pass": true
+    },
+    {
+      "name": "Physical sphere hits, adjacent cities, records, dismissal, keyboard, rotating open card",
+      "pass": true
+    },
+    {
+      "name": "Real offscreen and simulated background stop draws with smooth reentry",
+      "pass": true
+    },
+    {
+      "name": "Reduced-motion preference respects manual dragging and keyboard choice",
+      "pass": true
+    },
+    {
+      "name": "Delayed map load preserves clicked city, card, camera, and automatic spin",
+      "pass": true
+    },
+    {
+      "name": "Canvas fallback renders and supports physical marker activation",
+      "pass": true
+    },
+    {
+      "name": "Unavailable canvas leaves a working city list, card and records",
+      "pass": true
+    },
+    {
+      "name": "Touch 390 physical marker, pan and vertical page scroll",
+      "pass": true
+    },
+    {
+      "name": "Touch 320 physical marker, pan and vertical page scroll",
+      "pass": true
+    },
+    {
+      "name": "Browser runtime exceptions",
+      "pass": true
+    }
+  ],
+  "samples": {
+    "backside": {
+      "hit": false,
+      "hidden": true,
+      "disabled": true,
+      "tab": 0,
+      "aria": null
+    },
+    "default": {
+      "distance": 10.19803902718557,
+      "deltas": {
+        "shanghai": [
+          -9,
+          0
+        ],
+        "shenzhen": [
+          -10,
+          -1
+        ],
+        "chengdu": [
+          -9,
+          -1
+        ],
+        "singapore": [
+          -10,
+          -2
+        ],
+        "munich": [
+          2,
+          -3
+        ]
+      },
+      "draws": 44,
+      "ms": 802.9000000953674
+    },
+    "held": {
+      "distance": 0,
+      "deltas": {
+        "shanghai": [
+          0,
+          0
+        ],
+        "shenzhen": [
+          0,
+          0
+        ],
+        "chengdu": [
+          0,
+          0
+        ],
+        "singapore": [
+          0,
+          0
+        ],
+        "munich": [
+          0,
+          0
+        ]
+      },
+      "draws": 0,
+      "ms": 554.3999999761581
+    },
+    "drag": {
+      "distance": 53.46026561849464,
+      "deltas": {
+        "shanghai": [
+          47,
+          -2
+        ],
+        "shenzhen": [
+          51,
+          3
+        ],
+        "chengdu": [
+          46,
+          6
+        ],
+        "singapore": [
+          53,
+          7
+        ],
+        "munich": [
+          -10,
+          18
+        ]
+      },
+      "draws": 16,
+      "ms": 192
+    },
+    "released": {
+      "distance": 11.045361017187261,
+      "deltas": {
+        "shanghai": [
+          -9,
+          1
+        ],
+        "shenzhen": [
+          -10,
+          0
+        ],
+        "chengdu": [
+          -10,
+          -1
+        ],
+        "singapore": [
+          -11,
+          -1
+        ],
+        "munich": [
+          1,
+          -4
+        ]
+      },
+      "draws": 44,
+      "ms": 803.8000000715256
+    },
+    "openCard": {
+      "distance": 13.341664064126334,
+      "deltas": {
+        "shanghai": [
+          -12,
+          -1
+        ],
+        "shenzhen": [
+          -12,
+          -2
+        ],
+        "chengdu": [
+          -11,
+          -2
+        ],
+        "singapore": [
+          -13,
+          -3
+        ],
+        "munich": [
+          4,
+          -5
+        ]
+      },
+      "draws": 56,
+      "ms": 1002.6000000238419
+    },
+    "nearby": {
+      "shanghai": {
+        "x": 406,
+        "y": 482.90625
+      },
+      "shenzhen": {
+        "x": 378,
+        "y": 512.90625
+      },
+      "chengdu": {
+        "x": 351,
+        "y": 476.90625
+      }
+    },
+    "offscreen": {
+      "suspended": {
+        "distance": 0,
+        "deltas": {
+          "shanghai": [
+            0,
+            0
+          ],
+          "shenzhen": [
+            0,
+            0
+          ],
+          "chengdu": [
+            0,
+            0
+          ],
+          "singapore": [
+            0,
+            0
+          ],
+          "munich": [
+            0,
+            0
+          ]
+        },
+        "draws": 0,
+        "ms": 1465.5
+      },
+      "reentry": {
+        "distance": 0,
+        "deltas": {
+          "shanghai": [
+            0,
+            0
+          ],
+          "shenzhen": [
+            0,
+            0
+          ],
+          "chengdu": [
+            0,
+            0
+          ],
+          "singapore": [
+            0,
+            0
+          ],
+          "munich": [
+            0,
+            0
+          ]
+        },
+        "draws": 2,
+        "ms": 13.299999952316284
+      },
+      "live": {
+        "distance": 10.19803902718557,
+        "deltas": {
+          "shanghai": [
+            -10,
+            0
+          ],
+          "shenzhen": [
+            -10,
+            -1
+          ],
+          "chengdu": [
+            -9,
+            -2
+          ],
+          "singapore": [
+            -10,
+            -2
+          ],
+          "munich": [
+            2,
+            -4
+          ]
+        },
+        "draws": 44,
+        "ms": 809.6000000238419
+      }
+    },
+    "hidden": {
+      "suspended": {
+        "distance": 0,
+        "deltas": {
+          "shanghai": [
+            0,
+            0
+          ],
+          "shenzhen": [
+            0,
+            0
+          ],
+          "chengdu": [
+            0,
+            0
+          ],
+          "singapore": [
+            0,
+            0
+          ],
+          "munich": [
+            0,
+            0
+          ]
+        },
+        "draws": 0,
+        "ms": 1453.8000000715256
+      },
+      "reentry": {
+        "distance": 0,
+        "deltas": {
+          "shanghai": [
+            0,
+            0
+          ],
+          "shenzhen": [
+            0,
+            0
+          ],
+          "chengdu": [
+            0,
+            0
+          ],
+          "singapore": [
+            0,
+            0
+          ],
+          "munich": [
+            0,
+            0
+          ]
+        },
+        "draws": 2,
+        "ms": 13.5
+      },
+      "live": {
+        "distance": 10.19803902718557,
+        "deltas": {
+          "shanghai": [
+            -9,
+            -1
+          ],
+          "shenzhen": [
+            -10,
+            -1
+          ],
+          "chengdu": [
+            -8,
+            -2
+          ],
+          "singapore": [
+            -10,
+            -2
+          ],
+          "munich": [
+            3,
+            -3
+          ]
+        },
+        "draws": 44,
+        "ms": 812.2999999523163
+      }
+    },
+    "reduced": {
+      "distance": 0,
+      "deltas": {
+        "shanghai": [
+          0,
+          0
+        ],
+        "shenzhen": [
+          0,
+          0
+        ],
+        "chengdu": [
+          0,
+          0
+        ],
+        "singapore": [
+          0,
+          0
+        ],
+        "munich": [
+          0,
+          0
+        ]
+      },
+      "draws": 0,
+      "ms": 611.7999999523163
+    },
+    "fallback": {
+      "distance": 11.180339887498947,
+      "deltas": {
+        "shanghai": [
+          -9,
+          0
+        ],
+        "shenzhen": [
+          -10,
+          -1
+        ],
+        "chengdu": [
+          -9,
+          -2
+        ],
+        "singapore": [
+          -11,
+          -2
+        ],
+        "munich": [
+          3,
+          -4
+        ]
+      },
+      "draws": 19,
+      "ms": 810.7999999523163
+    },
+    "phone390": {
+      "touchDelta": {
+        "distance": 70.178344238091,
+        "deltas": {
+          "shanghai": [
+            58,
+            -5
+          ],
+          "shenzhen": [
+            65,
+            -2
+          ],
+          "chengdu": [
+            61,
+            4
+          ],
+          "singapore": [
+            70,
+            5
+          ],
+          "munich": [
+            -5,
+            25
+          ]
+        },
+        "draws": 20,
+        "ms": 344.90000009536743
+      },
+      "scroll": 120,
+      "nearby": {
+        "shanghai": {
+          "x": 193,
+          "y": 367.484375
+        },
+        "shenzhen": {
+          "x": 176,
+          "y": 389.484375
+        },
+        "chengdu": {
+          "x": 156,
+          "y": 366.484375
+        }
+      }
+    },
+    "phone320": {
+      "touchDelta": {
+        "distance": 69.02897942168927,
+        "deltas": {
+          "shanghai": [
+            57,
+            -7
+          ],
+          "shenzhen": [
+            63,
+            -4
+          ],
+          "chengdu": [
+            60,
+            2
+          ],
+          "singapore": [
+            69,
+            2
+          ],
+          "munich": [
+            -3,
+            25
+          ]
+        },
+        "draws": 22,
+        "ms": 341.2000000476837
+      },
+      "scroll": 120,
+      "nearby": {
+        "shanghai": {
+          "x": 159,
+          "y": 342.484375
+        },
+        "shenzhen": {
+          "x": 144,
+          "y": 360.484375
+        },
+        "chengdu": {
+          "x": 128,
+          "y": 341.484375
+        }
+      }
+    }
+  },
+  "pageErrors": []
+}

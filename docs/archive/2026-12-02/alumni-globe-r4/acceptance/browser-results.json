@@ -1,0 +1,109 @@
+{
+  "url": "http://127.0.0.1:3376",
+  "checks": [
+    {
+      "name": "Desktop WebGL, default spin, pause, continue and keyboard selection",
+      "pass": true
+    },
+    {
+      "name": "Offscreen and simulated hidden document stop drawing and restart smoothly",
+      "pass": true
+    },
+    {
+      "name": "Reduced motion on load, immediate city choice, and change while spinning",
+      "pass": true
+    },
+    {
+      "name": "Canvas fallback spins and supports selecting a city",
+      "pass": true
+    },
+    {
+      "name": "Early city selection survives delayed image load",
+      "pass": true
+    },
+    {
+      "name": "image unavailable retains city list and records",
+      "pass": true
+    },
+    {
+      "name": "renderer unavailable retains city list and records",
+      "pass": true
+    },
+    {
+      "name": "Touch scroll and no overflow at 390",
+      "pass": true
+    },
+    {
+      "name": "Touch scroll and no overflow at 320",
+      "pass": true
+    },
+    {
+      "name": "No browser exceptions",
+      "pass": true
+    }
+  ],
+  "observations": {
+    "measuredTurnSeconds": 99.26850731362761,
+    "defaultSpin": {
+      "delta": 21.023796041628636,
+      "draws": 50,
+      "ms": 1804.8999999761581,
+      "angle": 0.11424087525512538
+    },
+    "paused": {
+      "delta": 0,
+      "draws": 0,
+      "ms": 555,
+      "angle": 0
+    },
+    "resumed": {
+      "delta": 10.04987562112089,
+      "draws": 25,
+      "ms": 905.3000000715256,
+      "angle": 0.05712043762756247
+    },
+    "interruptedCityFlight": {
+      "delta": 0,
+      "draws": 0,
+      "ms": 710.3000000715256,
+      "angle": 0
+    },
+    "offscreen": {
+      "suspendedMs": 1410.2999999523163,
+      "suspendedDraws": 0,
+      "firstFrameDelta": 0,
+      "live": {
+        "delta": 8,
+        "draws": 18,
+        "ms": 651.8999999761581,
+        "angle": 0.04112344783548538
+      }
+    },
+    "hidden": {
+      "suspendedMs": 1403.1000000238419,
+      "suspendedDraws": 0,
+      "firstFrameDelta": 0,
+      "live": {
+        "delta": 8.06225774829855,
+        "draws": 18,
+        "ms": 666,
+        "angle": 0.041136014206100135
+      }
+    },
+    "reducedCity": {
+      "name": "波士顿",
+      "visible": true,
+      "pressed": "true",
+      "error": 0.39851408577677655
+    },
+    "canvasSpin": {
+      "delta": 11,
+      "draws": 23,
+      "ms": 973.3999999761581,
+      "angle": null
+    },
+    "scroll390": 129,
+    "scroll320": 137
+  },
+  "pageErrors": []
+}

@@ -1,0 +1,154 @@
+{
+  "base": "http://127.0.0.1:3374",
+  "build": "kbOJ5aJ38bHOF8XHRShzx",
+  "checks": [
+    {
+      "name": "Mobile menu /",
+      "pass": true
+    },
+    {
+      "name": "Mobile menu /about",
+      "pass": true
+    },
+    {
+      "name": "Mobile menu /guides",
+      "pass": true
+    },
+    {
+      "name": "Guide chapters 1280",
+      "pass": true
+    },
+    {
+      "name": "Guide without headings 1280",
+      "pass": true
+    },
+    {
+      "name": "Public external resource row 1280",
+      "pass": true
+    },
+    {
+      "name": "Restricted file download 1280",
+      "pass": true
+    },
+    {
+      "name": "Meeting summaries and return 1280",
+      "pass": true
+    },
+    {
+      "name": "Guide chapters 390",
+      "pass": true
+    },
+    {
+      "name": "Guide without headings 390",
+      "pass": true
+    },
+    {
+      "name": "Public external resource row 390",
+      "pass": true
+    },
+    {
+      "name": "Restricted file download 390",
+      "pass": true
+    },
+    {
+      "name": "Meeting summaries and return 390",
+      "pass": true
+    },
+    {
+      "name": "Guide chapters 320",
+      "pass": true
+    },
+    {
+      "name": "Guide without headings 320",
+      "pass": true
+    },
+    {
+      "name": "Public external resource row 320",
+      "pass": true
+    },
+    {
+      "name": "Restricted file download 320",
+      "pass": true
+    },
+    {
+      "name": "Meeting summaries and return 320",
+      "pass": true
+    },
+    {
+      "name": "No browser JS errors",
+      "pass": true
+    }
+  ],
+  "metrics": {
+    "paragraph1280": {
+      "before": 317.84375,
+      "after": 317.84375
+    },
+    "url1280": {
+      "x": 1172.390625,
+      "y": 418.296875,
+      "width": 623,
+      "height": 75.84375
+    },
+    "file1280": {
+      "x": 1010,
+      "y": 396,
+      "width": 760,
+      "height": 75.84375,
+      "bytes": 73807,
+      "name": "meeting-notes.pdf"
+    },
+    "archive1280": {
+      "beforeTitleWidth": 688.015625,
+      "titleWidth": 688.015625
+    },
+    "paragraph390": {
+      "before": 578.828125,
+      "after": 365.640625
+    },
+    "url390": {
+      "x": 346,
+      "y": 403.40625,
+      "width": 322,
+      "height": 75.84375
+    },
+    "file390": {
+      "x": 362,
+      "y": 334.40625,
+      "width": 354,
+      "height": 75.84375,
+      "bytes": 73807,
+      "name": "meeting-notes.pdf"
+    },
+    "archive390": {
+      "beforeTitleWidth": 201.625,
+      "titleWidth": 201.625
+    },
+    "paragraph320": {
+      "before": 578.828125,
+      "after": 405.640625
+    },
+    "url320": {
+      "x": 276,
+      "y": 485.140625,
+      "width": 252,
+      "height": 75.84375
+    },
+    "file320": {
+      "x": 292,
+      "y": 334.40625,
+      "width": 284,
+      "height": 75.84375,
+      "bytes": 73807,
+      "name": "meeting-notes.pdf"
+    },
+    "archive320": {
+      "beforeTitleWidth": 131.625,
+      "titleWidth": 242
+    }
+  },
+  "gaps": [
+    "演示库中全部四篇指南均有标题。无章节分支用候选构建同一 GuideBody 组件执行服务器渲染并在对应视口的指南样式中检查，不新增数据库记录。"
+  ],
+  "errors": []
+}
