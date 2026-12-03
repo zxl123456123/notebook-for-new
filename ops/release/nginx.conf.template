@@ -1,0 +1,26 @@
+server {
+    listen ${PROXY_BIND}:${PROXY_PORT} default_server;
+    server_name _;
+    client_max_body_size 1m;
+    if ($request_method !~ ^(GET|HEAD)$) { return 403; }
+
+    location ~* ^/(admin|login|research-preview)(/|$) { return 403; }
+    location ~* ^/library/(new(/|$)|[^/]+/edit(/|$)) { return 403; }
+    location ~* ^/api(/|$) { return 403; }
+    location ^~ /api/media/file/ {
+        proxy_pass http://127.0.0.1:${APP_PORT};
+    }
+    location / {
+        proxy_pass http://127.0.0.1:${APP_PORT};
+    }
+
+    proxy_http_version 1.1;
+    proxy_pass_request_headers off;
+    proxy_set_header Host $host;
+    proxy_set_header Accept $http_accept;
+    proxy_set_header Range $http_range;
+    proxy_set_header RSC $http_rsc;
+    proxy_set_header Next-Router-State-Tree $http_next_router_state_tree;
+    proxy_set_header Next-Router-Prefetch $http_next_router_prefetch;
+    proxy_hide_header Set-Cookie;
+}

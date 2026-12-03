@@ -258,7 +258,7 @@ media 的父关系是“至多选其中一条”，并非允许同时属于多�
 本地使用时，把上述三个目录放在同一资料根目录。只读服务的启动方式（从仓库根目录执行，端口可选）：
 
 ```powershell
-node work/du-group-studio/archive-server.cjs "work/private-archive" 4173
+node prototypes/du-group-studio/archive-server.cjs "work/private-archive" 4173
 ```
 
 本机已预留 `work/private-archive/` 下的组会、资料、相册三个空目录。该目录已从 Git 排除；其他开发者可自行创建，或把命令中的路径换成自己的材料根目录。浏览器打开 `http://127.0.0.1:4173/`。服务通过 `GET /api/archive` 扫描指定磁盘目录并提供受控文件读取；新增或修改材料后刷新页面即可重读。材料保留在原目录，服务不上传、不改写源文件，也不代替备份。仅监听 `127.0.0.1`，这是本机预览，不可将端口暴露为外网共享站点。直接用 `file://` 打开页面时可备用手选资料目录，选择与预览仅在本次标签页有效，关闭后需重新选择。
