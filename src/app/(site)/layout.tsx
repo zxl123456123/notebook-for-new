@@ -1,6 +1,10 @@
 import type { Metadata } from 'next'
+import { cookies } from 'next/headers'
 import type { ReactNode } from 'react'
+import { isReadingTheme, readingCookie } from './components/reading-preference'
+import { ThemeSwitch } from './components/reading-theme-control'
 import { SiteHeader } from './components/site-header'
+import '../ui-theme.css'
 import './site.css'
 
 export const dynamic = 'force-dynamic'
@@ -10,12 +14,14 @@ export const metadata: Metadata = {
   description: '华东理工大学堵威课题组的研究方向、代表工作、团队成员与组内科研资料。',
 }
 
-export default function SiteLayout({ children }: { children: ReactNode }) {
+export default async function SiteLayout({ children }: { children: ReactNode }) {
+  const value = (await cookies()).get(readingCookie)?.value
+  const theme = isReadingTheme(value) ? value : 'dark'
   return (
-    <html lang="zh-CN">
+    <html lang="zh-CN" data-reading-theme={theme}>
       <body>
         <a className="skip-link" href="#main">跳到正文</a>
-        <SiteHeader />
+        <SiteHeader><ThemeSwitch initial={theme} /></SiteHeader>
         <main className="site-main" id="main">{children}</main>
         <footer className="site-footer">
           <div className="footer-inner">

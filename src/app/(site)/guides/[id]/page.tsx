@@ -1,7 +1,6 @@
 import { notFound } from 'next/navigation'
 import { GuideBody } from '../guide-body'
 import { guideHref, guideSearch, type GuideSearch } from '../search'
-import '../guides.css'
 import { getSiteSession } from '../../session'
 
 export default async function GuidePage({ params, searchParams }: {

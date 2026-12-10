@@ -17,6 +17,7 @@ const configDirectory = dirname(fileURLToPath(import.meta.url))
 
 export default buildConfig({
   admin: {
+    theme: 'all',
     user: Users.slug,
     importMap: {
       baseDir: configDirectory,

@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import type { ShowcaseDirection, ShowcaseWork } from './research-catalog'
 import { ResearchPaperTable } from './research-paper-table'
+import './direction-colors.css'
 import './research-showcase.css'
 
 export type ResearchShowcaseProps = {

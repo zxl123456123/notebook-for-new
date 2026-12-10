@@ -11,7 +11,7 @@ export default async function ResourcePage({ params, searchParams }: { params: P
     <section className="library-reading">
       <a className="back-link" href={back}>{back.startsWith('/archive') ? '← 返回组内档案' : '← 返回科研资料'}</a>
       <ResourceReading resource={resource} topic={topicLabel(resource.topicRef, topics)}
-        editHref={canEditResource(resource, session.user) ? `/library/${id}/edit` : undefined} standalone />
+        editHref={canEditResource(resource, session.user) ? `/library/${id}/edit` : undefined} standalone recordView />
     </section>
   )
 }

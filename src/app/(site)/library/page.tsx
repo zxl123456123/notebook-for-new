@@ -59,7 +59,7 @@ async function LibraryReaderContent({ id, state, session, topics }: {
   }
   return (
     <div className="library-panel-content">
-      <ResourceReading resource={resource} topic={topicLabel(resource.topicRef, topics)}
+      <ResourceReading resource={resource} topic={topicLabel(resource.topicRef, topics)} recordView={state.resource === resource.id}
         editHref={editable ? libraryHref({ ...state, resource: id, mode: 'edit' }) : undefined} />
     </div>
   )
@@ -126,7 +126,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
             <nav className="library-types" aria-label="资料类型">
               {[{ value: undefined, label: '全部' }, ...readableKinds].map(({ value, label }) => (
                 <Link href={libraryHref({ ...listing, kind: value === 'note' || value === 'link' ? value : undefined, page: 1 })}
-                  prefetch={false} key={label} aria-current={state.kind === value ? 'page' : undefined}>{label}</Link>
+                  prefetch={false} key={label} data-kind={value} aria-current={state.kind === value ? 'page' : undefined}>{label}</Link>
               ))}
             </nav>
             <TopicDisclosure name={currentTopic?.name ?? '全部主题'} current={state.topic} options={options}
@@ -147,7 +147,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
                       href={singleColumn ? resourceHref(resource.id, back) : libraryHref({ ...listing, resource: resource.id })}
                       current={!singleColumn && selectedID === resource.id && state.mode !== 'note' && state.mode !== 'link'}
                       labelledBy={titleID} standalone={singleColumn}>
-                      <span className={'library-type-icon ' + resource.kind} aria-hidden="true" />
+                      <span className={'library-type-icon ' + resource.kind} data-kind={resource.kind} aria-hidden="true" />
                       <span className="library-list-title">
                         <strong id={titleID}>{resource.title}</strong>
                         <small>{[kindLabel(resource.kind), topic, resource.visibility === 'internal' ? '组内' : '公开'].filter(Boolean).join(' · ')}</small>

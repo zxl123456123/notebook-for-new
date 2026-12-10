@@ -1,0 +1,64 @@
+/* Scope the role mapping to Payload's document, including portalled controls. */
+.payload-admin:is([data-theme='dark'], [data-theme='light']) {
+  --font-body: system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif;
+  --base-body-size: 14;
+  font-size: 87.5%;
+  --theme-bg: var(--paper);
+  --theme-input-bg: var(--card);
+  --theme-text: var(--body);
+  --theme-border-color: var(--line);
+  --theme-elevation-0: var(--paper);
+  --theme-elevation-50: var(--card);
+  --theme-elevation-100: var(--hover);
+  --theme-elevation-150: var(--line);
+  --theme-elevation-200: var(--control-border);
+  --theme-elevation-600: var(--muted);
+  --theme-elevation-800: var(--body);
+  --theme-elevation-1000: var(--ink);
+  --accessibility-outline: 2px solid var(--focus);
+  accent-color: var(--accent);
+}
+
+.payload-admin .btn--style-primary:not(.btn--disabled):not(:disabled) {
+  --bg-color: var(--accent);
+  --color: var(--on-accent);
+  --hover-bg: color-mix(in srgb, var(--accent) 82%, var(--ink));
+  --hover-color: var(--on-accent);
+}
+
+.payload-admin .popup-button-list__button--selected {
+  background-color: var(--selected);
+  box-shadow: inset 3px 0 var(--accent);
+}
+
+/* Semantic fills distinguish notices even when their labels use the same ink. */
+.payload-admin :is(.pill--style-success, .pill--style-warning, .pill--style-error,
+  .banner--type-success, .banner--type-warning, .banner--type-error,
+  .payload-toast-item) {
+  color: var(--ink);
+}
+
+.payload-admin .payload-toast-close-button:is(:hover, :focus-visible) {
+  color: var(--ink);
+}
+
+.payload-admin :is(.btn--icon-only, .nav-toggler, .close-modal-button) {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.payload-admin .close-modal-button svg {
+  inset: auto;
+}
+
+.payload-admin [class*='react-datepicker__'][class*='--highlighted-custom-2'] {
+  color: var(--ink);
+  background: color-mix(in srgb, #b57bb3 28%, var(--card));
+}
+
+@media (max-width: 760px) {
+  .payload-admin .app-header__step-nav-wrapper {
+    min-width: 0;
+    overflow-x: auto;
+  }
+}

@@ -2,6 +2,7 @@ import type { Resource } from '@/payload-types'
 import Link from 'next/link'
 import Markdown from 'react-markdown'
 import { kindLabel } from './resource'
+import { ResourceViewCount } from './resource-view-count'
 
 function fileSize(bytes?: number | null) {
   if (typeof bytes !== 'number') return ''
@@ -10,11 +11,12 @@ function fileSize(bytes?: number | null) {
   return (bytes / 1024 ** 2).toFixed(1) + ' MiB'
 }
 
-export function ResourceReading({ resource, topic, editHref, standalone }: {
+export function ResourceReading({ resource, topic, editHref, standalone, recordView }: {
   resource: Resource
   topic?: string
   editHref?: string
   standalone?: boolean
+  recordView: boolean
 }) {
   const website = resource.kind === 'link' && resource.externalUrl ? URL.parse(resource.externalUrl) : null
   const Heading = standalone ? 'h1' : 'h2'
@@ -22,9 +24,10 @@ export function ResourceReading({ resource, topic, editHref, standalone }: {
     <article className="library-resource">
       <Heading>{resource.title}</Heading>
       <div className="library-resource-meta">
-        <span className="library-kind">{kindLabel(resource.kind)}</span>
+        <span className="library-kind" data-kind={resource.kind}>{kindLabel(resource.kind)}</span>
         {topic && <span>{topic}</span>}
         <span>{resource.visibility === 'internal' ? '组内' : '公开'}</span>
+        <ResourceViewCount id={resource.id} initialCount={resource.viewCount ?? 0} record={recordView} />
         {editHref && <Link href={editHref} prefetch={false} scroll={standalone}>编辑资源</Link>}
       </div>
       {resource.body && (

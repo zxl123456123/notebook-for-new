@@ -1,0 +1,20 @@
+/* Shared by public research labels, cards and filters. Text uses the site foreground. */
+[data-tone="green"], [data-direction="evolution"] { --direction-mark: #81c69b; }
+[data-tone="blue"], [data-direction="scale"] { --direction-mark: #87b8f1; }
+[data-tone="purple"], [data-direction="robustness"] { --direction-mark: #c4a1e7; }
+[data-tone="amber"], [data-direction="process"] { --direction-mark: #e7ad64; }
+[data-tone="teal"] { --direction-mark: #68c6c0; }
+[data-tone="slate"] { --direction-mark: #9ba8c3; }
+
+/* Deeper versions keep small markers legible on a light surface. */
+[data-reading-theme="light"] :is([data-tone="green"], [data-direction="evolution"]) { --direction-mark: #39794f; }
+[data-reading-theme="light"] :is([data-tone="blue"], [data-direction="scale"]) { --direction-mark: #376bb0; }
+[data-reading-theme="light"] :is([data-tone="purple"], [data-direction="robustness"]) { --direction-mark: #86559f; }
+[data-reading-theme="light"] :is([data-tone="amber"], [data-direction="process"]) { --direction-mark: #925c15; }
+[data-reading-theme="light"] [data-tone="teal"] { --direction-mark: #287b7b; }
+[data-reading-theme="light"] [data-tone="slate"] { --direction-mark: #5b6683; }
+
+:is([data-tone], [data-direction]) {
+  --direction-wash: color-mix(in srgb, var(--direction-mark) 22%, var(--card));
+  --direction-field: color-mix(in srgb, var(--direction-mark) 11%, var(--card));
+}
