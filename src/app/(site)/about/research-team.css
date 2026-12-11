@@ -1,3 +1,47 @@
+.mentor-profile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1.5rem 1.25rem;
+  align-items: start;
+  padding: clamp(1.375rem, 4vw, 2.875rem);
+  border: 1px solid var(--line);
+  border-radius: .875rem;
+  background: var(--card);
+}
+.mentor-profile h3 {
+  margin: 0;
+  font-size: clamp(2.125rem, 4vw, 3rem);
+  letter-spacing: -.04em;
+}
+.mentor-profile h3 span {
+  margin-inline-start: .35em;
+  color: var(--muted);
+  font: italic 1.4375rem var(--latin);
+  letter-spacing: normal;
+  white-space: nowrap;
+}
+.mentor-role { margin: .625rem 0 0; font-weight: 650; color: var(--ink); }
+.mentor-affiliation { margin: .1875rem 0 0; font-size: .9375rem; color: var(--muted); }
+.mentor-homepage {
+  display: inline-flex;
+  justify-self: start;
+  align-items: center;
+  gap: .65em;
+  min-height: 44px;
+  padding: .5rem .8125rem;
+  border: 1px solid var(--control-border);
+  border-radius: .5rem;
+  color: var(--ink);
+  font-size: .875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.mentor-homepage:hover { border-color: var(--accent); color: var(--accent); }
+.mentor-bio { grid-column: 1 / -1; margin: 0; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+@media (max-width: 600px) {
+  .mentor-profile { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+}
+
 .published-team a { text-decoration: none; }
 .published-team .about-sections { min-width: 0; }
 .published-team .direction-spread {
