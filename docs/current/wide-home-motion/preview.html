@@ -1,0 +1,1001 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>课题组首页 · 演化控件设计样稿</title><style>:root{--paper:#141212;--card:#201c1c;--ink:#f4eeee;--body:#e6e1e0;--muted:#bdadaa;--line:#4d4343;--control-border:#877572;--accent:#ffb3ad;--on-accent:#331b19;--hover:#332b2b;--selected:#422c2c;--focus:#ffd0b6;--error:#ffaaa3;}body{margin:0;background:var(--paper)}</style><link rel="stylesheet" href="../../../src/app/ui-theme.css"><link rel="stylesheet" href="../../../src/app/(site)/components/direction-colors.css"></head><body><div id="evo-lab" lang="zh-CN">
+<style>
+  #evo-lab{container-type:inline-size;isolation:isolate;color-scheme:dark;--dim:var(--muted);--rule:var(--line);--gutter:clamp(16px,3.2%,58px);--serif:var(--sans);--sans:"Microsoft YaHei","PingFang SC",sans-serif;--mono:Consolas,"SFMono-Regular",monospace;background:var(--paper);color:var(--ink);font:15px/1.55 var(--sans)}
+  #evo-lab *,#evo-lab *::before,#evo-lab *::after{box-sizing:border-box}
+  #evo-lab :is(h1,h2,h3,p,ol,figure){margin:0}
+  #evo-lab button,#evo-lab a{color:inherit;font:inherit}
+  #evo-lab button{cursor:pointer;border:0;background:transparent}
+  #evo-lab [hidden]{display:none!important}
+  #evo-lab :is(button,a,input,canvas,summary):focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+  #evo-lab .evo-wrap{width:100%;max-width:1720px;margin-inline:auto;padding-inline:var(--gutter)}
+  #evo-lab .evo-header{border-bottom:1px solid var(--rule);background:var(--paper)}
+  #evo-lab .evo-bar{min-height:54px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  #evo-lab .evo-brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;padding:0;font:700 19px/1.15 var(--serif)}
+  #evo-lab .evo-logo{display:inline-block;position:relative;width:30px;height:30px;background:var(--ink);border-radius:8px;flex:none}
+  #evo-lab .evo-logo i{display:block;position:absolute;width:14px;height:14px;left:8.5px;top:5px;transform:rotate(30deg) skew(-22deg);border:1px solid var(--ink);border-radius:2px;background:#f8e3ae}
+  #evo-lab .evo-logo i:first-child{top:14px;background:#99ae93}
+  #evo-lab .evo-logo i:nth-child(2){top:8.5px;background:#cbd2ab}
+  #evo-lab .evo-nav{display:flex;align-items:center;gap:5px}
+  #evo-lab .evo-nav button{display:inline-flex;align-items:center;min-height:39px;padding:6px 14px;font-size:14px;border-radius:7px}
+  #evo-lab .evo-nav button[aria-current=page]{background:var(--selected);font-weight:650}
+  #evo-lab .evo-nav button:hover{background:var(--hover)}
+  #evo-lab .evo-mast{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:clamp(20px,5%,80px);align-items:center;padding:clamp(23px,3.6cqw,56px) 0}
+  #evo-lab .evo-aff{display:flex;align-items:center;gap:9px;font-size:14px;color:var(--dim);font-weight:600;letter-spacing:.06em}
+  #evo-lab .evo-aff::before{content:"";height:2px;width:23px;background:var(--accent)}
+  #evo-lab .evo-title{font:600 clamp(42px,6.4cqw,92px)/1.22 var(--serif);letter-spacing:-.045em;color:var(--ink);margin:8px 0 0}
+  #evo-lab .evo-title span{display:inline-block}
+  #evo-lab .evo-intro{color:var(--ink);line-height:1.86;max-width:33em;font-size:clamp(15px,1.55cqw,18px)}
+  #evo-lab .evo-team-link{margin-top:9px;padding:2px 0;border-bottom:1px solid var(--control-border);display:inline-flex;align-items:center;gap:14px;font-size:14px;font-weight:650}
+  #evo-lab .evo-team-link:hover span{transform:translateX(3px)}
+  #evo-lab .evo-team-link span{transition:transform .18s}
+  #evo-lab .evo-bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,28%);border-radius:14px;overflow:hidden;background:var(--card);border:1px solid var(--line)}
+  #evo-lab .evo-scene{min-width:0;background:var(--card) radial-gradient(ellipse at 45% 55%,var(--hover) 0%,var(--card) 58%,var(--paper) 100%);position:relative;color:var(--ink);display:flex;flex-direction:column}
+  #evo-lab .evo-viewbar{display:flex;align-items:start;justify-content:space-between;gap:9px;position:relative;z-index:1;padding:17px 20px 0}
+  #evo-lab .evo-viewbar p{color:var(--muted);font:500 14px/1.6 var(--sans);letter-spacing:.07em}
+  #evo-lab .evo-viewbar h2{color:var(--ink);font:600 clamp(19px,2.3cqw,32px)/1.4 var(--serif);margin:1px 0}
+  #evo-lab .evo-camera{border:1px solid var(--control-border);color:var(--ink);border-radius:6px;min-height:33px;white-space:nowrap;padding:5px 9px;font-size:14px;transition:background .18s}
+  #evo-lab .evo-camera:is(:hover,:focus-visible){background:var(--hover)}
+  #evo-lab .evo-lenses{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  #evo-lab .evo-lenses [data-zoom]{background:var(--accent);color:var(--on-accent);border:1px solid var(--accent);font-weight:650}
+  #evo-lab .evo-lenses [data-zoom]:hover{background:var(--focus)}
+  #evo-lab .evo-stage{position:relative;width:100%;height:clamp(238px,27cqw,393px);min-width:0;flex:1 0 auto;touch-action:pan-y pinch-zoom}
+  #evo-lab .evo-key{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;padding:2px 20px 14px;color:var(--body);font-size:14px}
+  #evo-lab .evo-key span{display:inline-flex;align-items:center;gap:5px}
+  #evo-lab .evo-key i{display:inline-block;width:5px;height:5px;background:#d4ecce;border-radius:50%}
+  #evo-lab .evo-key .evo-born{background:#fa9e66;border-radius:50%;box-shadow:0 0 0 1px #a86e4a}
+  #evo-lab .evo-key .evo-best{width:6px;height:6px;transform:rotate(45deg);background:#ffe19a;border-radius:0}
+  #evo-lab .evo-key .evo-rotate{margin-left:auto;color:var(--muted)}
+  #evo-lab .evo-key button{border:1px solid var(--control-border);border-radius:5px;font-size:14px;color:var(--ink);min-height:26px;padding:2px 7px}
+  #evo-lab .evo-key button[aria-pressed=true]{background:var(--selected);color:var(--ink);border-color:var(--accent)}
+  #evo-lab .evo-key button[aria-pressed=true]::before{content:"✓ ";color:var(--accent)}
+  #evo-lab .evo-console{display:flex;flex-direction:column;justify-content:center;gap:14px;padding:clamp(16px,2.2cqw,32px);min-width:0;color:var(--ink)}
+  #evo-lab .evo-console-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+  #evo-lab .evo-console h3{font:600 19px/1.4 var(--serif)}
+  #evo-lab .evo-action{min-width:4.4em;min-height:34px;border-radius:6px;padding:4px 10px;background:var(--accent);color:var(--on-accent);font-size:14px;font-weight:600}
+  #evo-lab .evo-action:hover{background:var(--accent)}
+  #evo-lab .evo-readout{padding:11px 0;border-block:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,.75fr);gap:8px;align-items:center}
+  #evo-lab .evo-readout small,#evo-lab .evo-time-caption{font:500 14px/1.5 var(--sans);color:var(--muted)}
+  #evo-lab .evo-readout b{display:block;color:var(--ink);font:500 clamp(24px,3.25cqw,41px)/1.15 var(--mono);letter-spacing:-.055em}
+  #evo-lab .evo-readout [data-new]{font-size:clamp(21px,2.5cqw,30px)}
+  #evo-lab .evo-probe{display:block;text-align:left;padding:2px 0;border-radius:4px}
+  #evo-lab .evo-probe small{display:inline-block;border-bottom:1px dotted #809783}
+  #evo-lab .evo-inspect{position:relative;display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;padding:12px 38px 12px 20px;margin:0 0 8px;background:var(--paper);border-block:1px solid var(--line);color:var(--ink)}
+  #evo-lab .evo-inspect strong{display:block;font-size:14px;color:var(--ink)}
+  #evo-lab .evo-inspect p{font:14px/1.65 var(--sans);color:var(--body)}
+  #evo-lab .evo-inspect [data-position]{font-family:var(--mono);color:var(--muted)}
+  #evo-lab .evo-inspect [data-point-score]{font-weight:600;color:var(--ink)}
+  #evo-lab .evo-inspect button{position:absolute;top:4px;right:4px;min-width:32px;min-height:32px;font-size:17px}
+  #evo-lab .evo-time-caption{display:flex;justify-content:space-between;align-items:center;gap:5px}
+  #evo-lab .evo-time-caption output{font:600 14px/1.35 var(--mono);color:var(--ink);white-space:nowrap}
+  #evo-lab .evo-scrubber{position:relative;background:var(--paper);margin-top:7px;outline:1px solid var(--line);border-radius:5px}
+  #evo-lab .evo-scrubber svg{width:100%;height:59px;display:block;overflow:hidden;color:#487865}
+  #evo-lab .evo-scrubber input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+  #evo-lab .evo-scrubber:focus-within{outline:2px solid var(--focus);outline-offset:3px}
+  #evo-lab .evo-axis{display:flex;justify-content:space-between;font:14px/1.45 var(--mono);color:var(--muted);margin-top:4px}
+  #evo-lab .evo-chart-label{font-size:14px;color:var(--muted);margin-top:5px}
+  #evo-lab .evo-works{margin-top:clamp(26px,3.6cqw,58px);padding-bottom:23px}
+  #evo-lab .evo-workshead{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+  #evo-lab .evo-workshead h2,#evo-lab .evo-directions h2{font:600 clamp(23px,2.7cqw,34px)/1.4 var(--serif);color:var(--ink)}
+  #evo-lab .evo-filters{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+  #evo-lab .evo-filters button{min-height:32px;border:1px solid var(--control-border);border-radius:99px;padding:4px 10px;color:var(--muted);font-size:14px}
+  #evo-lab .evo-filters button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+  #evo-lab .evo-paper{border-block-start:1px solid var(--rule)}
+  #evo-lab .evo-paper:last-child{border-block-end:1px solid var(--rule)}
+  #evo-lab .evo-paper-btn{padding:11px 5px 11px 0;width:100%;display:grid;grid-template-columns:4.2em minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left}
+  #evo-lab .evo-paper-btn:hover,#evo-lab .evo-paper-btn:focus-visible{background:var(--hover)}
+  #evo-lab .evo-year{font:italic 19px/1.3 Georgia,serif;color:var(--muted)}
+  #evo-lab .evo-paper-btn strong{display:block;font-size:15px}
+  #evo-lab .evo-paper-btn small{display:block;font:14px/1.5 "Segoe UI",sans-serif;color:var(--muted);margin-top:2px}
+  #evo-lab .evo-detail-label{font-size:14px;white-space:nowrap}
+  #evo-lab .evo-paper-detail{padding:0 5px 14px calc(4.2em + 10px);color:var(--body);font-size:14px}
+  #evo-lab .evo-paper-detail a{display:inline-block;margin-top:4px;font-size:14px;text-underline-offset:3px}
+  #evo-lab .evo-directions{padding:18px 0 32px;border-top:1px solid var(--rule)}
+  #evo-lab .evo-dirgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 5%;margin-top:14px}
+  #evo-lab .evo-dirgrid article{padding:13px 0 17px;border-top:1px solid var(--rule)}
+  #evo-lab .evo-dirgrid h3{font:600 21px/1.5 var(--serif)}
+  #evo-lab .evo-dirgrid h3::before{content:"";display:inline-block;width:5px;height:.85em;margin-right:8px;border-radius:1px;background:var(--tone)}
+  #evo-lab .evo-dirgrid p{font-size:14px;color:var(--dim);margin-top:4px}
+  #evo-lab .evo-screen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  @container(max-width:740px){
+    #evo-lab .evo-bench{grid-template-columns:minmax(0,1fr)}
+    #evo-lab .evo-console{display:grid;grid-template-columns:1fr 1fr;gap:10px 20px}
+    #evo-lab .evo-console-top{grid-column:1/-1}
+    #evo-lab .evo-readout{border-block:0;align-self:center}
+    #evo-lab .evo-stage{height:clamp(210px,45cqw,290px)}
+  }
+  @container(max-width:520px){
+    #evo-lab .evo-mast{grid-template-columns:minmax(0,1fr);gap:10px;padding:22px 0 18px}
+    #evo-lab .evo-title{font-size:clamp(40px,11.3cqw,54px)}
+    #evo-lab .evo-brand{font-size:16px;gap:6px}
+    #evo-lab .evo-nav{gap:1px}
+    #evo-lab .evo-nav button{padding-inline:8px;font-size:14px}
+    #evo-lab .evo-console{display:flex;gap:9px;padding:14px}
+    #evo-lab .evo-readout{width:100%;grid-template-columns:1fr 1fr;padding:5px 0 8px;border-bottom:1px solid var(--line)}
+    #evo-lab .evo-readout b{font-size:24px}
+    #evo-lab .evo-scrubber svg{height:43px}
+    #evo-lab .evo-camera{min-height:30px;font-size:14px}
+    #evo-lab .evo-viewbar{padding:13px 13px 0}
+    #evo-lab .evo-viewbar{flex-wrap:wrap}
+    #evo-lab .evo-inspect{padding:9px 31px 9px 14px;gap:6px 14px}
+    #evo-lab .evo-key{padding:3px 13px 14px;gap:4px 10px}
+    #evo-lab .evo-key .evo-rotate{display:none}
+    #evo-lab .evo-workshead{gap:9px}
+    #evo-lab .evo-paper-btn{grid-template-columns:2.7em minmax(0,1fr) auto;gap:6px}
+    #evo-lab .evo-year{font-size:14px}
+    #evo-lab .evo-paper-detail{padding-inline-start:0}
+    #evo-lab .evo-dirgrid{grid-template-columns:minmax(0,1fr)}
+  }
+  @media(pointer:coarse){#evo-lab :is(.evo-action,.evo-camera,.evo-nav button,.evo-team-link,.evo-filters button,.evo-scrubber){min-height:44px}}
+  @media(prefers-reduced-motion:reduce){#evo-lab *{animation:none!important;transition:none!important}}
+
+  #evo-lab .evo-stage{height:clamp(265px,31cqw,440px)}
+  #evo-lab .evo-logo{background:var(--selected)}
+  #evo-lab .evo-logo i{border-color:var(--on-accent);background:#ffe6de}
+  #evo-lab .evo-logo i:first-child{background:#b87670}
+  #evo-lab .evo-logo i:nth-child(2){background:var(--accent)}
+  #evo-lab .evo-readout small,#evo-lab .evo-time-caption,#evo-lab .evo-chart-label,#evo-lab .evo-axis,#evo-lab .evo-key,#evo-lab .evo-detail-label{font-size:14px;line-height:1.45}
+  #evo-lab .evo-camera,#evo-lab .evo-action,#evo-lab .evo-key button,#evo-lab .evo-filters button,#evo-lab .evo-nav button,#evo-lab .evo-inspect button{min-width:44px;min-height:44px}
+    #evo-lab .evo-inspect{background:var(--card);padding-right:50px}
+  #evo-lab .evo-inspect p,#evo-lab .evo-inspect strong{font-size:14px}
+  #evo-lab .evo-inspect [data-point-score]{font-size:16px}
+  #evo-lab [data-filter]:not([data-filter=all])::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--direction-mark);margin-right:5px}
+  #evo-lab .evo-filters [aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--on-accent)}
+  #evo-lab [data-direction=scale]{--category-fallback:#87b8f1}
+  #evo-lab [data-direction=process]{--category-fallback:#e7ad64}
+  #evo-lab .evo-filters [data-direction]::before{background:var(--direction-mark,var(--category-fallback))}
+  #evo-lab .evo-paper-category{display:inline-block;border-left:3px solid var(--direction-mark,var(--category-fallback));border-radius:3px;padding:1px 6px;margin-top:4px;color:var(--ink);background:var(--direction-wash,var(--hover));font-size:14px;line-height:1.4}
+  #evo-lab .evo-key .evo-rotate{color:var(--body)}
+  #evo-lab .evo-nav [aria-current=page]{box-shadow:inset 0 -2px var(--accent)}
+  #evo-lab .evo-paper-head{display:flex;align-items:center;gap:6px}
+  #evo-lab .evo-paper-head a{flex:1;min-width:0;display:flex;gap:14px;align-items:center;color:var(--ink);text-decoration:none;padding-block:12px}
+  #evo-lab .evo-paper-head a:is(:hover,:focus-visible) strong{text-decoration:underline}
+  #evo-lab .evo-paper-head small{display:block;color:var(--muted);font-size:14px}
+  #evo-lab .evo-paper-head button{flex:none;width:auto;display:inline-block;padding:6px;min-height:44px}
+  #evo-lab .evo-scrubber svg{min-height:58px}
+  @container(max-width:520px){#evo-lab .evo-stage{height:245px}#evo-lab .evo-inspect{align-items:start}#evo-lab .evo-brand{white-space:nowrap}#evo-lab .evo-workshead{display:block}#evo-lab .evo-filters{margin-top:8px}}
+</style>
+<header class="evo-header"><div class="evo-wrap evo-bar"><button type="button" class="evo-brand" data-brand aria-label="堵威课题组首页"><span class="evo-logo" aria-hidden="true"><i></i><i></i><i></i></span>堵威课题组</button><nav class="evo-nav" aria-label="样稿页面"><button type="button" data-nav-home aria-current="page">首页</button><button type="button" data-nav-team>团队与研究</button></nav></div></header>
+<div class="evo-wrap"><section data-home aria-label="首页">
+  <div class="evo-mast"><div><p class="evo-aff">华东理工大学 · 信息科学与工程学院</p><h1 class="evo-title" aria-label="堵威课题组"><span aria-hidden="true">堵</span><span aria-hidden="true">威</span><span aria-hidden="true">课</span><span aria-hidden="true">题</span><span aria-hidden="true">组</span></h1></div><div><p class="evo-intro">研究智能优化的理论、方法与应用，关注复杂工业过程中的决策优化问题。</p><button type="button" class="evo-team-link" data-meet>认识课题组 <span aria-hidden="true">→</span></button></div></div>
+  <section class="evo-bench" data-evolution-panel aria-label="交互演化实验">
+    <div class="evo-scene">
+      <header class="evo-viewbar"><div><p>进化计算 · Himmelblau 地形</p><h2>种群怎样找到高峰？</h2></div><div class="evo-lenses"><button type="button" class="evo-camera" data-zoom aria-expanded="false" aria-controls="ev3-inspection">近看新解</button><button type="button" class="evo-camera" data-reset>↺ 复位视角</button></div></header>
+      <div class="evo-stage" data-stage aria-label="适应度地形"></div>
+      <div class="evo-inspect" id="ev3-inspection" data-inspect hidden><div><strong data-point-title></strong><p data-position></p></div><div><div data-comparison><p data-parent-score></p></div><p data-point-score></p></div><p data-selection></p><button type="button" data-dismiss aria-label="关闭近景，返回全景">×</button></div>
+      <div class="evo-key"><span><i></i>种群个体</span><span><i class="evo-born"></i>新入选</span><span><i class="evo-best"></i>本代最佳</span><button data-lineage type="button" aria-pressed="true" aria-label="显示新入选个体与其亲代的连线">亲子连线</button><span class="evo-rotate">拖动旋转 · 点选个体</span></div>
+    </div>
+    <aside class="evo-console" aria-label="演化回放控制">
+      <div class="evo-console-top"><h3>演化回放</h3><button type="button" class="evo-action" data-play>播放</button></div>
+      <div class="evo-readout"><button type="button" class="evo-probe" data-best aria-label="查看本代最佳点详情" aria-controls="ev3-inspection" aria-expanded="false"><small>最佳适应度 · 查看点位</small><b data-score>49.704</b></button><div><small>本代新入选</small><b data-new>—</b></div></div>
+      <div><div class="evo-time-caption"><label for="ev2-time">演化代数</label><output for="ev2-time"><span data-gen>0</span> / 22</output></div>
+        <div class="evo-scrubber"><svg data-chart viewBox="0 0 220 54" preserveAspectRatio="none" aria-hidden="true"></svg><input data-scrub id="ev2-time" type="range" min="0" max="22" step="1" value="0" aria-label="拖动最佳适应度曲线选择演化代数"></div>
+        <div class="evo-axis" aria-hidden="true"><span>0</span><span>11</span><span>22</span></div><p class="evo-chart-label">最佳适应度曲线 · 拖动回看</p>
+      </div>
+    </aside>
+  </section>
+  <section class="evo-works" aria-label="研究近作"><div class="evo-workshead"><h2>研究近作</h2><div class="evo-filters" role="group" aria-label="按研究方向查看近作"><button type="button" data-filter="all" aria-pressed="true">全部</button><button type="button" data-filter="scale" data-direction="scale" aria-pressed="false">大规模优化</button><button type="button" data-filter="process" data-direction="process" aria-pressed="false">工业过程优化</button></div></div>
+    <article class="evo-paper" data-topic="scale"><div class="evo-paper-head"><a href="https://doi.org/10.1109/TEVC.2025.3622888" target="_blank" rel="noopener noreferrer"><span class="evo-year">2026</span><span><strong>重叠变量的学习型分解</strong><small>IEEE Transactions on Evolutionary Computation</small><span class="evo-paper-category" data-direction="scale">大规模优化</span></span></a><button type="button" class="evo-paper-btn" data-paper-toggle aria-expanded="false" aria-controls="ev2-paper-a"><span class="evo-detail-label">简介 ＋</span></button></div><div class="evo-paper-detail" id="ev2-paper-a" hidden><p>学习如何拆分变量相互重叠的大规模优化问题。</p><a href="https://doi.org/10.1109/TEVC.2025.3622888" target="_blank" rel="noopener noreferrer">论文原文 ↗</a></div></article>
+    <article class="evo-paper" data-topic="process"><div class="evo-paper-head"><a href="https://doi.org/10.1109/TAI.2024.3444736" target="_blank" rel="noopener noreferrer"><span class="evo-year">2025</span><span><strong>汽油调合调度</strong><small>IEEE Transactions on Artificial Intelligence</small><span class="evo-paper-category" data-direction="process">工业过程优化</span></span></a><button type="button" class="evo-paper-btn" data-paper-toggle aria-expanded="false" aria-controls="ev2-paper-b"><span class="evo-detail-label">简介 ＋</span></button></div><div class="evo-paper-detail" id="ev2-paper-b" hidden><p>将偏好预测用于汽油调合的多目标调度。</p><a href="https://doi.org/10.1109/TAI.2024.3444736" target="_blank" rel="noopener noreferrer">论文原文 ↗</a></div></article>
+    <article class="evo-paper" data-topic="scale"><div class="evo-paper-head"><a href="https://doi.org/10.1109/TAI.2024.3373391" target="_blank" rel="noopener noreferrer"><span class="evo-year">2024</span><span><strong>大规模全局优化的组合分解</strong><small>IEEE Transactions on Artificial Intelligence</small><span class="evo-paper-category" data-direction="scale">大规模优化</span></span></a><button type="button" class="evo-paper-btn" data-paper-toggle aria-expanded="false" aria-controls="ev2-paper-c"><span class="evo-detail-label">简介 ＋</span></button></div><div class="evo-paper-detail" id="ev2-paper-c" hidden><p>组合使用分解方法，求解大规模全局优化问题。</p><a href="https://doi.org/10.1109/TAI.2024.3373391" target="_blank" rel="noopener noreferrer">论文原文 ↗</a></div></article>
+    <span class="evo-screen" role="status" data-result></span>
+  </section>
+</section>
+<section data-team hidden aria-label="团队与研究"><div class="evo-mast"><div><p class="evo-aff">华东理工大学 · 信息科学与工程学院</p><h1 class="evo-title">团队与研究</h1></div><div><p class="evo-intro">研究智能优化的理论、方法与应用，关注复杂工业过程中的决策优化问题。</p><button type="button" data-back class="evo-team-link">返回演化演示 <span aria-hidden="true">→</span></button></div></div>
+  <section class="evo-directions"><h2>研究方向</h2><div class="evo-dirgrid">
+    <article style="--tone:#587a52"><h3>进化计算</h3><p>通过选择与演化寻找更好的候选方案。</p></article>
+    <article style="--tone:#4e7790"><h3>大规模优化</h3><p>分解彼此关联的变量，协调求解高维问题。</p></article>
+    <article style="--tone:#876c93"><h3>鲁棒优化</h3><p>寻找在条件波动下仍表现稳定的方案。</p></article>
+    <article style="--tone:#b18036"><h3>工业过程优化</h3><p>优化汽油调合、原油调度等生产决策。</p></article>
+  </div></section>
+</section></div></div>
+<script>
+(() => {
+  const root = document.getElementById("evo-lab");
+  const q = selector => root.querySelector(selector);
+  const all = selector => [...root.querySelectorAll(selector)];
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  let page = "home", filter = "all", player, inspectionTrigger, savedSignature, observed = null;
+  function save() {
+    const modelContent={design:"evolution-closeup",page,generation:player?.getGeneration() ?? 0,filter,observed};
+    savedSignature=JSON.stringify(modelContent);
+    window.openai?.setWidgetState?.({modelContent,privateContent:null})?.catch(() => {});
+  }
+  const inspection=q("[data-inspect]");
+  function closeInspection(restoreFocus=false) {
+    if (inspection.hidden) return;
+    inspection.hidden=true;
+    observed=null;
+    q("[data-zoom]").textContent="近看新解";
+    q("[data-zoom]").setAttribute("aria-expanded","false");
+    q("[data-reset]").hidden=false;
+    q("[data-best]").setAttribute("aria-expanded","false");
+    terrain.clearInspection();
+    terrain.overview();
+    if(restoreFocus) inspectionTrigger?.focus({preventScroll:true});
+  }
+  function inspect(point,interactive=true) {
+    if(!point) {closeInspection();if(interactive) save();return;}
+    const info=player.describePoint(point);
+    if(!info) return;
+    const trigger=document.activeElement;
+    inspectionTrigger=trigger===q("[data-zoom]") || trigger===q("[data-best]") ? trigger : q("[data-stage] canvas[tabindex]");
+    player.restore(info.generation);
+    const best=Boolean(point.best);
+    terrain.focusOn({...point,...info,best});
+    observed={x:info.x,y:info.y,best};
+    q("[data-zoom]").textContent="返回全景";
+    q("[data-zoom]").setAttribute("aria-expanded","true");
+    q("[data-reset]").hidden=true;
+    q("[data-point-title]").textContent=info.initial?"初始种群个体":"第 "+info.born+" 代入选的个体";
+    q("[data-position]").textContent="x "+info.x.toFixed(3)+"   y "+info.y.toFixed(3);
+    q("[data-comparison]").hidden=!info.parent;
+    q("[data-parent-score]").textContent=info.parent?"亲代适应度 "+info.parent.fitness.toFixed(3):"";
+    q("[data-point-score]").textContent=(info.initial?"初始适应度 ":"新解适应度 ")+info.fitness.toFixed(3);
+    q("[data-selection]").textContent=info.initial?"第 0 代共 18 个初始个体":"36 个候选中排第 "+info.rank+"，入选线 "+info.cutoff.toFixed(3);
+    inspection.hidden=false;
+    q("[data-best]").setAttribute("aria-expanded",String(best));
+    if(interactive){q("[data-zoom]").focus({preventScroll:true});save();}
+  }
+  const terrain = createTerrain(q("[data-stage]"), held => player?.hold(held),inspect);
+  player = createPlayback(root,terrain,save);
+  q("[data-lineage]").addEventListener("click",event=>{
+    const enabled=event.currentTarget.getAttribute("aria-pressed")!=="true";
+    event.currentTarget.setAttribute("aria-pressed",String(enabled));
+    terrain.showLineage(enabled);
+  });
+  q("[data-best]").addEventListener("click",()=>terrain.inspectBest());
+  function exitDetail() {closeInspection(true);save();}
+  q("[data-zoom]").addEventListener("click",()=>{
+    if(!inspection.hidden){exitDetail();return;}
+    player.inspectGeneration();
+    terrain.inspectNew();
+  });
+  q("[data-dismiss]").addEventListener("click",exitDetail);
+  root.addEventListener("keydown",event=>{if(event.key==="Escape"&&!inspection.hidden){event.preventDefault();exitDetail();}});
+  ["pointerdown","input"].forEach(type=>q("[data-scrub]").addEventListener(type,()=>closeInspection(),true));
+  q("[data-play]").addEventListener("click",()=>closeInspection(),true);
+  const titleLetters = all("[data-home] .evo-title span");
+  function animateTitle() {
+    if (reduce.matches) return;
+    titleLetters.forEach((letter,index) => letter.animate?.([{transform:"translateY(3px)"},{transform:"translateY(-4px)",offset:.5},{transform:"translateY(0)"}],{duration:330,delay:index*38,easing:"ease-out"}));
+  }
+  function showPage(next,motion=true) {
+    if (!["home","team"].includes(next)) return;
+    const changed = page !== next;
+    if (changed) closeInspection();
+    page = next;
+    ["home","team"].forEach(name => {
+      q("[data-"+name+"]").hidden = page !== name;
+      const button = q("[data-nav-"+name+"]");
+      if (page === name) button.setAttribute("aria-current","page"); else button.removeAttribute("aria-current");
+    });
+    player.setVisible(next === "home");
+    if (changed && motion) {
+      q("[data-nav-"+next+"]").focus({preventScroll:true});
+      if (!reduce.matches) q("[data-"+next+"]").animate?.([{opacity:.4,transform:"translateY(8px)"},{opacity:1,transform:"translateY(0)"}],{duration:230,easing:"ease-out"});
+      if (next === "home") animateTitle();
+    }
+  }
+  [[q("[data-brand]"),"home"],[q("[data-nav-home]"),"home"],[q("[data-back]"),"home"],[q("[data-nav-team]"),"team"],[q("[data-meet]"),"team"]].forEach(([button,target])=>button.addEventListener("click",()=>{showPage(target);save();}));
+  q("[data-reset]").addEventListener("click",()=>terrain.reset());
+  function filterPapers(value) {
+    if (!["all","process","scale"].includes(value)) return;
+    filter=value;
+    all("[data-filter]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.filter===value)));
+    const rows=all("[data-topic]");
+    rows.forEach(row=>{row.hidden=value!=="all" && row.dataset.topic!==value;});
+    q("[data-result]").textContent="显示 "+rows.filter(row=>!row.hidden).length+" 篇近作";
+  }
+  all("[data-filter]").forEach(button=>button.addEventListener("click",()=>{filterPapers(button.dataset.filter);save();}));
+  all("[data-paper-toggle]").forEach(button=>button.addEventListener("click",()=>{
+    const expanded=button.getAttribute("aria-expanded")==="true";
+    button.setAttribute("aria-expanded",String(!expanded));
+    q("#"+button.getAttribute("aria-controls")).hidden=expanded;
+    button.querySelector(".evo-detail-label").textContent=expanded?"简介 ＋":"收起 −";
+  }));
+  function restore(state) {
+    const s=state?.modelContent;
+    if (!s || s.design!=="evolution-closeup" || JSON.stringify(s)===savedSignature) return;
+    closeInspection();
+    showPage(s.page,false);filterPapers(s.filter);player.restore(s.generation);
+    if(s.page==="home" && s.observed && Number.isFinite(s.observed.x) && Number.isFinite(s.observed.y)) inspect(s.observed,false);
+  }
+  restore(window.openai?.widgetState);
+  if(page==="home") animateTitle();
+  window.addEventListener("openai:set_globals",e=>restore(e.detail?.globals?.widgetState));
+  function createTerrain(stage, onHold, onInspect) {
+  const ground = document.createElement('canvas');
+  const markers = document.createElement('canvas');
+  for (const layer of [ground, markers]) {
+    layer.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;';
+    stage.appendChild(layer);
+  }
+  ground.style.pointerEvents = 'none';
+  ground.style.filter = 'drop-shadow(0px 6px 5px rgba(0,0,0,.34))';
+  ground.setAttribute('aria-hidden','true');
+  markers.style.touchAction = 'pan-y pinch-zoom';
+  markers.style.cursor = 'grab';
+  markers.tabIndex = 0;
+  markers.setAttribute('role','img');
+  markers.setAttribute('aria-label','三维适应度地形，圆点表示种群个体，金色菱形表示当代最佳。点选个体可查看坐标。拖动或使用方向键旋转，Home 键复位。');
+  const surface = ground.getContext('2d');
+  const overlay = markers.getContext('2d');
+  const clamp = (v,lo,hi) => Math.max(lo,Math.min(hi,v));
+  const terrainHeight = (x,y) => 4.52 / (1 + ((x*x+y-11)**2+(x+y*y-7)**2)/40);
+  const n = 104, stride = n+1, grid = [], triangles = [];
+  function vertex(x,y,z,r,g,b,band) {
+    const v = {x,y,z,r,g,b,band,sx:0,sy:0,depth:0};
+    grid.push(v);
+    return v;
+  }
+  const light = [-0.61,-0.40,0.685];
+  for (let j=0;j<=n;j++) {
+    for (let i=0;i<=n;i++) {
+      const x=-5+10*i/n, y=-5+10*j/n, z=terrainHeight(x,y);
+      const f=z/4.52;
+      const cost1=x*x+y-11, cost2=x+y*y-7;
+      const factor= -(z*z)/(4.52*40);
+      const dx=factor*(4*x*cost1+2*cost2);
+      const dy=factor*(2*cost1+4*y*cost2);
+      const length=Math.hypot(dx,dy,1);
+      const nx=-dx/length, ny=-dy/length, nz=1/length;
+      const diffuse=Math.max(0,nx*light[0]+ny*light[1]+nz*light[2]);
+      let shadow=0;
+      for (let t=.35;t<4.5;t+=.38) {
+        const tx=x+light[0]*t, ty=y+light[1]*t;
+        if (tx < -5 || tx > 5 || ty < -5 || ty > 5) break;
+        const obstruction=(terrainHeight(tx,ty)-(z+light[2]*t))/(t+.2);
+        shadow=Math.max(shadow,obstruction);
+      }
+      const shade=1-.35*clamp(shadow,0,1);
+      const sheen=Math.pow(Math.max(0,-.40*nx+.16*ny+.902*nz),12)*(.23+.65*f);
+      const tip=clamp((f-.55)/.45,0,1);
+      const v=vertex(x,y,z,
+        (8+22*f+74*diffuse+82*tip+60*sheen)*shade,
+        (51+48*f+108*diffuse+36*tip+35*sheen)*shade,
+        (60+24*f+78*diffuse+21*tip+29*sheen)*shade,z);
+      if (i && j) {
+        const k=grid.length-1, a=grid[k-stride-1], b=grid[k-stride], c=grid[k-1];
+        triangles.push([a,b,v,true],[a,v,c,true]);
+      }
+    }
+  }
+  // Wall bands trace the real boundary of the sampled function.
+  for (const boundary of [
+    Array.from({length:stride},(_,i)=>grid[i]),
+    Array.from({length:stride},(_,j)=>grid[j*stride+n]),
+    Array.from({length:stride},(_,i)=>grid[n*stride+n-i]),
+    Array.from({length:stride},(_,j)=>grid[(n-j)*stride])
+  ]) {
+    let previous = null;
+    for (const top of boundary) {
+      const wallLight=top.x===-5?1.12:top.y===5?.92:.8;
+      const strip = [[top.z,49,100,81],[top.z-.055,35,73,62],[-.245,22,58,54],[-.29,62,99,76],[-.33,26,63,55],[-.46,12,41,39]]
+        .map(([z,r,g,b])=>vertex(top.x,top.y,z,r*wallLight,g*wallLight,b*wallLight,0));
+      if(previous) for (let k=0;k<strip.length-1;k++) {
+        triangles.push([previous[k],strip[k],strip[k+1],false],[previous[k],strip[k+1],previous[k+1],false]);
+      }
+      previous=strip;
+    }
+  }
+  const defaultYaw=-0.39, defaultTilt=0.48;
+  let yaw=defaultYaw, tilt=defaultTilt;
+  let width=0,height=0,ratio=1,depth=null,marks=[],frame=0,drag=null;
+  let project=null, visibleDots=[], selected=null, lineageVisible=true;
+  let focusPoint=null, wideView=null, sceneScale=1, transitionLayers=[], ghost=null;
+  const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+  stage.dataset.camera='overview';
+  stage.style.overflow='hidden';
+  function validPoint(p) {return p&&[p.x,p.y,p.fitness].every(Number.isFinite);}
+  function samePoint(a,b) {return a&&b&&a.x===b.x&&a.y===b.y;}
+  function loc(p) {return project(p.x,p.y,.0452*p.fitness+.115);}
+
+  function renderSurface() {
+    frame=0;
+    const w=stage.clientWidth,h=stage.clientHeight;
+    if (!w || !h || !surface || !overlay) return;
+    ratio=Math.min(window.devicePixelRatio||1,1.65,1350/w);
+    width=Math.round(w*ratio); height=Math.round(h*ratio);
+    for (const layer of [ground,markers]) {
+      if(layer.width!==width) layer.width=width;
+      if(layer.height!==height) layer.height=height;
+    }
+    const cs=Math.cos(yaw), sn=Math.sin(yaw), up=Math.cos(tilt), rise=Math.sin(tilt);
+    let xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity;
+    for (const p of grid) {
+      const front=p.x*sn+p.y*cs;
+      p.sx=p.x*cs-p.y*sn; p.sy=front*rise-p.z*up; p.depth=front*up+p.z*rise;
+      xmin=Math.min(xmin,p.sx); xmax=Math.max(xmax,p.sx);
+      ymin=Math.min(ymin,p.sy); ymax=Math.max(ymax,p.sy);
+    }
+    let scale=Math.min((height-20*ratio)/(ymax-ymin),(width-28*ratio)/(xmax-xmin));
+    let scaleX=Math.min(scale*1.42,(width-28*ratio)/(xmax-xmin));
+    let offsetX=(width-(xmin+xmax)*scaleX)*.5, offsetY=(height-(ymin+ymax)*scale)*.5-1.3*ratio;
+    if(focusPoint) {
+      const pair=[focusPoint,validPoint(focusPoint.parent)?focusPoint.parent:focusPoint].map(p=>({
+        x:p.x*cs-p.y*sn,y:(p.x*sn+p.y*cs)*rise-(.0452*p.fitness+.115)*up
+      }));
+      const [a,b]=pair;
+      const mag=Math.min(3.7,(width*.68)/(Math.abs(a.x-b.x)*scaleX+.01),(height*.53)/(Math.abs(a.y-b.y)*scale+.01));
+      scale*=mag;scaleX*=mag;
+      offsetX=width*.52-(a.x+b.x)*scaleX*.5;
+      offsetY=height*.46-(a.y+b.y)*scale*.5;
+    }
+    sceneScale=scale;
+    project=(x,y,z)=>{const front=x*sn+y*cs; return {x:(x*cs-y*sn)*scaleX+offsetX,y:(front*rise-z*up)*scale+offsetY,d:front*up+z*rise};};
+    for(const p of grid) {p.sx=p.sx*scaleX+offsetX; p.sy=p.sy*scale+offsetY;}
+    const raster=surface.createImageData(width,height);
+    const pixels=raster.data;
+    depth=new Float32Array(width*height);
+    depth.fill(-Infinity);
+
+    for(const [a,b,c,contour] of triangles) {
+      const dx1=b.sx-a.sx,dy1=b.sy-a.sy,dx2=c.sx-a.sx,dy2=c.sy-a.sy;
+      const area=dx1*dy2-dy1*dx2;
+      if(Math.abs(area)<0.001) continue;
+      const left=Math.max(0,Math.ceil(Math.min(a.sx,b.sx,c.sx)-.5));
+      const right=Math.min(width-1,Math.floor(Math.max(a.sx,b.sx,c.sx)-.5));
+      const start=Math.max(0,Math.ceil(Math.min(a.sy,b.sy,c.sy)-.5));
+      const end=Math.min(height-1,Math.floor(Math.max(a.sy,b.sy,c.sy)-.5));
+      const ux=dy2/area,uy=-dx2/area,vx=-dy1/area,vy=dx1/area;
+      const bd=b.depth-a.depth,cd=c.depth-a.depth, bh=b.band-a.band,ch=c.band-a.band;
+      const lineW=clamp((Math.abs(ux*bh+vx*ch)+Math.abs(uy*bh+vy*ch))*.72*ratio,.004,.043);
+      for(let py=start;py<=end;py++) {
+        const y=py+.5-a.sy, x=left+.5-a.sx;
+        let u=x*ux+y*uy,v=x*vx+y*vy;
+        for(let px=left,index=py*width+left;px<=right;px++,index++,u+=ux,v+=vx) {
+          if(u<-.00004||v<-.00004||u+v>1.00004) continue;
+          const d=a.depth+u*bd+v*cd;
+          if(d<depth[index]) continue;
+          depth[index]=d;
+          let ink=1;
+          if(contour) {
+            const level=a.band+u*bh+v*ch;
+            const gap=Math.abs(level-Math.round(level/.39)*.39);
+            ink-=.19*clamp((lineW-gap)/lineW,0,1)*clamp((level-.35)*3,0,1);
+          }
+          const k=index*4;
+          pixels[k]=(a.r+u*(b.r-a.r)+v*(c.r-a.r))*ink;
+          pixels[k+1]=(a.g+u*(b.g-a.g)+v*(c.g-a.g))*ink;
+          pixels[k+2]=(a.b+u*(b.b-a.b)+v*(c.b-a.b))*ink;
+          pixels[k+3]=255;
+        }
+      }
+    }
+    surface.putImageData(raster,0,0);
+    paintMarks();
+  }
+  function schedule() {if(!frame)frame=requestAnimationFrame(renderSurface);}
+  function stopTransition() {
+    transitionLayers.forEach(animation=>animation.cancel());
+    transitionLayers=[];
+    if(ghost) {ghost.remove();ghost=null;}
+  }
+  function moveCamera(anchor,change) {
+    stopTransition();
+    const animate=project&&!motion.matches&&stage.clientWidth&&stage.clientHeight&&ground.animate;
+    const before=animate&&loc(anchor),oldScale=sceneScale;
+    if(animate) {
+      ghost=document.createElement('canvas');
+      ghost.setAttribute('aria-hidden','true');
+      ghost.width=width;ghost.height=height;
+      ghost.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transform-origin:0 0';
+      const copy=ghost.getContext('2d');
+      copy.drawImage(ground,0,0);copy.drawImage(markers,0,0);
+      stage.appendChild(ghost);
+    }
+    change();
+    if(frame)cancelAnimationFrame(frame);
+    renderSurface();
+    if(!animate||!project)return;
+    const now=loc(anchor),mag=oldScale/sceneScale;
+    const dx=(before.x-now.x*mag)/ratio,dy=(before.y-now.y*mag)/ratio;
+    const origin='translate('+dx+'px,'+dy+'px) scale('+mag+')';
+    const destination='translate('+(-dx/mag)+'px,'+(-dy/mag)+'px) scale('+(1/mag)+')';
+    const timing={duration:360,easing:'cubic-bezier(.22,.75,.27,1)'};
+    for(const layer of [ground,markers]) {
+      layer.style.transformOrigin='0 0';
+      transitionLayers.push(layer.animate([{transform:origin},{transform:'none'}],timing));
+    }
+    const old=ghost;
+    const fade=old.animate([{opacity:1,transform:'none'},{opacity:0,transform:destination}],timing);
+    transitionLayers.push(fade);
+    fade.onfinish=()=>{if(ghost===old)stopTransition();};
+  }
+  function focusOn(point) {
+    if(!validPoint(point))return false;
+    if(samePoint(point,focusPoint)&&Boolean(point.parent)===Boolean(focusPoint.parent)&&(!point.parent||samePoint(point.parent,focusPoint.parent)))return true;
+    moveCamera(point,()=>{
+      if(!wideView)wideView={yaw,tilt};
+      focusPoint=point;
+      const pair=[point,point.parent].filter(validPoint);
+      // Prefer the smallest turn that clears both sight lines above the relief.
+      let bestCost=Infinity, bestYaw=yaw, bestTilt=1;
+      for(const pitch of [.83,1.00,1.2])for(const turn of [0,-.62,.62,-1.24,1.24,Math.PI]) {
+        const a=yaw+turn;
+        let hidden=0;
+        for(const p of pair)for(let d=.18;d<7;d+=.21) {
+          const x=p.x+Math.sin(a)*d,y=p.y+Math.cos(a)*d;
+          if(Math.abs(x)>5||Math.abs(y)>5)break;
+          hidden=Math.max(hidden, terrainHeight(x,y)-(.0452*p.fitness+.115+Math.tan(pitch)*d));
+        }
+        const cost=hidden*40+Math.abs(turn)*.18+(pitch-.83)*1.1;
+        if(cost<bestCost){bestCost=cost;bestYaw=a;bestTilt=pitch;}
+      }
+      yaw=bestYaw;tilt=bestTilt;
+      stage.dataset.camera='detail';
+    });
+    return true;
+  }
+  function overview() {
+    if(!wideView)return;
+    moveCamera(focusPoint,()=>{
+      yaw=wideView.yaw;tilt=wideView.tilt;
+      focusPoint=null;wideView=null;stage.dataset.camera='overview';
+    });
+  }
+  function paintFocus() {
+    if(!focusPoint)return;
+    const labelTheme=getComputedStyle(stage);
+    const labels=[
+      {mark:focusPoint,label:focusPoint.fresh?'新入选':focusPoint.best?'当代最佳':'所选个体',color:focusPoint.best?'#ffe3a1':'#ffa975'},
+      {mark:focusPoint.parent,label:'亲代',color:'#dcf0d5'}
+    ].filter(item=>validPoint(item.mark)).map(item=>({...item,p:loc(item.mark)}));
+    const fontSize=15*ratio;
+    overlay.font='600 '+fontSize+'px system-ui, sans-serif';
+    overlay.lineJoin='round';overlay.textBaseline='middle';
+    for(let i=0;i<labels.length;i++) {
+      const {mark,label,color,p}=labels[i];
+      const other=labels[1-i];
+      const right=other&&Math.abs(p.x-other.p.x)>10*ratio?p.x>other.p.x:i===0;
+      const tagWidth=overlay.measureText(label).width+14*ratio,tagHeight=27*ratio;
+      const tagX=clamp(p.x+(right?16*ratio:-tagWidth-16*ratio),5*ratio,width-tagWidth-5*ratio);
+      const tagY=clamp(p.y+(i===0?-43:17)*ratio,4*ratio,height-tagHeight-4*ratio);
+      const ix=clamp(Math.round(p.x),0,width-1),iy=clamp(Math.round(p.y),0,height-1);
+      const hidden=depth[iy*width+ix]>p.d+.10;
+      overlay.beginPath();overlay.moveTo(p.x,p.y);overlay.lineTo(tagX+(right?0:tagWidth),tagY+tagHeight*.5);
+      overlay.strokeStyle=color;overlay.lineWidth=ratio;overlay.stroke();
+      overlay.beginPath();overlay.arc(p.x,p.y,(mark===focusPoint?5.4:4.25)*ratio,0,Math.PI*2);
+      overlay.strokeStyle=color;overlay.lineWidth=1.2*ratio;overlay.setLineDash(hidden?[2*ratio,2*ratio]:[]);overlay.stroke();overlay.setLineDash([]);
+      overlay.fillStyle=labelTheme.getPropertyValue('--card').trim() || '#201c1c';
+      overlay.beginPath();overlay.roundRect(tagX,tagY,tagWidth,tagHeight,4*ratio);overlay.fill();
+      overlay.fillStyle=labelTheme.getPropertyValue('--ink').trim() || '#f4eeee';overlay.fillText(label,tagX+7*ratio,tagY+tagHeight*.51);
+    }
+  }
+  function paintLineage() {
+    overlay.strokeStyle='#edb270';
+    overlay.lineWidth=.95*ratio;
+    overlay.lineCap='round';
+    for(const child of marks) {
+      const parent=child.parent;
+      if(focusPoint&&!samePoint(child,focusPoint))continue;
+      if(!child.fresh||!parent||(child.alpha??1)<=.015)continue;
+      if(![parent.x,parent.y,parent.fitness,child.x,child.y,child.fitness].every(Number.isFinite))continue;
+      const dx=child.x-parent.x,dy=child.y-parent.y;
+      const samples=clamp(Math.ceil(Math.hypot(dx,dy)*width/20),3,240);
+      overlay.globalAlpha=.68*clamp(child.alpha??1,0,1);
+      overlay.beginPath();
+      let adjacent=false;
+      for(let i=0;i<=samples;i++) {
+        const t=i/samples,x=parent.x+t*dx,y=parent.y+t*dy;
+        const p=project(x,y,terrainHeight(x,y)+.085);
+        const ix=Math.round(p.x),iy=Math.round(p.y);
+        if(ix<0||ix>=width||iy<0||iy>=height||depth[iy*width+ix]>p.d+.06) {
+          adjacent=false;
+          continue;
+        }
+        if(adjacent)overlay.lineTo(p.x,p.y);
+        else overlay.moveTo(p.x,p.y);
+        adjacent=true;
+      }
+      overlay.stroke();
+    }
+    overlay.globalAlpha=1;
+  }
+  function paintMarks() {
+    if(!project||!depth||!overlay) return;
+    overlay.setTransform(1,0,0,1,0,0);
+    overlay.clearRect(0,0,width,height);
+    if(lineageVisible)paintLineage();
+    const dots=[];
+    for(const m of marks) {
+      if(!Number.isFinite(m.x)||!Number.isFinite(m.y)||!Number.isFinite(m.fitness)||m.alpha<=.015)continue;
+      const p=project(m.x,m.y,.0452*m.fitness+.115);
+      const radius=(m.best?4.65:m.fresh?2.1:1.85)*ratio;
+      const ix=clamp(Math.round(p.x),0,width-1), iy=clamp(Math.round(p.y),0,height-1);
+      if(depth[iy*width+ix]>p.d+.10)continue;
+      dots.push({m,p,radius});
+    }
+    dots.sort((a,b)=>a.p.d-b.p.d||Number(a.m.best)-Number(b.m.best));
+    visibleDots=dots;
+    for(const {m,p,radius:r} of dots) {
+      const x=p.x,y=p.y;
+      const secondary = focusPoint && !samePoint(m,focusPoint) && !samePoint(m,focusPoint.parent);
+      overlay.globalAlpha=clamp(m.alpha??1,0,1)*(secondary ? 0.32 : 1);
+      overlay.beginPath();
+      if(m.best) {
+        overlay.moveTo(x,y-r*1.18);overlay.lineTo(x+r,y);overlay.lineTo(x,y+r*1.18);overlay.lineTo(x-r,y);overlay.closePath();
+        overlay.fillStyle='#ffe3a1';overlay.strokeStyle='#785a2c';
+      } else {
+        overlay.arc(x,y,r,0,Math.PI*2);
+        overlay.fillStyle=m.fresh?'#fa9e66':'#d4ecce';overlay.strokeStyle=m.fresh?'#76472d':'#345649';
+      }
+      overlay.lineWidth=.95*ratio;
+      overlay.fill(); overlay.stroke();
+      overlay.beginPath();
+      overlay.arc(x-.24*r,y-.29*r,.25*r,0,Math.PI*2);
+      overlay.fillStyle=m.best?'#fff5cf':m.fresh?'#ffe3b6':'#e6f2df';overlay.fill();
+    }
+    overlay.globalAlpha=1;
+    const active=selected&&dots.find(({m})=>m.x===selected.x&&m.y===selected.y);
+    if(active) {
+      overlay.beginPath();
+      overlay.arc(active.p.x,active.p.y,active.radius+3.5*ratio,0,Math.PI*2);
+      overlay.strokeStyle=active.m.best?'#f7d789':'#f1f7e8';
+      overlay.lineWidth=ratio;
+      overlay.stroke();
+    }
+    paintFocus();
+  }
+  function inspect(mark) {
+    selected=mark?{x:mark.x,y:mark.y,fitness:mark.fitness,best:Boolean(mark.best),fresh:Boolean(mark.fresh),parent:mark.parent??null}:null;
+    paintMarks();
+    if(typeof onInspect==='function')onInspect(selected);
+  }
+  function inspectBest() {
+    const best=marks.filter(m=>m.best&&(m.alpha??1)>.015).sort((a,b)=>(b.alpha??1)-(a.alpha??1))[0];
+    inspect(best);
+  }
+  function inspectNew() {
+    const fresh=marks.filter(m=>m.fresh&&(m.alpha??1)>=.97).sort((a,b)=>b.fitness-a.fitness)[0];
+    if(!fresh)return false;
+    inspect(fresh);return true;
+  }
+  function clearInspection() {selected=null;paintMarks();}
+  function showLineage(visible) {lineageVisible=Boolean(visible);paintMarks();}
+  function hitTest(event) {
+    const rect=markers.getBoundingClientRect();
+    const x=(event.clientX-rect.left)*width/rect.width, y=(event.clientY-rect.top)*height/rect.height;
+    let distance=(event.pointerType==='touch'?22:9)*ratio, hit=null;
+    for(let i=visibleDots.length-1;i>=0;i--) {
+      const {m,p}=visibleDots[i];
+      if((m.alpha??1)<.97)continue;
+      const delta=Math.hypot(x-p.x,y-p.y);
+      if(delta<distance){distance=delta;hit=m;}
+    }
+    if(hit||selected)inspect(hit);
+  }
+  function hold(active) {if(typeof onHold==='function')onHold(active);}
+  function reset() {if(focusPoint)overview();else {yaw=defaultYaw;tilt=defaultTilt;schedule();}}
+  markers.addEventListener('keydown',event=>{
+    if(event.key.startsWith('Arrow'))stopTransition();
+    if(event.key==='Home')reset();
+    else if(event.key==='ArrowLeft')yaw-=.12;
+    else if(event.key==='ArrowRight')yaw+=.12;
+    else if(event.key==='ArrowUp')tilt=clamp(tilt+.06,.27,focusPoint?1.32:.94);
+    else if(event.key==='ArrowDown')tilt=clamp(tilt-.06,.27,focusPoint?1.32:.94);
+    else return;
+    event.preventDefault();
+    if(!event.repeat)hold(true);
+    schedule();
+  });
+  markers.addEventListener('keyup',event=>{if(['Home','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key))hold(false);});
+  markers.addEventListener('blur',()=>hold(false));
+  markers.addEventListener('pointerdown',event=>{
+    if(!event.isPrimary||event.button!==0)return;
+    stopTransition();
+    drag={id:event.pointerId,x:event.clientX,y:event.clientY,yaw,tilt,active:false};
+    markers.setPointerCapture(event.pointerId);
+  });
+  markers.addEventListener('pointermove',event=>{
+    if(!drag||drag.id!==event.pointerId)return;
+    const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
+    if(!drag.active) {
+      if(Math.hypot(dx,dy)<4)return;
+      if(event.pointerType==='touch'&&Math.abs(dy)>Math.abs(dx))return;
+      drag.active=true;markers.style.cursor='grabbing';hold(true);
+    }
+    yaw=drag.yaw+dx*.0105;
+    if(event.pointerType!=='touch')tilt=clamp(drag.tilt+dy*.005,.27,focusPoint?1.32:.94);
+    schedule();
+  });
+  function release(event) {
+    if(!drag||drag.id!==event.pointerId)return;
+    const wasActive=drag.active;
+    const tapped=event.type==='pointerup'&&!wasActive&&Math.hypot(event.clientX-drag.x,event.clientY-drag.y)<4;
+    drag=null;markers.style.cursor='grab';
+    if(wasActive)hold(false);
+    else if(tapped)hitTest(event);
+  }
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])markers.addEventListener(type,release);
+  if(window.ResizeObserver)new ResizeObserver(schedule).observe(stage);
+  else window.addEventListener('resize',schedule);
+  renderSurface();
+  return {draw(next){marks=next||[];paintMarks();},reset,inspectBest,inspectNew,focusOn,overview,clearInspection,showLineage};
+}
+
+  function createPlayback(root, terrain, save) {
+  const size = 18;
+  const last = 22;
+  const stepMs = 1550;
+  const fadeStartMs = 720;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let lastReduced = reduced.matches;
+  const playButton = root.querySelector('[data-play]');
+  const scrub = root.querySelector('[data-scrub]');
+  const chart = root.querySelector('[data-chart]');
+  const scoreLabel = root.querySelector('[data-score]');
+  const genLabel = root.querySelector('[data-gen]');
+  const newLabel = root.querySelector('[data-new]');
+  const panel = playButton.closest('[data-evolution-panel],figure') || playButton.closest('section') || playButton;
+
+  // Reproduce the site's seeded evolution. Survivors retain object identity across generations.
+  function simulate() {
+    let seed = 395;
+    function random() {
+      seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+      return (seed + 0.5) / 4294967296;
+    }
+    function candidate(x, y, born = 0, parent = null) {
+      const cost = (x * x + y - 11) ** 2 + (x + y * y - 7) ** 2;
+      return { x, y, fitness: 100 / (1 + cost / 40), born, parent, rank: null, cutoff: null };
+    }
+    function reflect(v) {
+      while (Math.abs(v) > 5) v = v > 5 ? 10 - v : -10 - v;
+      return v;
+    }
+    function rank(a, b) {
+      return b.fitness - a.fitness || a.x - b.x || a.y - b.y;
+    }
+    let population = Array.from({ length: size }, () => candidate(10 * random() - 5, 10 * random() - 5)).sort(rank);
+    const history = [population];
+    for (let g = 1; g <= last; g++) {
+      const spread = 1.4 * (1 - g / last) + 0.12;
+      const children = Array.from({ length: size }, () => {
+        const a = population[Math.floor(random() * size)];
+        const b = population[Math.floor(random() * size)];
+        const parent = a.fitness >= b.fitness ? a : b;
+        const magnitude = Math.sqrt(-2 * Math.log(random()));
+        const angle = 2 * Math.PI * random();
+        return candidate(
+          reflect(parent.x + spread * magnitude * Math.cos(angle)),
+          reflect(parent.y + spread * magnitude * Math.sin(angle)),
+          g,
+          parent,
+        );
+      });
+      population = population.concat(children).sort(rank).slice(0, size);
+      // Birth rank is the original rank among all 36 contenders, before subsequent rounds.
+      population.forEach((point, index) => {
+        if (point.born === g) {
+          point.rank = index + 1;
+          point.cutoff = population[size - 1].fitness;
+        }
+      });
+      history.push(population);
+    }
+    return history;
+  }
+
+  const frames = simulate();
+  const memberships = frames.map(frame => new Set(frame));
+  function isFresh(point, g) {
+    return g > 0 && !memberships[g - 1].has(point);
+  }
+
+  let g = 0;
+  let playing = !reduced.matches;
+  let held = false;
+  let visible = true;
+  let inView = !('IntersectionObserver' in window);
+  let frameId = 0;
+  let previousTime;
+  let elapsed = 0;
+  let lastDrawnPhase = -1;
+  const svg = 'http://www.w3.org/2000/svg';
+  chart.replaceChildren();
+  function shape(type, attributes) {
+    const element = document.createElementNS(svg, type);
+    Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value));
+    chart.appendChild(element);
+    return element;
+  }
+  const x = index => 5 + 210 * index / last;
+  const y = fitness => 47 - (fitness - frames[0][0].fitness) * 39 / (100 - frames[0][0].fitness);
+  const chartPath = frames.slice(1).reduce((path, frame, i) => path + ' H' + x(i + 1) + ' V' + y(frame[0].fitness),
+    'M' + x(0) + ' ' + y(frames[0][0].fitness));
+  for (const height of [8, 27, 47]) {
+    shape('line', { x1: 5, x2: 215, y1: height, y2: height, stroke: '#bdadaa', 'stroke-opacity': '.4', 'stroke-dasharray': '2 4' });
+  }
+  shape('path', { d: chartPath + ' V51 H5 Z', fill: '#ffa89f', 'fill-opacity': '.2' });
+  shape('path', { d: chartPath, fill: 'none', stroke: '#ffb3ad', 'stroke-width': '1.8', 'stroke-linejoin': 'round' });
+  const cursor = shape('line', { x1: 5, x2: 5, y1: 3, y2: 51, stroke: '#ffe0b6', 'stroke-width': '1.5' });
+  const dot = shape('circle', { cx: x(0), cy: y(frames[0][0].fitness), r: 3.6, fill: '#ffcf87', stroke: '#614b2c', 'stroke-width': '1.5' });
+  scrub.min = 0;
+  scrub.max = last;
+  scrub.step = 1;
+
+  function updateReadouts() {
+    root.dataset.generation = g;
+    scrub.value = g;
+    root.style.setProperty('--evo-progress', (100 * g / last) + '%');
+    const score = frames[g][0].fitness.toFixed(3);
+    scoreLabel.textContent = score;
+    genLabel.textContent = String(g);
+    newLabel.textContent = g ? String(frames[g].filter(p => isFresh(p, g)).length) : '—';
+    scrub.setAttribute('aria-valuetext', '第 ' + g + ' 代，当代最佳适应度 ' + score);
+    cursor.setAttribute('x1', x(g));
+    cursor.setAttribute('x2', x(g));
+    dot.setAttribute('cx', x(g));
+    dot.setAttribute('cy', y(frames[g][0].fitness));
+  }
+
+  function draw(phase) {
+    if (phase === lastDrawnPhase) return;
+    lastDrawnPhase = phase;
+    const next = Math.min(last, g + 1);
+    const points = frames[g].map(point => ({
+      ...point,
+      generation: g,
+      alpha: memberships[next].has(point) ? 1 : 1 - phase,
+      best: point === frames[g][0],
+      fresh: isFresh(point, g),
+    }));
+    if (phase > 0) {
+      for (const point of frames[next]) {
+        if (!memberships[g].has(point)) {
+          points.push({ ...point, generation: next, alpha: phase, best: false, fresh: true });
+        }
+      }
+    }
+    terrain.draw(points);
+  }
+
+  function select(generation) {
+    g = generation;
+    elapsed = 0;
+    lastDrawnPhase = -1;
+    updateReadouts();
+    draw(0);
+  }
+
+  function tick(now) {
+    frameId = 0;
+    if (reconcileMotion()) return;
+    if (previousTime !== undefined) elapsed += Math.min(100, Math.max(0, now - previousTime));
+    previousTime = now;
+    if (elapsed >= stepMs) {
+      select(g + 1);
+      if (g === last) playing = false;
+      sync();
+      return;
+    }
+    const start = g === 0 ? 1000 : fadeStartMs;
+    const t = Math.max(0, (elapsed - start) / (stepMs - start));
+    draw(reduced.matches ? 0 : t * t * (3 - 2 * t));
+    frameId = requestAnimationFrame(tick);
+  }
+
+  function sync() {
+    const active = playing && visible && inView && !document.hidden && !held;
+    root.dataset.playing = String(playing);
+    root.dataset.evolutionRunning = String(active);
+    const label = playing ? '暂停' : g === last ? '重播' : g === 0 ? '播放演化' : '继续';
+    playButton.textContent = label;
+    playButton.setAttribute('aria-label', playing ? '暂停演化' : g === last ? '重播演化' : '播放演化');
+    if (active) {
+      if (!frameId) frameId = requestAnimationFrame(tick);
+    } else {
+      if (frameId) cancelAnimationFrame(frameId);
+      frameId = 0;
+      previousTime = undefined;
+    }
+  }
+
+  function pauseForScrub() {
+    playing = false;
+    select(Number(scrub.value));
+    sync();
+  }
+  let scrubPointer;
+  function selectAtPointer(event) {
+    const box = scrub.getBoundingClientRect();
+    const chartX = 220 * (event.clientX - box.left) / box.width;
+    const value = Math.max(0, Math.min(last, Math.round((chartX - 5) / 210 * last)));
+    if (value === g && !playing) return;
+    scrub.value = value;
+    pauseForScrub();
+  }
+  scrub.style.touchAction = 'pan-y';
+  scrub.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    event.preventDefault();
+    scrubPointer = event.pointerId;
+    scrub.focus({preventScroll:true});
+    scrub.setPointerCapture(event.pointerId);
+    selectAtPointer(event);
+  });
+  scrub.addEventListener('pointermove', event => {
+    if (scrubPointer === event.pointerId) selectAtPointer(event);
+  });
+  function finishScrub(event) {
+    if (scrubPointer !== event.pointerId) return;
+    scrubPointer = undefined;
+    if (save) save();
+  }
+  for (const event of ['pointerup','pointercancel','lostpointercapture']) scrub.addEventListener(event,finishScrub);
+  scrub.addEventListener('input', pauseForScrub);
+  scrub.addEventListener('change', () => { if (save) save(); });
+  playButton.addEventListener('click', () => {
+    if (g === last) select(0);
+    playing = !playing;
+    sync();
+    if (save) save();
+  });
+  function reconcileMotion() {
+    const active = reduced.matches;
+    if (active === lastReduced) return false;
+    lastReduced = active;
+    if (active) {
+      playing = false;
+      select(g);
+    }
+    sync();
+    return true;
+  }
+  reduced.addEventListener('change', reconcileMotion);
+  document.addEventListener('visibilitychange', sync);
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      inView = entries[entries.length - 1].isIntersecting;
+      sync();
+    });
+    observer.observe(panel);
+  }
+  select(0);
+  sync();
+  function restore(value) {
+    if (value == null || !Number.isInteger(Number(value))) return;
+    playing = false;
+    select(Math.max(0, Math.min(last, Number(value))));
+    sync();
+  }
+  return {
+    hold(value) {
+      held = Boolean(value);
+      sync();
+    },
+    setVisible(value) {
+      visible = Boolean(value);
+      if (!visible) held = false;
+      sync();
+    },
+    restore,
+    inspectGeneration() {
+      restore(Math.max(1, g));
+      return g;
+    },
+    describePoint(point) {
+      if (!point) return null;
+      const matches = p => p.x === point.x && p.y === point.y;
+      let generation = point.generation ?? g;
+      let candidate = frames[generation]?.find(matches);
+      if (!candidate && point.generation === undefined && g < last) {
+        generation = g + 1;
+        candidate = frames[generation].find(matches);
+      }
+      if (!candidate) return null;
+      const { born, rank, cutoff, parent, fitness, x, y } = candidate;
+      return {
+        born, generation, rank, cutoff, initial: born === 0,
+        parent: parent ? { x: parent.x, y: parent.y, fitness: parent.fitness } : null,
+        fitness, x, y,
+      };
+    },
+    getGeneration() { return g; },
+  };
+}
+
+})();
+</script>
+</body></html>

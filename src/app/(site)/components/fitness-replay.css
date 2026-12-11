@@ -1,57 +1,108 @@
 .fitness-replay {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 28%);
   width: 100%;
   min-width: 0;
-  margin: 0;
   overflow: hidden;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
   color: var(--ink);
   background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 15px;
   font-family: var(--sans);
 }
-.fitness-heading {
+.fitness-display {
+  min-width: 0;
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: .5rem;
-  padding: 1rem 1.15rem 0;
+  flex-direction: column;
+  background: var(--card) radial-gradient(ellipse at 45% 55%, var(--hover), var(--card) 58%, var(--paper));
 }
-.fitness-heading p, .fitness-heading > span, .fitness-legend, .fitness-controls {
-  color: var(--muted);
+.fitness-heading, .fitness-console-head, .fitness-tools, .fitness-options, .fitness-legend {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  flex-wrap: wrap;
+}
+.fitness-heading { justify-content: space-between; padding: 1rem 1.25rem .25rem; }
+.fitness-heading p, .fitness-hint, .fitness-controls > p, .fitness-guide, .fitness-stats span, .fitness-generation {
   font: 500 .875rem/1.45 var(--sans);
+  color: var(--muted);
 }
-.fitness-heading p { margin: 0 0 .15rem; }
-.fitness-heading h2 { margin: 0; font: 650 clamp(1.08rem, 2.1vw, 1.45rem)/1.35 var(--display); }
-.fitness-heading > span { white-space: nowrap; }
-.fitness-plot { position: relative; height: clamp(205px, 21vw, 290px); margin: .25rem .5rem 0; }
-.fitness-plot canvas, .fitness-contours { position: absolute; inset: 0; width: 100%; height: 100%; }
-.fitness-plot canvas { cursor: grab; touch-action: pan-y pinch-zoom; }
-.fitness-plot canvas:active { cursor: grabbing; }
-.fitness-replay[data-backend="contour"] canvas { visibility: hidden; }
-.fitness-plot canvas:focus-visible, .fitness-controls input:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
-.fitness-legend { display: flex; flex-wrap: wrap; gap: .25rem .9rem; align-items: center; padding: .25rem 1.15rem .65rem; }
+.fitness-heading p, .fitness-controls p { margin: 0; }
+.fitness-heading h2, .fitness-console-head h3 { margin: 0; color: var(--ink); font-family: var(--display); }
+.fitness-heading h2 { font-size: clamp(1.25rem, 2.25vw, 2rem); }
+.fitness-replay button, .fitness-options select {
+  appearance: auto;
+  min-width: 44px;
+  min-height: 44px;
+  padding: .4rem .75rem;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--control-border);
+  border-radius: .45rem;
+  font: 600 .875rem/1.4 var(--sans);
+  cursor: pointer;
+}
+.fitness-tools button:first-child, .fitness-console-head button { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.fitness-replay button:disabled, .fitness-replay select:disabled { opacity: .64; cursor: default; }
+.fitness-replay :is(button, select, summary, .fitness-plot):focus-visible, .fitness-chart:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+.fitness-plot {
+  position: relative;
+  min-width: 0;
+  height: clamp(260px, 30vw, 440px);
+  flex: 1 0 auto;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+  outline-offset: -3px !important;
+}
+.fitness-replay[data-exploring=true] .fitness-plot { touch-action: none; }
+.fitness-plot:active { cursor: grabbing; }
+.fitness-plot canvas, .fitness-contours { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.fitness-replay[data-backend=contour] canvas { visibility: hidden; }
+.fitness-point-label {
+  position: absolute; transform: translateX(-50%); pointer-events: none; border: 1px solid var(--control-border);
+  padding: 1px 6px; border-radius: 4px; background: var(--card); color: var(--ink); font: 600 14px/1.5 var(--sans);
+}
+.fitness-inspection { padding: .7rem 1.25rem; color: var(--body); background: var(--card); border-block: 1px solid var(--line); font-size: .9rem; }
+.fitness-inspection span { display: inline-block; margin-inline-start: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.fitness-inspection p { margin: .15rem 0; }
+.fitness-guide { margin: .1rem 1.25rem 0; }
+.fitness-guide summary { cursor: pointer; min-height: 44px; width: fit-content; align-content: center; color: var(--ink); }
+.fitness-guide p { margin: .5rem 0; max-width: 53em; }
+.fitness-legend { gap: .45rem 1rem; }
 .fitness-legend span { display: inline-flex; align-items: center; gap: .35rem; }
-.fitness-legend span:last-child { margin-left: auto; }
-.fitness-legend i { width: .5rem; height: .5rem; border-radius: 50%; background: #ad542d; }
-.fitness-legend i.fitness-winner { background: #285e82; border-radius: 1px; transform: rotate(45deg); }
-.fitness-controls {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: clamp(.6rem, 5%, 2rem);
-  padding: .6rem 1.15rem;
-  border-top: 1px solid var(--line);
-  background: var(--paper);
-}
-.fitness-generation { display: grid; grid-template-columns: 1fr auto; align-items: baseline; }
-.fitness-generation output, .fitness-score strong { font-variant-numeric: tabular-nums; }
-.fitness-generation input { grid-column: 1/-1; width: 100%; height: 44px; margin: 0; cursor: pointer; accent-color: var(--accent); }
-.fitness-score { display: grid; min-width: 6ch; justify-items: end; }
-.fitness-score strong { color: var(--ink); font: 650 1.25rem/1.3 var(--sans); font-variant-numeric: tabular-nums; }
-@media (max-width: 440px) {
-  .fitness-heading { align-items: flex-start; }
-  .fitness-heading, .fitness-legend, .fitness-controls { padding-inline: .75rem; }
-  .fitness-heading > span { font-size: .875rem; }
-  .fitness-legend { gap: .2rem .75rem; }
-  .fitness-legend span:last-child { margin-left: 0; }
+.fitness-legend i { width: .55rem; height: .55rem; background: #d4ecce; border: 1px solid #586d63; border-radius: 50%; }
+.fitness-legend .fitness-born { background: #fa9e66; border-color: #76472d; }
+.fitness-legend .fitness-winner { background: #ffe3a1; border-color: #785a2c; border-radius: 1px; transform: rotate(45deg); }
+.fitness-options label { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+.fitness-options select { max-width: 100%; }
+.fitness-hint { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .4rem; margin: 0; padding: .15rem 1.25rem .8rem; }
+.fitness-hint span { display: none; }
+@media (pointer: coarse) { .fitness-hint span { display: inline; } }
+.fitness-controls { display: flex; flex-direction: column; justify-content: center; gap: .9rem; padding: clamp(1rem,2.2vw,2rem); }
+.fitness-console-head { justify-content: space-between; }
+.fitness-console-head h3 { font-size: 1.2rem; }
+.fitness-stats { display: grid; grid-template-columns: minmax(0,1.5fr) minmax(0,1fr); align-items: center; gap: .5rem; padding: .65rem 0; border-block: 1px solid var(--line); }
+.fitness-stats strong, .fitness-stats b { display: block; color: var(--ink); font: 600 clamp(1.35rem,2.5vw,2.4rem)/1.3 var(--sans); font-variant-numeric: tabular-nums; }
+.fitness-stats b { font-size: 1.35rem; }
+.fitness-replay .fitness-score { min-height: 44px; border: 0; background: transparent; color: var(--ink); padding: 0; text-align: start; }
+.fitness-score span { text-decoration: underline dotted; text-underline-offset: 3px; }
+.fitness-generation { display: grid; grid-template-columns: 1fr auto; }
+.fitness-generation output { color: var(--ink); font-variant-numeric: tabular-nums; }
+.fitness-chart { position: relative; grid-column: 1/-1; margin-top: .4rem; border-radius: .35rem; background: var(--paper); border: 1px solid var(--control-border); }
+.fitness-chart svg { display: block; width: 100%; height: 59px; }
+.fitness-chart .fitness-area { fill: var(--accent); opacity: .15; }
+.fitness-chart .fitness-track { fill: none; stroke: var(--accent); stroke-width: 1.8; }
+.fitness-chart line { stroke: var(--ink); stroke-width: 1; }
+.fitness-chart circle { fill: var(--accent); stroke: var(--on-accent); }
+.fitness-chart input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 44px; margin: 0; opacity: 0; cursor: ew-resize; }
+.fitness-ticks { grid-column: 1/-1; display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
+@media(max-width: 740px) {
+  .fitness-replay { grid-template-columns: minmax(0,1fr); }
+  .fitness-heading { padding: .85rem .9rem .15rem; }
+  .fitness-plot { height: clamp(245px,48vw,330px); }
+  .fitness-controls { border-top: 1px solid var(--line); }
+  .fitness-guide { margin-inline: .9rem; }
+  .fitness-hint, .fitness-inspection { padding-inline: .9rem; }
 }

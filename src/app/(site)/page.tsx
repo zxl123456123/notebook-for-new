@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import Link from 'next/link'
 import { FitnessReplay } from './components/fitness-replay'
 import { getPublicResearchDirections, getPublicWorks, publishedResearchEnabled } from './components/research-catalog'
 import { RecentWorks } from './components/recent-works'
@@ -23,12 +24,18 @@ export default async function HomePage() {
       <section className="research-intro" aria-labelledby="team-title">
         <div className="research-intro-copy">
           <p className="research-affiliation">{affiliation}</p>
-          <h1 id="team-title">堵威课题组</h1>
-          <p className="research-introduction">{team.introduction}</p>
-          <a className="research-team-link" href="/about">认识课题组 <span aria-hidden="true">›</span></a>
+          <h1 id="team-title" aria-label="堵威课题组">
+            {Array.from('堵威课题组', (letter, index) => (
+              <span key={letter} aria-hidden="true" style={{ animationDelay: `${index * 40}ms` }}>{letter}</span>
+            ))}
+          </h1>
         </div>
-        <FitnessReplay />
+        <div>
+          <p className="research-introduction">{team.introduction}</p>
+          <Link className="research-team-link" href="/about">认识课题组 <span aria-hidden="true">→</span></Link>
+        </div>
       </section>
+      <FitnessReplay />
       <RecentWorks directions={directions} papers={papers.slice(0, 3)} />
     </div>
   }
