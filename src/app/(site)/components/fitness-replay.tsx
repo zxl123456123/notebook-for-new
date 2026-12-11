@@ -21,7 +21,7 @@ function FitnessContours({ generation }: { generation: number }) {
         {population.slice(1).map((candidate, i) => <circle key={i} cx={px(candidate.x)} cy={py(candidate.y)} r="1.5" />)}
       </g>
       <path transform={`translate(${px(best.x)} ${py(best.y)})`} d="M0 -2.7 2.3 0 0 2.7 -2.3 0Z" fill="#285e82" stroke="#fffaf0" strokeWidth=".55" />
-      <g fill="#58675b" fontSize="3.2"><text x="101.5" y="101">x</text><text x="-4.7" y="1.5">y</text></g>
+      <g fill="var(--ink)" fontSize="5.25"><text x="101.5" y="101">x</text><text x="-4.7" y="1.5">y</text></g>
     </svg>
   )
 }

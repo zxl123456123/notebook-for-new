@@ -1,0 +1,7 @@
+.reading-surface {
+  --section-rule: var(--line);
+  min-width: 0;
+  padding: clamp(.5rem, 1.4vw, 1.25rem);
+  background: var(--paper);
+  color: var(--body);
+}

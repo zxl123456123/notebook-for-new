@@ -2,7 +2,6 @@ import type { Metadata } from 'next'
 import type { Where } from 'payload'
 import { getSiteSession } from '../session'
 import { guideHref, guideSearch, type GuideSearch } from './search'
-import './guides.css'
 
 export const metadata: Metadata = { title: '科研指南' }
 

@@ -11,6 +11,45 @@ test('共享馆藏的收录、阅读、修改与可见范围', async (t) => {
   const root = '/api/resources'
   const topics = '/api/library-topics'
 
+  await t.test('浅色和深色的无脚本表单会把读者带回已筛选的站内资料', async () => {
+    const form = (theme, origin, referer) => fetch(new URL('/appearance', base), {
+      method: 'POST', redirect: 'manual', body: new URLSearchParams({ theme }),
+      headers: { ...(origin && { Origin: origin }), ...(referer && { Referer: referer }) },
+    })
+    const resource = new URL('/library?topic=2&resource=1', base)
+    for (const theme of ['light', 'dark']) {
+      const response = await form(theme, base.origin, resource.href)
+      assert.equal(response.status, 303)
+      assert.equal(new URL(response.headers.get('location'), base).href, resource.href)
+      assert.match(response.headers.get('set-cookie') || '', new RegExp('^reading-theme=' + theme + '(?:;|$)'))
+    }
+    for (const origin of [undefined, 'https://other.example.invalid']) {
+      const response = await form('light', origin, resource.href)
+      assert.equal(response.status, 403)
+      assert.equal(response.headers.has('set-cookie'), false)
+    }
+    const invalid = await form('other', base.origin, resource.href)
+    assert.equal(invalid.status, 400)
+    assert.equal(invalid.headers.has('set-cookie'), false)
+    for (const referer of [undefined, 'https://other.example.invalid/a', base.origin + '//other.example.invalid']) {
+      const response = await form('light', base.origin, referer)
+      assert.equal(response.status, 303)
+      assert.equal(new URL(response.headers.get('location'), base).href, new URL('/', base).href)
+    }
+  })
+
+  await t.test('全站首屏根据合法偏好选择明暗，两栏目共用页头开关', async () => {
+    for (const [path, status] of [['/', 200], ['/about', 200], ['/library', 200], ['/guides', 200], ['/missing-theme-page', 404]]) {
+      for (const [cookie, theme] of [['reading-theme=light', 'light'], ['reading-theme=invalid', 'dark'], ['', 'dark']]) {
+        const response = await fetch(new URL(path, base), { headers: cookie ? { Cookie: cookie } : {} })
+        assert.equal(response.status, status, path)
+        const html = await response.text()
+        assert.equal(html.match(/<html\b[^>]*\bdata-reading-theme="([^"]+)"/)?.[1], theme, path)
+        assert.equal((html.match(/<button\b[^>]*\bdata-theme-switch=/g) || []).length, 1, path)
+      }
+    }
+  })
+
   function request(path, token, method = 'GET', input) {
     const headers = token ? { Authorization: 'JWT ' + token } : {}
     const upload = input instanceof FormData
@@ -44,6 +83,70 @@ test('共享馆藏的收录、阅读、修改与可见范围', async (t) => {
   const author = await account('author', 'member')
   const reader = await account('reader', 'member')
   const editor = await account('editor', 'editor')
+
+  function postView(id, { token, origin = base.origin } = {}) {
+    const headers = {}
+    if (origin !== null) headers.Origin = origin
+    if (token) headers.Authorization = 'JWT ' + token
+    return fetch(new URL('/api/resource-views/' + id, base), { method: 'POST', headers })
+  }
+
+  await t.test('自动预览和 GET 不计数；并发记录公开资料时保留更新时间和列表顺序', async () => {
+    const title = '浏览计数 ' + suffix
+    const note = { kind: 'note', visibility: 'public', title, body: '浏览测试正文' }
+    const { doc: target } = await json(root, admin, 'POST', note)
+    const { doc: newer } = await json(root, admin, 'POST', { ...note, title: title + ' 新条目' })
+    const path = root + '/' + target.id
+    const listing = '/library?q=' + encodeURIComponent(title)
+    async function listedIDs() {
+      const response = await request(listing)
+      assert.ok(response.ok)
+      return [...(await response.text()).matchAll(/\bid="library-item-(\d+)"/g)].map(match => Number(match[1]))
+    }
+
+    assert.equal(target.viewCount, 0)
+    assert.deepEqual(await listedIDs(), [newer.id, target.id])
+    for (const url of [listing + '&resource=' + target.id, '/library/' + target.id]) {
+      const response = await request(url)
+      assert.ok(response.ok)
+      assert.ok((await response.text()).includes(note.body))
+    }
+    assert.equal((await request('/api/resource-views/' + target.id)).status, 405)
+    assert.equal((await postView(target.id, { origin: null })).status, 403)
+    assert.equal((await postView(target.id, { origin: 'https://other.example.invalid' })).status, 403)
+    assert.equal((await json(path)).viewCount, 0)
+    assert.equal((await json(root + '/' + newer.id)).viewCount, 0)
+
+    const expected = [1, 2, 3, 4, 5, 6, 7, 8]
+    const counts = await Promise.all(expected.map(async () => {
+      const result = await postView(target.id)
+      assert.equal(result.status, 200)
+      return (await result.json()).viewCount
+    }))
+    assert.deepEqual(counts.sort((a, b) => a - b), expected)
+    const stored = await json(path)
+    assert.equal(stored.viewCount, expected.length)
+    assert.equal(stored.updatedAt, target.updatedAt)
+    assert.deepEqual(await listedIDs(), [newer.id, target.id])
+  })
+
+  await t.test('组内资料仅允许有权用户记录，普通收录和编辑 API 无法指定次数', async () => {
+    const { doc } = await json(root, author, 'POST', {
+      kind: 'note', title: '组内阅读 ' + suffix, body: '初稿', viewCount: 500,
+    })
+    const path = root + '/' + doc.id
+    assert.equal(doc.viewCount, 0)
+    assert.equal((await postView(doc.id)).status, 404)
+    assert.equal((await postView(2147483647, { token: reader })).status, 404)
+    assert.equal((await json(path, author)).viewCount, 0)
+
+    const recorded = await postView(doc.id, { token: reader })
+    assert.equal(recorded.status, 200)
+    assert.equal((await recorded.json()).viewCount, 1)
+    const edited = await request(path, author, 'PATCH', { viewCount: 900 })
+    assert.ok(edited.ok || [400, 403, 422].includes(edited.status), String(edited.status))
+    assert.equal((await json(path, reader)).viewCount, 1)
+  })
 
   await t.test('成员的中文笔记可跨账号搜索，作者可以补充', async () => {
     const title = '怎样写摘要 ' + suffix

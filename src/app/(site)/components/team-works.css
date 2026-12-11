@@ -27,7 +27,7 @@
   text-decoration: none;
   border-radius: .25rem;
 }
-.paper-file { width: 100%; height: auto; color: #64786b; }
+.paper-file { width: 100%; height: auto; color: var(--muted); }
 .paper-entry { display: grid; gap: .3rem; }
 .paper-title {
   font: 500 clamp(1.12rem, 1.7vw, 1.47rem)/1.32 var(--latin), var(--display);
@@ -35,7 +35,7 @@
 }
 .paper-meta, .paper-count {
   color: var(--muted);
-  font-size: .78rem;
+  font-size: .875rem;
   line-height: 1.55;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
@@ -49,8 +49,8 @@ a.paper-row:focus-visible { outline-offset: 1px; background: var(--card); }
 .paper-summary summary { cursor: pointer; width: fit-content; }
 .paper-summary p { margin: .35rem 0; white-space: pre-line; }
 
-.paper-groups { border-block-start: 1px solid #aebdb4; }
-.paper-group { border-block-end: 1px solid #aebdb4; }
+.paper-groups { border-block-start: 1px solid var(--line); }
+.paper-group { border-block-end: 1px solid var(--line); }
 .paper-group > summary {
   display: flex;
   align-items: center;
@@ -103,13 +103,13 @@ a.paper-row:focus-visible { outline-offset: 1px; background: var(--card); }
   }
   .paper-description {
     grid-area: description;
-    font-size: 12px;
+    font-size: 14px;
     line-height: 1.55;
   }
   .paper-year {
     grid-area: year;
     text-align: right;
-    color: #65766a;
+    color: var(--muted);
     font: 500 14px/1.5 var(--latin);
     font-variant-numeric: lining-nums tabular-nums;
     overflow-wrap: anywhere;
@@ -121,15 +121,15 @@ a.paper-row:focus-visible { outline-offset: 1px; background: var(--card); }
     min-height: 44px;
     padding: 8px 13px;
     gap: 12px;
-    border-block: 1px solid #d5d9cb;
+    border-block: 1px solid var(--line);
   }
   .paper-group[open] > summary {
     padding-inline-start: 10px;
-    border-inline-start: 3px solid #456445;
-    background: #e5eadc;
+    border-inline-start: 3px solid var(--accent);
+    background: var(--selected);
   }
   .paper-direction { font-size: 17px; }
-  .paper-count { font-size: 12px; }
+  .paper-count { font-size: 14px; }
   .paper-group .paper-list { border-block-start: 0; }
   .paper-group .paper-list > li:last-child { border-block-end: 1px solid var(--line); }
   .paper-group .paper-row { padding-inline: 15px; }

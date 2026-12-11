@@ -174,6 +174,11 @@ export const Library: CollectionConfig = {
   },
   fields: [
     { name: 'title', label: '标题', type: 'text', required: true, maxLength: 200 },
+    {
+      name: 'viewCount', label: '浏览次数', type: 'number', defaultValue: 0, required: true, min: 0,
+      access: { create: () => false, update: () => false },
+      admin: { readOnly: true },
+    },
     { name: 'kind', label: '类型', type: 'select', required: true, options: [...libraryKinds] },
     { name: 'topicRef', label: '主题', type: 'relationship', relationTo: 'library-topics', index: true },
     { name: 'topic', type: 'select', options: [...libraryTopics], admin: { disabled: true } },

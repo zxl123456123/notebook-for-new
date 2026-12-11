@@ -74,7 +74,8 @@ export function TopicDisclosure({ name, current, options, allHref }: {
         close()
       }
     }}>
-      <button ref={trigger} className="library-topic-trigger" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
+      <button ref={trigger} className="library-topic-trigger" data-selected={current !== undefined}
+        aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
         {name} <span className="library-topic-chevron" aria-hidden="true" />
       </button>
       <div id={id} className="library-topic-expand" data-open={open} inert={!open}>

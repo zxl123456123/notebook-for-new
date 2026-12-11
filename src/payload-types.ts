@@ -205,6 +205,7 @@ export interface Media {
 export interface Resource {
   id: number;
   title: string;
+  viewCount: number;
   kind: 'note' | 'link' | 'file';
   topicRef?: (number | null) | LibraryTopic;
   topic?: ('writing' | 'research' | 'meetings' | 'onboarding' | 'tools' | 'life') | null;
@@ -459,6 +460,7 @@ export interface MediaSelect<T extends boolean = true> {
  */
 export interface ResourcesSelect<T extends boolean = true> {
   title?: T;
+  viewCount?: T;
   kind?: T;
   topicRef?: T;
   topic?: T;

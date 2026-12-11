@@ -1,10 +1,14 @@
 import type { ShowcaseDirection, ShowcaseWork } from './research-catalog'
+import './direction-colors.css'
 import './recent-works.css'
 
 export function RecentWorks({ directions, papers }: { directions: ShowcaseDirection[]; papers: ShowcaseWork[] }) {
   return (
     <section id="recent-papers" className="recent-works" aria-labelledby="papers-heading">
-      <h2 id="papers-heading">研究近作</h2>
+      <div className="recent-heading">
+        <h2 id="papers-heading">研究近作</h2>
+        <a className="papers-all" href="/about#work">全部论文 <span aria-hidden="true">→</span></a>
+      </div>
       {papers.length === 0 ? <p>暂无已发布论文。</p> : (
         <ol className="pub-list">
           {papers.map(paper => {

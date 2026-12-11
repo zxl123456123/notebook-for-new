@@ -1,6 +1,7 @@
 'use client'
 
 import { type KeyboardEvent, useRef, useState } from 'react'
+import './direction-colors.css'
 import './research-terrain.css'
 
 const directions = [
@@ -105,7 +106,7 @@ export function ResearchDirections() {
       <div className="research-index">
         <div className="research-index-tabs" role="tablist" aria-orientation="vertical" aria-labelledby="directions-title">
           {directions.map((direction, index) => (
-            <button type="button" role="tab" key={direction.id} id={`tab-${direction.id}`}
+            <button type="button" role="tab" data-direction={direction.id} key={direction.id} id={`tab-${direction.id}`}
               aria-controls="research-panel" aria-selected={selected === index} tabIndex={selected === index ? 0 : -1}
               ref={(node) => { tabs.current[index] = node }} onKeyDown={(event) => changeByKey(event, index)}
               onClick={() => setSelected(index)}>

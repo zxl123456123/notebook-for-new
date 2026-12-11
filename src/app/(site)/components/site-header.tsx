@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 const navigation = [
   ['首页', '/'],
@@ -13,7 +13,7 @@ const navigation = [
   ['科研指南', '/guides'],
 ] as const
 
-export function SiteHeader() {
+export function SiteHeader({ children }: { children: ReactNode }) {
   const pathname = usePathname()
   const [expanded, setExpanded] = useState(false)
   const header = useRef<HTMLElement>(null)
@@ -75,6 +75,7 @@ export function SiteHeader() {
           <Link className="member-link" href="/login" aria-current={pathname === '/login' ? 'page' : undefined}
             onClick={() => setExpanded(false)}>成员入口 <span aria-hidden="true">↗</span></Link>
         </nav>
+        {children}
       </div>
     </header>
   )
