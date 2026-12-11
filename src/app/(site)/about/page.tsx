@@ -33,13 +33,15 @@ export default async function AboutPage() {
           {!modern && <><TeamWorks works={team.works} /><ResearchDirections /></>}
           <section className="about-people" id="people" aria-labelledby="people-title">
             <div className="editorial-heading"><h2 id="people-title">导师与成员</h2></div>
-            <div className="person-row">
-              <div><p>指导教师</p><h3>堵威 <span lang="en">Wei Du</span></h3></div>
+            <article className="mentor-profile" aria-labelledby="mentor-name">
               <div>
-                <p>华东理工大学博士生导师、硕士生导师。2016 年于香港理工大学获博士学位。</p>
-                <a className="text-link" href={facultyPage}>学校教师主页 <span aria-hidden="true">↗</span></a>
+                <h3 id="mentor-name">堵威 <span lang="en">Wei Du</span></h3>
+                <p className="mentor-role">指导教师 · 博士生导师、硕士生导师</p>
+                <p className="mentor-affiliation">{affiliation}</p>
               </div>
-            </div>
+              <a className="mentor-homepage" href={facultyPage}>学校教师主页 <span aria-hidden="true">↗</span></a>
+              <p className="mentor-bio">2016 年于香港理工大学获博士学位。</p>
+            </article>
             {team.people.map((person, index) => {
               const url = publicUrl(person.url)
               return (
