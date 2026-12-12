@@ -49,6 +49,161 @@ test('组内档案与公开团队资料', async (t) => {
     return (await json(resources, editor, 'POST', form)).doc
   }
 
+  await t.test('组会检索跨页、上海日期边界和同一份资料的场次返回', async (t) => {
+    assert.equal((await json(archives + '?limit=1&depth=0', member)).totalDocs, 0, 'Use an empty test archive')
+    const meetings = new Map()
+    const archiveIDs = []
+    const resourceIDs = []
+    t.after(async () => {
+      for (const id of archiveIDs) await json(archives + '/' + id, admin, 'DELETE')
+      for (const id of resourceIDs) await json(resources + '/' + id, admin, 'DELETE')
+      assert.equal((await json(archives + '?limit=1&depth=0', admin)).totalDocs, 0)
+    })
+    const file = await image('组会原件 ' + label)
+    resourceIDs.push(file.id)
+    const { doc: link } = await json(resources, admin, 'POST', {
+      kind: 'link', topic: 'meetings', title: '公开阅读 ' + label, externalUrl: 'https://example.org/', visibility: 'public',
+    })
+    resourceIDs.push(link.id)
+    async function add(data) {
+      const { doc } = await json(archives, editor, 'POST', data)
+      archiveIDs.push(doc.id)
+      return doc.id
+    }
+    async function meeting(code, instant, title = '云图', presenter = '测试甲', files = []) {
+      const id = await add({ kind: 'meeting', title: title + ' ' + code + ' ' + label, presenter, date: instant, resources: files })
+      meetings.set(id, code)
+    }
+    const start = '2026-03-01'
+    const end = '2026-03-31'
+    const span = { start, end }
+    const first = '2026-02-28T16:00:00.000Z'
+    await meeting('C-', '2026-02-28T15:59:59.999Z')
+    await meeting('M01', first, '云图', '测试乙、测试甲', [file.id, link.id])
+    await meeting('M02', first, '云图', '测试甲', [file.id])
+    for (let n = 3; n <= 9; n++) await meeting('M0' + n, '2026-03-0' + n + 'T04:00:00Z')
+    await meeting('K', '2026-03-27T04:00:00Z', '云图 50%_A\\B &+#', '')
+    await meeting('J', '2026-03-28T04:00:00Z', '校准 50XQAB')
+    await meeting('M10', '2026-03-31T15:59:59.999Z')
+    await meeting('C+', '2026-03-31T16:00:00.000Z')
+    for (let n = 1; n <= 7; n++) await meeting('F' + n, '2026-04-0' + (n + 1) + 'T04:00:00Z', '校验', '测试丁')
+    const photos = []
+    for (let n = 1; n <= 2; n++) {
+      const photo = await image('照片 ' + n + ' ' + label)
+      photos.push(photo.id)
+      resourceIDs.push(photo.id)
+    }
+    for (let n = 1; n <= 8; n++) await add({ kind: 'album', date, title: '相册 ' + n })
+    await add({ kind: 'album', date, title: '云图相册 ' + label, resources: photos })
+
+    const path = params => '/archive?' + new URLSearchParams({ view: 'meetings', ...params })
+    async function markup(url, token = member) {
+      const response = await request(url, token)
+      assert.equal(response.status, 200, url)
+      return (await response.text()).replace(/<script\b[^>]*>[\s\S]*?<\/script>|<!--.*?-->/g, '').replaceAll('&amp;', '&')
+    }
+    const rows = html => Array.from(html.matchAll(/<details\b([^>]*\bid="record-(\d+)"[^>]*)>([\s\S]*?)<\/details>/g),
+      ([, attrs, id, content]) => ({ id: Number(id), code: meetings.get(Number(id)), open: /\bopen\b/.test(attrs), content }))
+    const codes = html => rows(html).map(row => row.code).join(' ')
+    function href(html, pattern) {
+      const result = html.match(pattern)?.[1]
+      assert.ok(result, String(pattern))
+      assert.equal(new URL(result, base).origin, base.origin)
+      return result
+    }
+    const next = html => href(html, /href="([^"]+)">下一页/)
+    const home = await markup('/archive')
+    assert.equal(codes(home), 'F7 F6 F5 F4 F3 F2 F1 C+')
+    assert.equal(codes(await markup(next(await markup(next(home))))), 'M04 M03 M02 M01 C-')
+    for (const [params, count] of [[{ start }, 20], [{ end }, 13], [span, 12], [{ q: '云图' }, 13], [{ q: '测试甲' }, 13]]) {
+      assert.ok((await markup(path(params))).includes('找到 ' + count + ' 次组会'), JSON.stringify(params))
+    }
+    assert.equal(codes(await markup(path({ start, end: start }))), 'M02 M01')
+    assert.equal(codes(await markup(path({ start: end, end }))), 'M10')
+    assert.equal(codes(await markup(path({ end: '9999-12-31' }))), codes(home))
+    assert.equal(codes(await markup(path({ start: '0001-01-02' }))), codes(home))
+    assert.equal(codes(await markup(path({ end: '0001-01-01' }))), '')
+    const query = { q: '云图', ...span }
+    const results = await markup(path(query))
+    assert.equal(codes(results), 'M10 K M09 M08 M07 M06 M05 M04')
+    assert.ok(results.includes('找到 11 次组会'))
+    assert.equal(next(results), path({ ...query, page: 2 }))
+    assert.equal(codes(await markup(path({ ...span, q: '测试甲' }))), 'M10 J M09 M08 M07 M06 M05 M04')
+    assert.equal(codes(await markup(path({ q: '  测试乙  ' }))), 'M01')
+    assert.equal(codes(await markup(path({ q: '测\r\n试乙', ...span }))), 'M01')
+    for (const q of ['%', '_', '\\', '50%_A\\B &+#']) assert.equal(codes(await markup(path({ q }))), 'K')
+    assert.match(await markup(path({ q: '不会命中' })), /没有找到符合条件的组会/)
+    assert.match(await markup(path({ ...query, page: 9 })), /返回第一页/)
+    for (const url of [path({ start: end, end: start }), path({ end: '2026-02-30' }), path({ start: '0001-01-01' }),
+      '/archive?q=x&q=y', '/archive?start=&start=']) {
+      const invalid = await markup(url)
+      assert.match(invalid, /role="alert"/)
+      assert.equal(rows(invalid).length, 0)
+      assert.ok(!invalid.includes('archive-matches'))
+    }
+    const clipped = '甲'.repeat(119)
+    const long = await markup(path({ q: clipped + '🧪' }))
+    assert.ok(long.includes('value="' + clipped + '"'))
+
+    const second = await markup(next(results))
+    assert.equal(codes(second), 'M03 M02 M01')
+    assert.equal(href(second, /href="([^"]+)">返回上一页/), path(query))
+    assert.match(rows(second)[0].content, /暂无资料/)
+    const download = resources + '/file/' + encodeURIComponent(file.filename)
+    for (const row of rows(second).slice(1)) {
+      const source = path({ ...query, page: 2, record: row.id }) + '#record-' + row.id
+      const detail = href(row.content, /href="(\/library\/[^"]+)"/)
+      assert.equal(detail, '/library/' + file.id + '?from=' + encodeURIComponent(source))
+      const reading = await markup(detail)
+      const back = href(reading, /class="back-link" href="([^"]+)"/)
+      assert.equal(back, source)
+      assert.ok(reading.includes('href="' + download + '"'))
+      assert.deepEqual(Buffer.from(await (await request(download, member)).arrayBuffer()), bytes)
+      const returned = await markup(back)
+      assert.equal(codes(returned), codes(second))
+      assert.deepEqual(rows(returned).filter(item => item.open).map(item => item.id), [row.id])
+      const legacy = await markup('/archive?view=meetings&page=3&record=' + row.id)
+      assert.deepEqual(rows(legacy).filter(item => item.open).map(item => item.id), [row.id])
+      const redirect = await request(source, null)
+      assert.ok([307, 308].includes(redirect.status))
+      const login = new URL(redirect.headers.get('location'), base)
+      assert.equal(login.pathname, '/login')
+      assert.equal(login.searchParams.get('next'), source)
+      assert.ok((await markup(login, null)).includes('name="next" value="' + source + '"'))
+    }
+    for (const bad of ['//example.invalid/archive', '/archive?q=x&q=y', path(query) + '&extra=x',
+      path(query) + '&record=1#record-2', path({ q: '云'.repeat(230) })]) {
+      const page = await markup('/login?next=' + encodeURIComponent(bad), null)
+      assert.ok(!page.includes('name="next" value="' + bad + '"'))
+    }
+
+    const album = await markup('/archive?view=albums&q=不存在&start=invalid')
+    assert.ok(album.includes('云图相册 ' + label))
+    assert.ok(!album.includes('archive-search'))
+    assert.equal(next(album), '/archive?view=albums&page=2')
+    assert.ok((await markup(next(album))).includes('相册 1'))
+    for (const url of [path(query), path({ q: '不存在' }), path({ start: end, end: start })]) {
+      const response = await request(url, null)
+      assert.ok([307, 308].includes(response.status))
+      const text = (await response.text()) + JSON.stringify([...response.headers])
+      for (const hidden of [label, file.filename, 'archive-meeting', 'archive-matches', '暂无资料', '测试乙']) {
+        assert.ok(!text.includes(hidden), hidden)
+      }
+    }
+    for (const url of [archives + '?depth=1', resources + '/' + file.id, download, '/archive/thumbnail/' + file.id]) {
+      denied(await request(url, null))
+    }
+    assert.equal((await json(resources + '/' + link.id, null)).id, link.id)
+    for (const [code, day, instant] of [
+      ['年界', '2027-01-01', '2026-12-31T16:00:00Z'],
+      ['闰日', '2024-02-29', '2024-02-28T16:00:00Z'],
+      ['历史', '1990-07-01', '1990-06-30T15:00:00Z'],
+    ]) {
+      await meeting(code, instant)
+      assert.equal(codes(await markup(path({ start: day, end: day }))), code)
+    }
+  })
+
   await t.test('档案上传入口按身份显示，旧上传书签跳转到对应页面', async () => {
     const upload = '/admin/collections/resources/create'
     for (const [token, destination] of [[member, '/archive'], [editor, upload], [admin, upload]]) {

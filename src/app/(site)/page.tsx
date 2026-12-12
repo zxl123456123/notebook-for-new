@@ -8,6 +8,7 @@ import { ResearchDirections } from './components/research-directions'
 import { ResearchIllustration } from './components/research-illustration'
 import { affiliation, getPublicTeam } from './components/team-profile'
 import { TeamWorks } from './components/team-works'
+import { isPublicReading } from './site-entry'
 
 const shortcuts = [
   { href: '/library', label: '科研资料', image: '/shelf-writing.webp' },
@@ -39,7 +40,8 @@ export default async function HomePage() {
       <RecentWorks directions={directions} papers={papers.slice(0, 3)} />
     </div>
   }
-  const team = await getPublicTeam()
+  const [team, publicReading] = await Promise.all([getPublicTeam(), isPublicReading()])
+  const resources = publicReading ? shortcuts.filter(item => item.href !== '/archive') : shortcuts
   return (
     <div className="team-home">
       <section className="team-hero" aria-labelledby="hero-title">
@@ -61,8 +63,8 @@ export default async function HomePage() {
       <div className="home-collections">
         <TeamWorks works={team.works} compact />
         <nav className="home-shortcuts" aria-labelledby="home-resources-title">
-          <div className="editorial-heading"><h2 id="home-resources-title">组内资源</h2></div>
-          {shortcuts.map(({ href, label, image }) => (
+          <div className="editorial-heading"><h2 id="home-resources-title">{publicReading ? '科研资源' : '组内资源'}</h2></div>
+          {resources.map(({ href, label, image }) => (
             <a key={href} href={href}>
               <Image src={image} alt="" width={64} height={64} />
               <span>{label}</span>

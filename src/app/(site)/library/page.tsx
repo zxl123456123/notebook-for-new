@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { Suspense } from 'react'
 import { getSiteSession } from '../session'
+import { isPublicReading } from '../site-entry'
 import { ReaderFocus, ReaderLink, ReaderRetry, TopicDisclosure } from './reader-controls'
 import { canEditResource, findResource, kindLabel, readLibraryTopics, topicLabel } from './resource'
 import { ResourceForm } from './resource-form'
@@ -14,11 +15,12 @@ export const metadata: Metadata = { title: '科研资料' }
 
 type SiteSession = Awaited<ReturnType<typeof getSiteSession>>
 
-async function LibraryReaderContent({ id, state, session, topics }: {
+async function LibraryReaderContent({ id, state, session, topics, publicReading }: {
   id?: number
   state: LibraryState
   session: SiteSession
   topics: LibraryTopicOption[]
+  publicReading: boolean
 }) {
   const source = libraryHref({ ...state, mode: undefined })
   if (state.mode === 'note' || state.mode === 'link') {
@@ -60,14 +62,14 @@ async function LibraryReaderContent({ id, state, session, topics }: {
   return (
     <div className="library-panel-content">
       <ResourceReading resource={resource} topic={topicLabel(resource.topicRef, topics)} recordView={state.resource === resource.id}
-        editHref={editable ? libraryHref({ ...state, resource: id, mode: 'edit' }) : undefined} />
+        editHref={!publicReading && editable ? libraryHref({ ...state, resource: id, mode: 'edit' }) : undefined} />
     </div>
   )
 }
 
 export default async function LibraryPage({ searchParams }: { searchParams: Promise<LibrarySearch> }) {
   const params = await searchParams
-  const session = await getSiteSession()
+  const [session, publicReading] = await Promise.all([getSiteSession(), isPublicReading()])
   const topics = await readLibraryTopics(session)
   const { payload, user } = session
   const state = libraryState(params, topics)
@@ -104,16 +106,18 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
     <section className="library-index" aria-labelledby="library-title">
       <header className="library-heading">
         <h1 id="library-title">科研资料</h1>
-        <div className="library-actions">
-          {user ? (
-            <>
-              <Link className="library-cta" data-press="primary" href={action('note')} prefetch={false} scroll={singleColumn}>
-                <span className="press-face">写笔记</span>
-              </Link>
-              <Link className="library-button" href={action('link')} prefetch={false} scroll={singleColumn}>存链接</Link>
-            </>
-          ) : <Link className="library-button" href={'/login?next=' + encodeURIComponent(libraryHref(state))}>登录查看组内资料</Link>}
-        </div>
+        {!publicReading && (
+          <div className="library-actions">
+            {user ? (
+              <>
+                <Link className="library-cta" data-press="primary" href={action('note')} prefetch={false} scroll={singleColumn}>
+                  <span className="press-face">写笔记</span>
+                </Link>
+                <Link className="library-button" href={action('link')} prefetch={false} scroll={singleColumn}>存链接</Link>
+              </>
+            ) : <Link className="library-button" href={'/login?next=' + encodeURIComponent(libraryHref(state))}>登录查看组内资料</Link>}
+          </div>
+        )}
       </header>
 
       <div className={showReader ? 'library-view' : 'library-view library-view--single'} data-reading={showReader && readerRequested}>
@@ -160,6 +164,14 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
                 )
               })}
             </ul>
+          ) : publicReading && !hasFilters && !resources.totalDocs ? (
+            <p className="empty-note">
+              暂无公开资料。
+              <span className="catalog-empty-links">
+                <a href="/about#work">浏览论文</a>
+                <a href="/">返回首页</a>
+              </span>
+            </p>
           ) : <p className="empty-note">
             {state.page > resources.totalPages && resources.totalDocs > 0
               ? '这一页没有资料。' : hasFilters ? '没有找到符合条件的资料。' : '暂无可查看的资料。'}
@@ -180,7 +192,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
             <Link className="back-link library-mobile-back" href={back} scroll={false}>← 返回资料列表</Link>
             <Suspense key={`${selectedID}:${state.mode}:${back}`} fallback={<p className="empty-note" role="status">正在读取资料…</p>}>
               {params.resource !== undefined && !state.resource ? <p className="empty-note" role="status">这条资料目前不可用。</p>
-                : <LibraryReaderContent id={selectedID} state={state} session={session} topics={topics} />}
+                : <LibraryReaderContent id={selectedID} state={state} session={session} topics={topics} publicReading={publicReading} />}
             </Suspense>
           </section>
         )}

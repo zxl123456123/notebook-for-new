@@ -41,7 +41,7 @@ test('发布模式的论文目录、可见范围与编辑预览', { timeout: 120
   const member = await account('member')
   const work = (name, status) => ({
     title: 'Formal-' + name + '-' + tag, shortTitle: 'Short-' + name + '-' + tag,
-    summary: 'Synthetic ' + name, url: 'https://example.invalid/' + name + '/' + tag, _status: status,
+    summary: 'Synthetic ' + name + '-' + tag, url: 'https://example.invalid/' + name + '/' + tag, _status: status,
   })
   const publicWork = { ...work('public', 'published'), year: '2024', venue: 'Fixture Journal' }
   const draftWork = work('draft', 'draft')
@@ -63,7 +63,10 @@ test('发布模式的论文目录、可见范围与编辑预览', { timeout: 120
     assert.deepEqual(recentRows(await page('/')), [])
     const catalog = await json(paths.works)
     assert.equal(catalog.totalDocs, 0, 'Use an empty disposable research catalog')
-    assert.doesNotMatch(await page('/about'), /<tbody>/)
+    const empty = await page('/about')
+    assert.doesNotMatch(empty, /<tbody>/)
+    assert.match(empty, /暂无已发布论文。/)
+    assert.match(empty, /<label for="rs-query">检索论文<\/label>/)
   })
 
   await t.test('缺少原文链接的成果不能发布到公开列表', async () => {
@@ -113,16 +116,20 @@ test('发布模式的论文目录、可见范围与编辑预览', { timeout: 120
       }
       assert.ok(!recent[0].includes(publicDirection), 'Unassociated work acquired a topic')
       assert.doesNotMatch(home, /<table\b[^>]*class="rs-paper-table"/)
+      assert.doesNotMatch(home, /id="rs-query"/)
+      assert.match(about, /<input\b[^>]*id="rs-query"/)
       const body = about.match(/<table\b[^>]*class="rs-paper-table"[^>]*>[\s\S]*?<tbody>([\s\S]*?)<\/tbody>/)?.[1]
       assert.ok(body, 'Expected a server-rendered team catalog')
       const rows = [...body.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/g)].map(match => match[1])
       assert.equal(rows.length, 4)
       for (const [index, entry] of [...expected, fourth].entries()) {
         assert.ok(rows[index].includes(entry.title) && rows[index].includes('href="' + entry.url + '"'))
+        assert.ok(rows[index].includes(entry.summary))
+        assert.doesNotMatch(rows[index], /target="_blank"|复制 DOI/)
       }
       assert.ok(rows[1].includes(publicDirection))
       for (const [path, html] of [['/', home], ['/about', about]]) {
-        for (const value of [draftWork.title, draftWork.shortTitle, draftWork.url, draftDirection]) {
+        for (const value of [draftWork.title, draftWork.shortTitle, draftWork.summary, draftWork.url, draftDirection]) {
           assert.ok(!html.includes(value), 'Draft content in ' + path)
         }
       }
@@ -144,6 +151,7 @@ test('发布模式的论文目录、可见范围与编辑预览', { timeout: 120
     const rows = html.match(/<tbody>([\s\S]*?)<\/tbody>/)?.[1]
     assert.ok(rows?.includes(draftWork.shortTitle) && rows.includes('待发布'))
     assert.ok(!rows.includes('<a ') && !html.includes(draftWork.url))
+    assert.doesNotMatch(html, /id="rs-query"|复制 DOI/)
     const edit = await request(paths.works + '/' + draft.doc.id, editor, 'PATCH', { _status: 'published' })
     assert.ok([401, 403].includes(edit.status), 'Editor must not publish: ' + edit.status)
   })

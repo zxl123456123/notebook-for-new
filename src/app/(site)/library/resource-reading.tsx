@@ -11,12 +11,13 @@ function fileSize(bytes?: number | null) {
   return (bytes / 1024 ** 2).toFixed(1) + ' MiB'
 }
 
-export function ResourceReading({ resource, topic, editHref, standalone, recordView }: {
+export function ResourceReading({ resource, topic, editHref, standalone, recordView, allowFileDownload = false }: {
   resource: Resource
   topic?: string
   editHref?: string
   standalone?: boolean
   recordView: boolean
+  allowFileDownload?: boolean
 }) {
   const website = resource.kind === 'link' && resource.externalUrl ? URL.parse(resource.externalUrl) : null
   const Heading = standalone ? 'h1' : 'h2'
@@ -41,7 +42,8 @@ export function ResourceReading({ resource, topic, editHref, standalone, recordV
           <span aria-hidden="true">↗</span>
         </a>
       )}
-      {resource.kind === 'file' && resource.filename && (
+      {resource.kind === 'file' && !allowFileDownload && <p className="empty-note">当前入口无法下载原件。</p>}
+      {resource.kind === 'file' && allowFileDownload && resource.filename && (
         <a className="library-resource-action" href={`/api/resources/file/${encodeURIComponent(resource.filename)}`}
           download={resource.originalName || true}>
           <span>

@@ -18,6 +18,33 @@
 .archive-switch a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 19px; border-radius: 5px; font: 500 14px/1.45 var(--sans); text-decoration: none; }
 .archive-switch a[aria-current] { color: var(--ink); background: var(--selected); box-shadow: inset 0 0 0 2px var(--accent); font-weight: 700; }
 .archive-switch a:not([aria-current]):hover { background: var(--hover); }
+.archive-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(2, minmax(0, 11rem)) auto;
+  gap: 12px;
+  align-items: end;
+  margin-top: 22px;
+}
+.archive-search label {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  color: var(--ink);
+  font: 500 14px/1.5 var(--sans);
+}
+.archive-search input { height: 44px; min-width: 0; padding-inline: 10px; border-radius: 7px; }
+.archive-search-actions { display: flex; align-items: center; gap: 14px; }
+.archive-search-actions :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  border-radius: 7px;
+  font-size: 14px;
+}
+.archive-search-actions .press-face { padding-inline: 20px; }
+.archive-search .form-error { grid-column: 1 / -1; margin: 0; }
+.archive-matches { margin: 16px 0 0; color: var(--muted); font-size: 14px; }
+.archive-matches + .archive-year .archive-year-heading { margin-top: 14px; }
 .archive-year-heading { display: flex; align-items: baseline; gap: 12px; margin: 28px 0 15px; }
 .archive-year-heading h2 { margin: 0; font: 600 29px/1.25 var(--display); }
 .archive-year-heading > span { color: var(--muted); font-size: 14px; }
@@ -121,6 +148,10 @@
 .album-dialog button:disabled { color: var(--muted); border-style: dashed; cursor: default; }
 
 @media (max-width: 760px) {
+  .archive-search { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .archive-search label:first-of-type, .archive-search-actions { grid-column: 1 / -1; }
+  .archive-search input { font-size: 1rem; padding-inline: 8px; }
+  .archive-search-actions { flex-wrap: wrap; }
   .archive-mast { gap: 10px 16px; }
   .archive-switch a { padding: 8px 12px; }
   .archive-columns { display: none; }
@@ -139,6 +170,7 @@
   .archive-albums { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 359px) {
+  .archive-search { grid-template-columns: minmax(0, 1fr); }
   .archive-meeting summary { grid-template-columns: auto minmax(0, 1fr) auto 12px; gap: 6px 10px; }
   .archive-meeting strong { grid-area: 1 / 1 / 2 / 4; }
   .archive-meeting time { grid-area: 2 / 1; font-size: 16px; }

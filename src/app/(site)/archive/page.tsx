@@ -5,17 +5,29 @@ import { getSiteSession } from '../session'
 import { kindLabel } from '../library/resource'
 import { resourceHref } from '../library/return-link'
 import { AlbumViewer } from './album-viewer'
+import { ResourceLink } from './resource-link'
+import { archiveDay, archiveHref, archiveState, archiveWhere } from './search'
 import './archive.css'
 
 export const metadata: Metadata = { title: '组内档案' }
-type Query = { view?: string; page?: string; record?: string }
-const archiveCalendar = new Intl.DateTimeFormat('en', {
-  timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit',
-})
+type Query = Record<string, string | string[] | undefined>
 
-function archiveDay(instant: string) {
-  const parts = Object.fromEntries(archiveCalendar.formatToParts(new Date(instant)).map(part => [part.type, part.value]))
-  return parts.year + '-' + parts.month + '-' + parts.day
+function MeetingSearch({ state }: { state: Extract<ReturnType<typeof archiveState>, { view: 'meetings' }> }) {
+  return (
+    <form className="archive-search" action="/archive" method="get" role="search" aria-label="查找组会">
+      <input type="hidden" name="view" value="meetings" />
+      <label>汇报人或主题
+        <input type="search" name="q" defaultValue={state.q} maxLength={120} placeholder="输入姓名或主题关键词" />
+      </label>
+      <label>开始日期<input type="date" name="start" defaultValue={state.start} /></label>
+      <label>结束日期<input type="date" name="end" defaultValue={state.end} /></label>
+      <div className="archive-search-actions">
+        <button type="submit" data-press="primary"><span className="press-face">搜索</span></button>
+        {(state.error || state.q || state.start || state.end) && <a href="/archive?view=meetings">清除筛选</a>}
+      </div>
+      {state.error && <p role="alert" className="form-error">{state.error}</p>}
+    </form>
+  )
 }
 
 function recordResources(record: Archive) {
@@ -25,7 +37,6 @@ function recordResources(record: Archive) {
 function MeetingRow({ record, day, open, source }: { record: Archive; day: string; open: boolean; source: string }) {
   const resources = recordResources(record)
   const anchor = 'record-' + record.id
-  const returnUrl = source + '&record=' + record.id + '#' + anchor
   return (
     <details className="archive-meeting" id={anchor} open={open}>
       <summary>
@@ -38,12 +49,12 @@ function MeetingRow({ record, day, open, source }: { record: Archive; day: strin
       {resources.length ? (
         <ul className="archive-files">{resources.map(item => (
           <li key={item.id}>
-            <a href={resourceHref(item.id, returnUrl)}>
+            <ResourceLink href={resourceHref(item.id, source)} source={source}>
               <span className="archive-file-glyph" aria-hidden="true" />
               <span>{item.title}</span>
               <small>{item.mimeType === 'application/pdf' ? 'PDF' : kindLabel(item.kind)}</small>
               <span className="archive-file-arrow" aria-hidden="true">↗</span>
-            </a>
+            </ResourceLink>
           </li>
         ))}</ul>
       ) : <p className="archive-file-empty">暂无资料</p>}
@@ -52,29 +63,36 @@ function MeetingRow({ record, day, open, source }: { record: Archive; day: strin
 }
 
 export default async function ArchivePage({ searchParams }: { searchParams: Promise<Query> }) {
-  const { view, page: requested, record: sourceRecord } = await searchParams
-  const albums = view === 'albums'
-  const tab = albums ? 'albums' : 'meetings'
-  const page = typeof requested === 'string' && /^[1-9]\d{0,4}$/.test(requested) ? Number(requested) : 1
+  const state = archiveState(await searchParams)
+  const { page } = state
+  const albums = state.view === 'albums'
+  const filtered = !albums && Boolean(state.q || state.start || state.end)
   const { payload, user } = await getSiteSession()
-  const url = (n: number) => '/archive?view=' + tab + (n > 1 ? '&page=' + n : '')
-  if (!user) redirect('/login?next=' + encodeURIComponent(url(page)))
+  if (!user) {
+    const next = state.error === undefined ? archiveHref(state) : '/archive?view=meetings'
+    redirect('/login?next=' + encodeURIComponent(next))
+  }
 
-  const records = await payload.find({
+  const url = (n: number, record?: number) => {
+    if (state.error !== undefined) return '/archive?view=meetings'
+    return archiveHref(albums ? { ...state, page: n } : { ...state, page: n, record })
+  }
+  const records = state.error === undefined ? await payload.find({
     collection: 'archives', user, overrideAccess: false, depth: 1,
-    where: { kind: { equals: albums ? 'album' : 'meeting' } },
+    where: archiveWhere(state),
     page, limit: 8, sort: ['-date', '-id'],
-  })
+  }) : null
+  const totalPages = records?.totalPages ?? 0
   const groups = new Map<string, { record: Archive; day: string }[]>()
-  for (const record of records.docs) {
+  for (const record of records?.docs ?? []) {
     const day = archiveDay(record.date)
     const year = day.slice(0, 4)
     const group = groups.get(year)
     if (group) group.push({ record, day })
     else groups.set(year, [{ record, day }])
   }
-  const opened = records.docs.find(item => String(item.id) === sourceRecord)?.id
-    ?? (page === 1 ? records.docs[0]?.id : undefined)
+  const opened = records?.docs.find(item => !albums && item.id === state.record)?.id
+    ?? (page === 1 ? records?.docs[0]?.id : undefined)
 
   return (
     <section className="group-archive" aria-labelledby="archive-title">
@@ -92,11 +110,15 @@ export default async function ArchivePage({ searchParams }: { searchParams: Prom
           <a href="/archive?view=albums" aria-current={albums ? 'page' : undefined}>活动相册</a>
         </nav>
       </header>
+      {!albums && <MeetingSearch state={state} />}
+      {filtered && records && records.totalDocs > 0 && (
+        <p className="archive-matches">找到 {records.totalDocs} 次组会</p>
+      )}
       {Array.from(groups, ([year, items]) => (
         <section className="archive-year" key={year} aria-labelledby={'archive-year-' + year}>
           <header className="archive-year-heading">
             <h2 id={'archive-year-' + year}>{year} 年</h2>
-            <span>{records.totalPages > 1 && '本页 '}{items.length} {albums ? '本相册' : '次组会'}</span>
+            <span>{totalPages > 1 && '本页 '}{items.length} {albums ? '本相册' : '次组会'}</span>
           </header>
           {albums ? (
             <div className="archive-albums">{items.map(({ record, day }) => (
@@ -112,15 +134,21 @@ export default async function ArchivePage({ searchParams }: { searchParams: Prom
               <div className="archive-columns" aria-hidden="true">
                 <span>日期</span><span>组会主题</span><span>汇报人</span><span>资料</span>
               </div>
-              {items.map(({ record, day }) => <MeetingRow key={record.id} record={record} day={day} open={opened === record.id} source={url(page)} />)}
+              {items.map(({ record, day }) => <MeetingRow key={record.id} record={record} day={day} open={opened === record.id} source={url(page, record.id)} />)}
             </>
           )}
         </section>
       ))}
-      {!records.docs.length && <p className="empty-note">{albums ? '当前页没有可查看的相册。' : '当前页没有可查看的组会记录。'}</p>}
-      {(records.totalPages > 1 || page > 1) && <nav className="pagination" aria-label="档案分页">
-        {page > 1 && <a href={url(page <= records.totalPages ? page - 1 : 1)}>返回上一页</a>}
-        {records.nextPage && <a href={url(records.nextPage)}>下一页 →</a>}
+      {records && !records.docs.length && <p className="empty-note">
+        {albums ? '当前页没有可查看的相册。' : records.totalDocs ? '这一页没有组会记录。'
+          : filtered ? '没有找到符合条件的组会，请调整关键词或日期。' : '暂无组会记录。'}
+      </p>}
+      {records && (totalPages > 1 || page > 1) && <nav className="pagination" aria-label="档案分页">
+        {page > totalPages ? <a href={url(1)}>返回第一页</a> : <>
+          {page > 1 && <a href={url(page - 1)}>返回上一页</a>}
+          <span>第 {page} 页，共 {totalPages} 页</span>
+          {records.nextPage && <a href={url(records.nextPage)}>下一页 →</a>}
+        </>}
       </nav>}
     </section>
   )

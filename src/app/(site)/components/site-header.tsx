@@ -13,7 +13,8 @@ const navigation = [
   ['科研指南', '/guides'],
 ] as const
 
-export function SiteHeader({ children }: { children: ReactNode }) {
+export function SiteHeader({ publicReading, children }: { publicReading: boolean; children: ReactNode }) {
+  const links = publicReading ? navigation.filter(([, href]) => href !== '/archive') : navigation
   const pathname = usePathname()
   const [expanded, setExpanded] = useState(false)
   const header = useRef<HTMLElement>(null)
@@ -66,14 +67,16 @@ export function SiteHeader({ children }: { children: ReactNode }) {
           {expanded ? '收起导航' : '菜单'}<span className="menu-symbol" aria-hidden="true" />
         </button>
         <nav id="main-navigation" aria-label="主导航" className={expanded ? 'main-nav expanded' : 'main-nav'}>
-          {navigation.map(([label, href]) => (
+          {links.map(([label, href]) => (
             <Link key={href} href={href} onClick={() => setExpanded(false)}
               aria-current={pathname === href ? 'page' : href !== '/' && pathname.startsWith(href + '/') ? 'location' : undefined}>
               {label}
             </Link>
           ))}
-          <Link className="member-link" href="/login" aria-current={pathname === '/login' ? 'page' : undefined}
-            onClick={() => setExpanded(false)}>成员入口 <span aria-hidden="true">↗</span></Link>
+          {!publicReading && (
+            <Link className="member-link" href="/login" aria-current={pathname === '/login' ? 'page' : undefined}
+              onClick={() => setExpanded(false)}>成员入口 <span aria-hidden="true">↗</span></Link>
+          )}
         </nav>
         {children}
       </div>

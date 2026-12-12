@@ -1,13 +1,14 @@
 import type { Metadata } from 'next'
 import type { Where } from 'payload'
 import { getSiteSession } from '../session'
+import { isPublicReading } from '../site-entry'
 import { guideHref, guideSearch, type GuideSearch } from './search'
 
 export const metadata: Metadata = { title: '科研指南' }
 
 export default async function GuidesPage({ searchParams }: { searchParams: Promise<GuideSearch> }) {
   const { query, page } = guideSearch(await searchParams)
-  const { payload, user } = await getSiteSession()
+  const [{ payload, user }, publicReading] = await Promise.all([getSiteSession(), isPublicReading()])
   const filters: Where[] = [{ _status: { equals: 'published' } }]
 
   if (query) {
@@ -45,7 +46,7 @@ export default async function GuidesPage({ searchParams }: { searchParams: Promi
           <h2>{query ? '搜索结果' : '指南目录'}</h2>
           <span>{guides.totalDocs} 篇</span>
           {query && <a href="/guides">清除搜索</a>}
-          {!user && <a href={'/login?next=' + encodeURIComponent(guideHref(query, page))}>组内指南登录 <span aria-hidden="true">→</span></a>}
+          {!publicReading && !user && <a href={'/login?next=' + encodeURIComponent(guideHref(query, page))}>组内指南登录 <span aria-hidden="true">→</span></a>}
         </div>
         <div>
           {guides.docs.length ? (
@@ -61,6 +62,14 @@ export default async function GuidesPage({ searchParams }: { searchParams: Promi
                 </li>
               ))}
             </ul>
+          ) : publicReading && !query && !guides.totalDocs ? (
+            <p className="guide-empty">
+              暂无公开指南。
+              <span className="catalog-empty-links">
+                <a href="/about#work">浏览论文</a>
+                <a href="/">返回首页</a>
+              </span>
+            </p>
           ) : (
             <p className="guide-empty">
               {guides.totalDocs ? '这一页没有指南。' : query ? '没有找到可查看的指南。' : '目前没有可查看的指南。'}

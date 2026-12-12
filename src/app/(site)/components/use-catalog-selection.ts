@@ -6,21 +6,37 @@ import type { ShowcaseDirection } from './research-catalog'
 
 const field = 'notebookResearchCatalog'
 
-function readCatalogEntry(state: unknown): number | null {
-  if (!state || typeof state !== 'object' || !(field in state)) return null
+type CatalogSelection = { directionId: number | null; query: string }
+const empty: CatalogSelection = { directionId: null, query: '' }
+
+function readCatalogEntry(state: unknown): CatalogSelection {
+  if (!state || typeof state !== 'object' || !(field in state)) return empty
   const value = state[field]
-  if (!value || typeof value !== 'object' || !('v' in value) || value.v !== 1 || !('directionId' in value)) return null
-  const id = value.directionId
-  return typeof id === 'number' && Number.isSafeInteger(id) && id > 0 ? id : null
+  if (!value || typeof value !== 'object' || !('v' in value) || !('directionId' in value)) return empty
+  const { directionId } = value
+  if (directionId !== null && (typeof directionId !== 'number' || !Number.isSafeInteger(directionId) || directionId <= 0)) return empty
+  if (value.v === 1) return { directionId, query: '' }
+  if (value.v !== 2 || !('query' in value) || typeof value.query !== 'string') return empty
+  return { directionId, query: value.query.trim() }
 }
 
-function writeCatalogEntry(id: number | null) {
+function writeCatalogEntry(selection: CatalogSelection) {
   const state = window.history.state
   if (state != null && (typeof state !== 'object' || Array.isArray(state))) return
-  if (id === null ? !(field in (state ?? {})) : readCatalogEntry(state) === id) return
+  const { directionId } = selection
+  const query = selection.query.trim()
+  const current = state?.[field]
   const next = { ...state }
-  if (id === null) delete next[field]
-  else next[field] = { v: 1, directionId: id }
+  if (query) {
+    if (current?.v === 2 && current.directionId === directionId && current.query === query) return
+    next[field] = { v: 2, directionId, query }
+  } else if (directionId !== null) {
+    if (current?.v === 1 && current.directionId === directionId) return
+    next[field] = { v: 1, directionId }
+  } else {
+    if (!(field in next)) return
+    delete next[field]
+  }
   try {
     window.history.replaceState(next, '')
   } catch {
@@ -38,27 +54,40 @@ type Refresh = { owner: Visit; pending: boolean }
 
 export function useCatalogSelection(directions: ShowcaseDirection[], previewId?: number) {
   const catalog = previewId === undefined
-  const [selectedId, setSelectedId] = useState(previewId ?? null)
-  const latest = useRef(selectedId)
+  const [selection, setSelection] = useState<CatalogSelection>({ directionId: previewId ?? null, query: '' })
+  const latest = useRef(selection)
   const visit = useRef<Visit | null>(null)
   const refreshing = useRef<Refresh | null>(null)
   const [pending, startTransition] = useTransition()
   const router = useRouter()
 
-  function select(id: number | null) {
-    latest.current = id
-    setSelectedId(id)
-    if (catalog) writeCatalogEntry(id)
+  function update(next: CatalogSelection) {
+    latest.current = next
+    setSelection(next)
+    // The user can traverse or reload before blur or the next React commit.
+    if (catalog) writeCatalogEntry(next)
+  }
+
+  function select(directionId: number | null) {
+    update({ ...latest.current, directionId })
+  }
+
+  function setQuery(query: string) {
+    update({ ...latest.current, query })
+  }
+
+  function validate(next: CatalogSelection) {
+    const valid = directions.some(direction => direction.id === next.directionId)
+    update(valid ? next : { ...next, directionId: null })
   }
 
   function rememberSelection() {
     if (catalog) writeCatalogEntry(latest.current)
   }
 
-  const enter = useEffectEvent((restore: boolean) => {
+  const enter = useEffectEvent(() => {
     visit.current = { key: entryKey() }
-    const id = restore ? readCatalogEntry(window.history.state) : null
-    select(directions.some(direction => direction.id === id) ? id : null)
+    validate(readCatalogEntry(window.history.state))
   })
 
   const revalidate = useEffectEvent(() => {
@@ -70,8 +99,9 @@ export function useCatalogSelection(directions: ShowcaseDirection[], previewId?:
 
   useLayoutEffect(() => {
     if (!catalog) return
-    const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
-    enter(navigation?.type === 'back_forward' || navigation?.type === 'reload')
+    // A same-document forward traversal can remount us after popstate.
+    // Fresh entries have no catalog snapshot.
+    enter()
 
     let timer: number | undefined
     function leave() {
@@ -80,7 +110,7 @@ export function useCatalogSelection(directions: ShowcaseDirection[], previewId?:
     }
     function onShow(event: PageTransitionEvent) {
       if (!event.persisted) return
-      enter(true)
+      enter()
       // A traversal can also dispatch popstate before the next task.
       timer = window.setTimeout(revalidate, 0)
     }
@@ -89,7 +119,7 @@ export function useCatalogSelection(directions: ShowcaseDirection[], previewId?:
         leave()
         return
       }
-      enter(true)
+      enter()
     }
 
     window.addEventListener('pagehide', leave)
@@ -122,9 +152,8 @@ export function useCatalogSelection(directions: ShowcaseDirection[], previewId?:
 
     // Next's HistoryUpdater replaces custom state on refresh. Read the user's
     // latest choice only after the server's public directions have committed.
-    const id = latest.current
-    select(directions.some(direction => direction.id === id) ? id : null)
+    validate(latest.current)
   }, [pending, directions])
 
-  return { selectedId, select, rememberSelection }
+  return { selection, select, setQuery, rememberSelection }
 }

@@ -89,6 +89,74 @@
   --rs-secondary: var(--muted);
 }
 .published-team .rs-library { background: transparent; border-color: transparent; border-radius: 0; }
+.published-team .rs-catalog .rs-search {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .375rem 1rem;
+  font-size: .9375rem;
+}
+.published-team .rs-catalog .rs-search label { font-weight: 600; }
+.published-team .rs-catalog .rs-search-field {
+  flex: 1 1 22rem;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 .625rem;
+}
+.published-team .rs-catalog .rs-search input {
+  flex: 1 1 14rem;
+  min-height: 44px;
+  font-size: 1rem;
+}
+.published-team .rs-catalog :is(.rs-search, .rs-paper-actions) :is(button, summary) {
+  width: fit-content;
+  max-width: 100%;
+  min-height: 44px;
+  padding: .625rem .25rem;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--accent);
+  font: 500 .875rem/1.5 var(--sans);
+  cursor: pointer;
+}
+.published-team .rs-catalog :is(.rs-search, .rs-paper-actions) :is(button, summary):is(:hover, :focus-visible) {
+  background: var(--hover);
+}
+.published-team .rs-catalog .rs-paper-actions,
+.published-team .rs-catalog .rs-doi {
+  display: flex;
+  align-items: start;
+  flex-wrap: wrap;
+  gap: 0 .75rem;
+  min-width: 0;
+  font-weight: 400;
+}
+.published-team .rs-catalog .rs-paper-actions details[open] { width: 100%; }
+.published-team .rs-catalog .rs-paper-intro {
+  padding: .625rem .75rem;
+  border-inline-start: 2px solid var(--accent);
+  background: var(--card);
+  line-height: 1.7;
+  color: var(--body);
+}
+.published-team .rs-catalog .rs-paper-intro strong { color: var(--ink); font-weight: 600; }
+.published-team .rs-catalog .rs-paper-intro p { margin: 0; }
+.published-team .rs-catalog .rs-doi { align-items: center; color: var(--muted); }
+.published-team .rs-catalog .rs-doi textarea {
+  flex-basis: 100%;
+  min-width: 0;
+  padding: .5rem;
+  font: .875rem/1.5 monospace;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--control-border);
+  border-radius: .375rem;
+  overflow-wrap: anywhere;
+  resize: vertical;
+}
 .published-team .rs-filters { padding-inline: 0; }
 .rs-result-summary {
   display: flex;

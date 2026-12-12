@@ -5,3 +5,18 @@
   background: var(--paper);
   color: var(--body);
 }
+
+.reading-surface .catalog-empty-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  margin-top: .5rem;
+}
+.catalog-empty-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
