@@ -107,7 +107,9 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
         <div className="library-actions">
           {user ? (
             <>
-              <Link className="library-cta" href={action('note')} prefetch={false} scroll={singleColumn}>写笔记</Link>
+              <Link className="library-cta" data-press="primary" href={action('note')} prefetch={false} scroll={singleColumn}>
+                <span className="press-face">写笔记</span>
+              </Link>
               <Link className="library-button" href={action('link')} prefetch={false} scroll={singleColumn}>存链接</Link>
             </>
           ) : <Link className="library-button" href={'/login?next=' + encodeURIComponent(libraryHref(state))}>登录查看组内资料</Link>}
@@ -120,7 +122,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
             <input name="q" type="search" aria-label="搜索标题或正文" placeholder="搜索标题或正文" defaultValue={state.q} maxLength={120} />
             {state.topic && <input name="topic" type="hidden" value={state.topic} />}
             {state.kind && <input name="kind" type="hidden" value={state.kind} />}
-            <button type="submit">搜索</button>
+            <button type="submit" data-press="primary"><span className="press-face">搜索</span></button>
           </form>
           <div className="library-filters">
             <nav className="library-types" aria-label="资料类型">

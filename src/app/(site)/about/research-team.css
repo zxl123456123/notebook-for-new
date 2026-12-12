@@ -90,6 +90,30 @@
 }
 .published-team .rs-library { background: transparent; border-color: transparent; border-radius: 0; }
 .published-team .rs-filters { padding-inline: 0; }
+.rs-result-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  min-height: 44px;
+  border-top: 1px solid var(--rs-line);
+  color: var(--body);
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
+}
+.rs-result-summary button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 .5rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.rs-result-summary button:is(:hover, :focus-visible) { background: var(--hover); }
 .published-team .rs-paper-table { border-bottom: 1px solid var(--rs-line); }
 .published-team .rs-paper-table thead th {
   color: var(--body);

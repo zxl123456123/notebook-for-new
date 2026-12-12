@@ -26,6 +26,36 @@
   --hover-color: var(--on-accent);
 }
 
+/* Payload places the style on a wrapper for split actions. Only move the main action's content. */
+.payload-admin :is(.btn--style-primary.btn, .btn--style-primary.btn--withPopup > .btn):is(button, a[href]):not(.btn--icon-only):has(> .btn__content) {
+  display: inline-grid;
+  background: transparent;
+  padding: 0;
+  border: 0;
+
+  & > .btn__content {
+    background: var(--bg-color);
+    padding: var(--btn-padding-block-start) var(--btn-padding-inline-end)
+             var(--btn-padding-block-end) var(--btn-padding-inline-start);
+    border: var(--btn-border, 1px solid transparent);
+    border-radius: inherit;
+  }
+
+  &:is(:hover, :focus) > .btn__content { background: var(--hover-bg); }
+  &:is([data-press-down], html:not([data-press-ready]) :active):not(:disabled, [aria-disabled="true"], .btn--disabled) > .btn__content {
+    background: color-mix(in srgb, var(--bg-color) 78%, var(--ink));
+    box-shadow: inset 0 1px 2px #0004;
+  }
+}
+
+.payload-admin :is(
+  .btn--icon-only, .nav-toggler, .close-modal-button, .payload-toast-close-button,
+  .popup-button-list__button, .btn--withPopup .popup-button
+):not(:disabled, [aria-disabled="true"], .btn--disabled, .popup-button-list__disabled, .popup-button--disabled):is([data-press-down], html:not([data-press-ready]) :active) {
+  transition: none;
+  background-color: color-mix(in srgb, currentColor 18%, var(--bg-color, var(--card)));
+}
+
 .payload-admin .popup-button-list__button--selected {
   background-color: var(--selected);
   box-shadow: inset 3px 0 var(--accent);

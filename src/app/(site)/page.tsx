@@ -49,7 +49,9 @@ export default async function HomePage() {
             <h1 id="hero-title">堵威课题组</h1>
             <p className="hero-intro">{team.introduction}</p>
             <div className="hero-actions">
-              <a className="button hero-primary" href="#work">浏览代表作 <span aria-hidden="true">↓</span></a>
+              <a className="button hero-primary" data-press="primary" href="#work">
+                <span className="press-face">浏览代表作 <span aria-hidden="true">↓</span></span>
+              </a>
               <a className="text-link" id="people" href="/about#people">导师与成员 <span aria-hidden="true">→</span></a>
             </div>
           </div>

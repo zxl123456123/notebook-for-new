@@ -37,7 +37,7 @@ export default async function GuidesPage({ searchParams }: { searchParams: Promi
           <label>
             <input type="search" name="q" aria-label="搜索指南标题或正文" placeholder="搜索标题或正文" defaultValue={query} maxLength={120} />
           </label>
-          <button type="submit">搜索</button>
+          <button type="submit" data-press="primary"><span className="press-face">搜索</span></button>
         </form>
       </header>
       <div className="guide-catalog-body">

@@ -13,7 +13,7 @@
 .guide-search label { position: relative; flex: 1; min-width: 0; }
 .guide-search :is(input, button) { height: 100%; border-radius: 7px; font-size: 14px; }
 .guide-search input { padding: 0 12px 0 39px; border-color: var(--control-border); }
-.guide-search button { padding: 0 20px; }
+.guide-search .press-face { padding: 0 20px; }
 .guide-search label::before, .guide-search label::after { position: absolute; content: ''; pointer-events: none; }
 .guide-search label::before { top: 14px; left: 15px; width: 10px; height: 10px; border: 1.4px solid var(--muted); border-radius: 50%; }
 .guide-search label::after { top: 25px; left: 24px; width: 6px; height: 1.4px; background: var(--muted); transform: rotate(45deg); }
@@ -48,6 +48,7 @@
 .guide-toc-toggle { display: none; }
 .guide-toc ol { margin: 16px 0 0; padding: 0; list-style: none; }
 .guide-toc a { display: block; margin: 10px 0; font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; text-decoration: none; }
+.guide-toc a[aria-current="location"] { color: var(--accent); font-weight: 700; text-decoration: underline; }
 .guide-subsection { padding-inline-start: .8rem; }
 .guide-reading-single { margin: 36px auto 0; max-width: 655px; }
 .guide-text { width: 100%; max-width: 655px; min-width: 0; overflow-wrap: anywhere; font-size: 17px; }
@@ -98,11 +99,18 @@
     border-radius: 0;
     background: transparent;
     color: var(--ink);
+    white-space: nowrap;
     font: 600 1rem/1.4 var(--display);
   }
-  .guide-toc-toggle span { font: 400 .875rem/1.45 var(--sans); color: var(--muted); }
+  .guide-toc-toggle span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font: 400 .875rem/1.45 var(--sans);
+    color: var(--muted);
+  }
   .guide-toc-toggle::after {
     content: '';
+    flex: none;
     width: .45rem;
     height: .45rem;
     margin-inline: auto .25rem;
@@ -111,7 +119,17 @@
     transform: rotate(45deg);
   }
   .guide-toc-toggle[aria-expanded="true"]::after { transform: rotate(225deg); }
-  .guide-toc ol { margin: 0; padding: 0 .5rem .4rem; max-height: min(44vh, 20rem); overflow-y: auto; }
+  .guide-toc ol {
+    position: absolute;
+    inset: 100% 0 auto;
+    margin: 0;
+    padding: 0 .5rem .4rem;
+    max-height: min(44vh, 20rem);
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    background: var(--paper);
+    border-bottom: 1px solid var(--section-rule);
+  }
   .guide-toc[data-expanded="false"] ol { display: none; }
   .guide-toc a { margin: 0; }
   .guide-text .markdown :is(h1, h2, h3, h4, h5, h6) { scroll-margin-top: 4rem; }
@@ -122,4 +140,5 @@
   .guide-toc { position: static; }
   .guide-toc .guide-toc-toggle { display: none; }
   .guide-toc h2, .guide-toc[data-expanded="false"] ol { display: block; }
+  .guide-toc ol { position: static; }
 }

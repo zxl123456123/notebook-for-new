@@ -40,7 +40,7 @@ export default async function LoginPage({
         <>
           {error === 'logout' && <p className="form-error" role="alert">暂时无法退出，请重试。</p>}
           <form action={signOut}>
-            <button type="submit">退出登录</button>
+            <button type="submit" data-press="primary"><span className="press-face">退出登录</span></button>
           </form>
         </>
       ) : (
@@ -54,7 +54,7 @@ export default async function LoginPage({
             <input id="email" name="email" type="email" autoComplete="username" required />
             <label htmlFor="password">密码</label>
             <input id="password" name="password" type="password" autoComplete="current-password" required />
-            <button type="submit">登录</button>
+            <button type="submit" data-press="primary"><span className="press-face">登录</span></button>
           </form>
         </>
       )}

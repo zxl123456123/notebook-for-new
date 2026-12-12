@@ -4,8 +4,10 @@ import type { ReactNode } from 'react'
 import { isReadingTheme, readingCookie } from './components/reading-preference'
 import { ThemeSwitch } from './components/reading-theme-control'
 import { SiteHeader } from './components/site-header'
+import { PressFeedback } from '../press-feedback'
 import '../ui-theme.css'
 import './site.css'
+import '../press-feedback.css'
 
 export const dynamic = 'force-dynamic'
 
@@ -20,6 +22,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
   return (
     <html lang="zh-CN" data-reading-theme={theme}>
       <body>
+        <PressFeedback />
         <a className="skip-link" href="#main">跳到正文</a>
         <SiteHeader><ThemeSwitch initial={theme} /></SiteHeader>
         <main className="site-main" id="main">{children}</main>

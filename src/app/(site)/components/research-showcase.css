@@ -46,6 +46,7 @@
 }
 .rs-chip {
   display: inline-flex;
+  pointer-events: none;
   align-items: center;
   max-width: 100%;
   min-height: 28px;
@@ -132,15 +133,7 @@
   .rs-paper-table a:hover { color: var(--accent); text-decoration-color: currentColor; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .rs-chip { transition: transform .23s cubic-bezier(.18,1.45,.3,1), border-color .14s; }
-  .rs-filters button:active .rs-chip { transform: scale(.97); }
-  .rs-filters button[aria-pressed=true] .rs-chip { animation: rs-select .245s ease-out; }
   .rs-showcase tbody { animation: rs-reveal .19s ease-out; }
-  @keyframes rs-select {
-    from { transform: scale(.97); }
-    53% { transform: scale(1.014); }
-    80% { transform: scale(.998); }
-  }
   @keyframes rs-reveal {
     from { opacity: .7; transform: translateY(3px); }
     70% { transform: translateY(-.4px); }

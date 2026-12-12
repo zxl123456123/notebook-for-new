@@ -1,0 +1,73 @@
+/* Keep focus and hit testing on the host. Only its child moves. */
+:is(button, a)[data-press="primary"] {
+  display: inline-grid;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.press-face {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  padding: .55rem .95rem;
+  border: 1px solid var(--accent);
+  border-radius: inherit;
+  background: var(--press-fill, var(--accent));
+  color: var(--on-accent);
+}
+
+@media (hover: hover) {
+  [data-press="primary"]:not(:disabled):hover > .press-face {
+    background: color-mix(in srgb, var(--press-fill, var(--accent)) 90%, var(--ink));
+  }
+}
+
+[data-press="primary"]:disabled { opacity: .66; cursor: default; }
+
+/* Before hydration or without scripts, native :active still supplies a press cue. */
+[data-press="primary"]:not(:disabled):is([data-press-down], html:not([data-press-ready]) :active) > .press-face {
+  background: color-mix(in srgb, var(--press-fill, var(--accent)) 78%, var(--ink));
+  box-shadow: inset 0 1px 2px #0004;
+}
+
+.site-theme button > svg { pointer-events: none; }
+.site-theme button:is([data-press-down], html:not([data-press-ready]) :active) {
+  transition: none;
+  background: var(--selected);
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.rs-filters button:is([data-press-down], html:not([data-press-ready]) :active) > .rs-chip {
+  outline: 1px solid var(--direction-mark, var(--accent));
+  outline-offset: -2px;
+  background: color-mix(in srgb, var(--direction-mark, var(--accent)) 36%, var(--card));
+}
+
+/* The press cue is independent of the persistent selection or disclosure state. */
+:is(
+  [data-press="state"], .nav-toggle, .library-topic-trigger, .library-actions a.library-button,
+  .guide-toc-toggle, .pub-disclosure, .research-index-tabs [role="tab"], .terrain-controls button,
+  .hero-figure-toggle, .fitness-tools button, .fitness-replay [data-play], .fitness-replay [data-best],
+  .fitness-guide > summary, .city-button, .atlas-card-close, .album-dialog button,
+  .archive-meeting > summary, .paper-group > summary, .paper-summary > summary
+):not(:disabled):is([data-press-down], html:not([data-press-ready]) :active) {
+  --press-tint: color-mix(in srgb, currentColor 10%, transparent);
+  transition: none;
+  background-image: linear-gradient(var(--press-tint), var(--press-tint));
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 60%, transparent);
+}
+
+.archive-album-cover:is([data-press-down], html:not([data-press-ready]) :active) .archive-album-caption {
+  background: var(--selected);
+  border-color: var(--accent);
+}
+
+@media (forced-colors: active) {
+  [data-press-down]:not(:focus-visible), [data-press-down] > .press-face {
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
+  }
+}

@@ -1,8 +1,8 @@
 'use client'
 
-import { useState } from 'react'
 import type { ShowcaseDirection, ShowcaseWork } from './research-catalog'
 import { ResearchPaperTable } from './research-paper-table'
+import { useCatalogSelection } from './use-catalog-selection'
 import './direction-colors.css'
 import './research-showcase.css'
 
@@ -13,19 +13,22 @@ export type ResearchShowcaseProps = {
 }
 
 export function ResearchShowcase({ directions, papers, previewId }: ResearchShowcaseProps) {
-  const [selectedId, setSelectedId] = useState<number | null>(previewId ?? null)
+  const { selectedId, select, rememberSelection } = useCatalogSelection(directions, previewId)
   const selected = directions.find(direction => direction.id === selectedId)
   const visiblePapers = selected ? selected.works : papers
   const catalog = previewId === undefined
   const Heading = catalog ? 'h2' : 'h1'
   const titleId = catalog ? 'catalog-title' : 'work'
 
+  function clearSelection() {
+    if (!selected) return
+    select(null)
+    document.getElementById(`rs-toggle-${selected.id}`)?.focus()
+  }
+
   return (
     <section id={catalog ? 'work' : 'research'} className={catalog ? 'rs-catalog' : 'rs-showcase'} aria-labelledby={titleId} onKeyDown={event => {
-      if (event.key === 'Escape' && selected) {
-        setSelectedId(null)
-        document.getElementById(`rs-toggle-${selected.id}`)?.focus()
-      }
+      if (event.key === 'Escape') clearSelection()
     }}>
       <Heading className="rs-heading" id={titleId}>{catalog ? '论文目录' : '研究方向'}</Heading>
       <div className="rs-library">
@@ -35,13 +38,26 @@ export function ResearchShowcase({ directions, papers, previewId }: ResearchShow
               <button type="button" id={`rs-toggle-${direction.id}`} key={direction.id}
                 data-tone={direction.tone} aria-controls="rs-results"
                 aria-pressed={selected?.id === direction.id}
-                onClick={() => setSelectedId(selected?.id === direction.id ? null : direction.id)}>
+                onClick={() => selected?.id === direction.id ? clearSelection() : select(direction.id)}>
                 <span className="rs-chip"><i aria-hidden="true" /><span>{direction.title}</span></span>
               </button>
             ))}
           </div>
         )}
-        <div id="rs-results">
+        {catalog && (
+          <div className="rs-result-summary">
+            <span role="status" aria-atomic="true">{`${selected?.title ?? '全部论文'} · ${visiblePapers.length} 篇`}</span>
+            {selected && (
+              <button type="button" aria-controls="rs-results" data-press="state" onClick={clearSelection}>
+                全部论文
+              </button>
+            )}
+          </div>
+        )}
+        <div id="rs-results" onClickCapture={catalog ? event => {
+          if (event.button || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
+          if (event.target instanceof Element && event.target.closest('a[href]')) rememberSelection()
+        } : undefined}>
           {visiblePapers.length > 0 ? (
             <ResearchPaperTable key={selected?.id ?? 'all'} papers={visiblePapers}
               directions={selected ? undefined : directions}

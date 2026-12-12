@@ -88,11 +88,7 @@ p { overflow-wrap: anywhere; }
   transition: background-color .2s ease, color .2s ease, transform .2s ease, box-shadow .2s ease;
 }
 
-.button:hover, button:hover { background: color-mix(in srgb, var(--accent) 88%, var(--paper)); color: var(--on-accent); }
-@media (hover: hover) {
-  a.button:hover, button[type="submit"]:not(:disabled):hover { transform: translateY(-2px); box-shadow: var(--lift-shadow); }
-}
-a.button:active, button[type="submit"]:not(:disabled):active { transform: translateY(0); }
+button:where(:not([data-press="primary"], :disabled)):hover { background: color-mix(in srgb, var(--accent) 88%, var(--paper)); color: var(--on-accent); }
 
 .reading-page { max-width: 760px; margin-inline: auto; }
 .search-form {
@@ -171,7 +167,8 @@ input {
 .login-form { display: grid; gap: .4rem; }
 .login-form label { color: var(--ink); font-size: .875rem; font-weight: 600; }
 .login-form input { min-height: 44px; margin-bottom: .65rem; background: var(--card); border-radius: .45rem; }
-.login-page button { min-height: 44px; border-radius: .45rem; padding-inline: 1.5rem; font-size: .9375rem; }
+.login-page button { min-height: 44px; border-radius: .45rem; font-size: .9375rem; }
+.login-page .press-face { padding-inline: 1.5rem; }
 .login-form button { margin-top: .25rem; }
 .login-page .back-link { display: inline-flex; align-items: center; min-height: 44px; gap: .5rem; margin: .85rem 0 -.4rem; color: var(--muted); font-size: .875rem; text-decoration: none; }
 .login-page .back-link:is(:hover, :focus-visible) { color: var(--ink); text-decoration: underline; }
@@ -227,11 +224,10 @@ input {
   text-wrap: pretty;
 }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.4rem; margin-top: clamp(1.35rem, 2.4vw, 2.3rem); }
-.hero-actions a { display: inline-flex; align-items: center; gap: .7rem; min-height: 44px; font-size: .9rem; }
-.hero-actions .text-link { color: var(--ink); text-decoration: none; }
+.hero-actions a { min-height: 44px; font-size: .9rem; }
+.hero-actions .text-link { display: inline-flex; align-items: center; gap: .7rem; color: var(--ink); text-decoration: none; }
 .hero-actions .text-link:hover { text-decoration: underline; }
-.hero-actions .hero-primary { padding-inline: 1.25rem; background: var(--accent); color: var(--on-accent); border-color: transparent; }
-.hero-actions .hero-primary:hover { background: color-mix(in srgb, var(--accent) 90%, var(--ink)); }
+.hero-primary .press-face { padding-inline: 1.25rem; gap: .7rem; }
 .team-hero-copy :focus-visible { outline-color: var(--focus); }
 .hero-figure { min-width: 0; align-self: stretch; position: relative; min-height: 0; }
 .hero-figure-content { position: absolute; inset: 0; display: grid; align-items: start; }
@@ -421,7 +417,7 @@ button[role="tab"] { -webkit-tap-highlight-color: transparent; }
 }
 @media (prefers-reduced-motion: reduce) {
   .main-nav a, .button, button, .hero-figure-toggle span, .shortcut-arrow { transition: none; }
-  a.button:hover, button[type="submit"]:not(:disabled):hover, .hero-figure-toggle:hover span { transform: none; }
+  .hero-figure-toggle:hover span { transform: none; }
 }
 
 @media (prefers-reduced-motion: no-preference) {

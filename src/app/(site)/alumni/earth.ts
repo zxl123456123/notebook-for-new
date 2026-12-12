@@ -207,8 +207,15 @@ export function createEarth(host: HTMLElement, options: EarthOptions) {
     if (destroyed || !city) return
     selected = id
     markSelected(expanded)
-    if (expanded) moveTo(city)
-    else invalidate()
+    if (expanded) {
+      moveTo(city)
+      return
+    }
+    if (travel) {
+      travel = null
+      lastDraw = 0
+    }
+    invalidate()
   }
 
   function startGesture(event: PointerEvent) {

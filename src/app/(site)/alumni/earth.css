@@ -60,6 +60,10 @@
   background: #fbad6b;
   box-shadow: 0 0 0 2px #a75122c0, 0 0 0 3.5px #ffe3acb0, 0 0 12px 4px #ffb25b75;
 }
+.earth-marker:is([data-press-down], html:not([data-press-ready]) :active):enabled::before {
+  background: #fff0c8;
+  box-shadow: 0 0 0 2px #804923, 0 0 0 4px #ffe3ac;
+}
 .earth-surface button.earth-marker:focus-visible { outline: 2px solid var(--focus); outline-offset: 0; }
 .earth-marker-label {
   position: absolute;

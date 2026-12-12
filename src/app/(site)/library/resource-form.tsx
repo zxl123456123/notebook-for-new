@@ -146,12 +146,16 @@ export function ResourceForm({ resource, initialKind, topics, source }: {
             {topics.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
           </select>
         </label>
-        <button type="submit">{busy ? '正在保存…' : savedID ? '已保存' : resource ? '保存修改' : '收录资源'}</button>
+        <button type="submit" data-press="primary">
+          <span className="press-face">{busy ? '正在保存…' : savedID ? '已保存' : resource ? '保存修改' : '收录资源'}</span>
+        </button>
       </fieldset>
       {error && <p className="form-error" role="alert">{error}</p>}
       {savedID && error && (
         <div className="library-form-retry">
-          <button type="button" disabled={busy} onClick={retryLocation}>重新定位</button>
+          <button type="button" data-press="primary" disabled={busy} onClick={retryLocation}>
+            <span className="press-face">重新定位</span>
+          </button>
           <Link href={`/library/${savedID}`}>打开详情</Link>
         </div>
       )}

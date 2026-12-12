@@ -40,7 +40,11 @@ export function ReaderFocus({ selected, open }: { selected?: number; open: boole
 
 export function ReaderRetry() {
   const router = useRouter()
-  return <button className="library-button" onClick={() => router.refresh()}>重试</button>
+  return (
+    <button className="library-button" data-press="primary" onClick={() => router.refresh()}>
+      <span className="press-face">重试</span>
+    </button>
+  )
 }
 
 export function TopicDisclosure({ name, current, options, allHref }: {
