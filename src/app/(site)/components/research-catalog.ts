@@ -13,6 +13,7 @@ export type ShowcaseWork = {
   id: number
   title: string
   shortTitle: string
+  summary: string
   year: string
   venue: string
   url?: string
@@ -41,6 +42,7 @@ function toWork(row: ResearchWork, draftOnly = false): ShowcaseWork {
     id: row.id,
     title: row.title || '待填写题名',
     shortTitle: row.shortTitle?.trim() || row.title || '待填写题名',
+    summary: row.summary?.trim() || '',
     year: String(row.year ?? ''),
     venue: row.venue?.trim() || '',
     url: draftOnly ? undefined : publicUrl(row.url),
