@@ -68,7 +68,8 @@ export function FitnessCover() {
   }, [])
 
   return (
-    <Link className="fitness-cover" href="/evolution" prefetch={false} aria-describedby={description}>
+    <Link className="fitness-cover" href="/evolution" prefetch={false}
+      aria-label="哪条路径会先找到更好的解？观看完整回放" aria-describedby={description}>
       <span className="fitness-landscape" aria-hidden="true">
         <Image src="/research/fitness-peaks.webp" width={1520} height={680} alt="" loading="eager"
           unoptimized onLoad={() => setLoaded(true)} />
@@ -93,10 +94,7 @@ export function FitnessCover() {
           </svg>
         )}
       </span>
-      <span className="fitness-caption">
-        哪条路径会先找到更好的解？
-        <span>观看完整回放 <span aria-hidden="true">→</span></span>
-      </span>
+      <span className="fitness-caption">哪条路径会先找到更好的解？</span>
       <span id={description} hidden>两条分支同时探索。右峰率先找到更好的解，左峰反超，随后右峰再次领先。</span>
     </Link>
   )

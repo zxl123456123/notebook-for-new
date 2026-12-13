@@ -76,7 +76,9 @@ test('发布模式的论文目录、可见范围与编辑预览', { timeout: 120
     const entries = [...home.matchAll(/<a\b[^>]*\shref="\/evolution"[^>]*>([\s\S]*?)<\/a>/g)]
     assert.equal(entries.length, 1)
     assert.match(entries[0][1], /<img\b/)
-    assert.match(entries[0][1], /观看完整回放/)
+    assert.match(entries[0][0], /^<a\b[^>]*aria-label="哪条路径会先找到更好的解？观看完整回放"/)
+    assert.match(entries[0][1], /<span class="fitness-caption">哪条路径会先找到更好的解？<\/span>/)
+    assert.doesNotMatch(entries[0][1], /观看完整回放|→/)
     assert.doesNotMatch(home, panel)
 
     const replay = await markup('/evolution')

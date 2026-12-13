@@ -72,30 +72,21 @@
 }
 
 .fitness-caption {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: .1em .8em;
+  display: block;
+  text-align: center;
   color: var(--muted);
   font-size: .875rem;
   line-height: 1.65;
   padding-block: .6rem;
 }
 
-.fitness-caption > span {
-  color: var(--accent);
-  white-space: nowrap;
-  font-weight: 600;
-}
-
-.fitness-cover:is(:hover, :focus-visible) .fitness-caption > span {
+.fitness-cover:is(:hover, :focus-visible) .fitness-caption {
   text-decoration: underline;
   text-underline-offset: .24em;
 }
 
 @media (max-width: 640px) {
-  .fitness-caption { font-size: .8125rem; gap: .1em .45em; }
+  .fitness-caption { font-size: .8125rem; }
   .fitness-landscape .cover-trace { stroke-width: 3; }
   .fitness-landscape .cover-shadow { stroke-width: 6; }
   .fitness-landscape .cover-ring { transform: scale(1.35); }
