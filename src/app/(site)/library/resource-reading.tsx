@@ -11,11 +11,12 @@ function fileSize(bytes?: number | null) {
   return (bytes / 1024 ** 2).toFixed(1) + ' MiB'
 }
 
-export function ResourceReading({ resource, topic, editHref, standalone, recordView, allowFileDownload = false }: {
+export function ResourceReading({ resource, topic, editHref, standalone, recordView, readerID, allowFileDownload = false }: {
   resource: Resource
   topic?: string
   editHref?: string
   standalone?: boolean
+  readerID?: number
   recordView: boolean
   allowFileDownload?: boolean
 }) {
@@ -28,7 +29,7 @@ export function ResourceReading({ resource, topic, editHref, standalone, recordV
         <span className="library-kind" data-kind={resource.kind}>{kindLabel(resource.kind)}</span>
         {topic && <span>{topic}</span>}
         <span>{resource.visibility === 'internal' ? '组内' : '公开'}</span>
-        <ResourceViewCount id={resource.id} initialCount={resource.viewCount ?? 0} record={recordView} />
+        <ResourceViewCount id={resource.id} initialCount={resource.viewCount ?? 0} record={recordView} readerID={readerID} />
         {editHref && <Link href={editHref} prefetch={false} scroll={standalone}>编辑资源</Link>}
       </div>
       {resource.body && (

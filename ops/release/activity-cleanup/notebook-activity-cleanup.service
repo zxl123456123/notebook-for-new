@@ -1,0 +1,14 @@
+[Unit]
+Description=Expire notebook reading and login activity
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /srv/notebook-for-new/shared/activity-cleanup/cleanup.sh
+TimeoutStartSec=210
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict

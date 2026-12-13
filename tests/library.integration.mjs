@@ -101,7 +101,12 @@ test('共享馆藏的收录、阅读、修改与可见范围', async (t) => {
     async function listedIDs() {
       const response = await request(listing)
       assert.ok(response.ok)
-      return [...(await response.text()).matchAll(/\bid="library-item-(\d+)"/g)].map(match => Number(match[1]))
+      const html = await response.text()
+      for (const id of [target.id, newer.id]) {
+        assert.ok(html.includes(`aria-describedby="library-views-${id}"`))
+        assert.ok(html.includes(`id="library-views-${id}"`))
+      }
+      return [...html.matchAll(/\bid="library-item-(\d+)"/g)].map(match => Number(match[1]))
     }
 
     assert.equal(target.viewCount, 0)

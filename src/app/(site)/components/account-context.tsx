@@ -10,7 +10,7 @@ export type AccountView =
 
 const Account = createContext<AccountView | null>(null)
 const Commit = createContext<((view: AccountView | null, id: string) => void) | null>(null)
-const invalidation = 'notebook-account-change'
+export const accountInvalidation = 'notebook-account-change'
 const catalogRestores = new WeakSet<PageTransitionEvent>()
 
 export function useAccount() {
@@ -35,6 +35,14 @@ export function markCatalogRestore(event: PageTransitionEvent) {
 }
 
 const address = () => location.pathname + location.search
+
+// A storage refresh can unmount a private reader and mount it again after
+// sign-in. It is still the same visit, even after the pending mask clears.
+let recheckingAddress = ''
+
+export function isAccountRecheck() {
+  return document.documentElement.hasAttribute('data-account-pending') || recheckingAddress === address()
+}
 
 export function AccountProvider({ initial, children }: { initial: AccountView; children: ReactNode }) {
   const router = useRouter()
@@ -98,6 +106,7 @@ export function AccountProvider({ initial, children }: { initial: AccountView; c
       return
     }
     lastURL.current = address()
+    if (lastURL.current !== recheckingAddress) recheckingAddress = ''
     // A refresh can replace the browser entry without its section fragment.
     if (pending.current === lastURL.current && anchor.current && !location.hash) {
       try {
@@ -115,7 +124,7 @@ export function AccountProvider({ initial, children }: { initial: AccountView; c
     if (changed && !remoteChange.current) {
       try {
         // Other tabs only receive a signal, never identity or session data.
-        localStorage.setItem(invalidation, String(Date.now()))
+        localStorage.setItem(accountInvalidation, String(Date.now()))
       } catch { /* Storage can be unavailable in private browsing. */ }
     }
     remoteChange.current = false
@@ -126,7 +135,10 @@ export function AccountProvider({ initial, children }: { initial: AccountView; c
       if (event.persisted) document.documentElement.dataset.accountPending = ''
     }
     const show = (event: PageTransitionEvent) => {
-      if (event.persisted) confirm(event)
+      if (event.persisted) {
+        recheckingAddress = address()
+        confirm(event)
+      }
     }
     const traverse = () => {
       // Let Next handle the traversal first. Only a reused page snapshot
@@ -134,7 +146,8 @@ export function AccountProvider({ initial, children }: { initial: AccountView; c
       if (address() !== lastURL.current) mask()
     }
     const changed = (event: StorageEvent) => {
-      if (event.key !== invalidation) return
+      if (event.key !== accountInvalidation) return
+      recheckingAddress = address()
       remoteChange.current = true
       if (pending.current === address()) {
         invalidatedWhilePending.current = true

@@ -89,6 +89,8 @@ function SignedMenu({ view, onNavigate }: AccountProps & { view: Extract<Account
             <span className="account-role">{roles[view.role]}</span>
           </div>
           <Link href="/login" prefetch={false} onClick={leave}>成员账号</Link>
+          <a href="/login/recent" onClick={leave}>最近浏览</a>
+          <a href="/login/history" onClick={leave}>登录记录</a>
           {view.canManage && <a href="/admin" onClick={leave}>内容管理 <span aria-hidden="true">↗</span></a>}
           <form action={signOut} onSubmit={onNavigate}>
             <button className="account-sign-out" data-press="state" type="submit">退出登录</button>

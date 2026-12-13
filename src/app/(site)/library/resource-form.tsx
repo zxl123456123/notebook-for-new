@@ -4,6 +4,7 @@ import type { Resource } from '@/payload-types'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useLayoutEffect, useRef, useState, type FormEvent } from 'react'
+import { markSaved } from './saved-navigation'
 import { locateSavedResource } from './actions'
 import { readableKinds, type LibraryTopicOption } from './search'
 
@@ -32,6 +33,7 @@ export function ResourceForm({ resource, initialKind, topics, source }: {
   async function openSaved(id: number, signal: AbortSignal) {
     if (signal.aborted) return
     if (!source) {
+      markSaved(id, `/library/${id}`)
       router.replace(`/library/${id}`)
       router.refresh()
       return
@@ -40,6 +42,7 @@ export function ResourceForm({ resource, initialKind, topics, source }: {
       const next = await locateSavedResource(id, source)
       if (signal.aborted) return
       if (next.status === 'ok') {
+        markSaved(id, next.href)
         router.replace(next.href, { scroll: false })
         return
       }

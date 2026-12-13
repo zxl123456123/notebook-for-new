@@ -18,7 +18,8 @@ export function ReaderLink({ id, href, current, labelledBy, standalone, children
   children: ReactNode
 }) {
   return (
-    <Link id={`library-item-${id}`} aria-labelledby={labelledBy} aria-current={current ? 'page' : undefined}
+    <Link id={`library-item-${id}`} aria-labelledby={labelledBy} aria-describedby={`library-views-${id}`}
+      aria-current={current ? 'page' : undefined}
       href={href} prefetch={false} scroll={standalone}>
       {children}
       <ReadingIndicator />

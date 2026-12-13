@@ -42,7 +42,7 @@ export default async function ResourcePage({ params, searchParams }: { params: P
     <section className="library-reading">
       <AccountSnapshot />
       <a className="back-link" href={back}>{back.startsWith('/archive') ? '← 返回组内档案' : '← 返回科研资料'}</a>
-      <ResourceReading resource={resource} topic={topicLabel(resource.topicRef, topics)}
+      <ResourceReading resource={resource} readerID={session.user?.id} topic={topicLabel(resource.topicRef, topics)}
         allowFileDownload={!publicReading}
         editHref={!publicReading && canEditResource(resource, session.user) ? `/library/${id}/edit` : undefined} standalone recordView />
     </section>

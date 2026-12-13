@@ -1,5 +1,6 @@
 import { Forbidden, type CollectionConfig } from 'payload'
 
+import { recordLogin } from '../activity/logins'
 import { canEdit, isAdmin } from './roles'
 
 export const Users: CollectionConfig = {
@@ -22,6 +23,9 @@ export const Users: CollectionConfig = {
     },
   ],
   hooks: {
+    afterOperation: [async ({ operation, req }) => {
+      if (operation === 'login') await recordLogin(req)
+    }],
     beforeOperation: [async ({ args, context, operation, overrideAccess, req }) => {
       if (operation !== 'create' || isAdmin(req.user)) return
 

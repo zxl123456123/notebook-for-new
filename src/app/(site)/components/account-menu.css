@@ -31,6 +31,8 @@
   inset-inline-end: 0;
   top: calc(100% + .5rem);
   width: 18rem;
+  max-height: calc(100dvh - 6rem);
+  overflow-y: auto;
   padding: .55rem;
   border: 1px solid var(--line);
   border-radius: 1rem;
@@ -79,5 +81,5 @@
   }
   .account-menu { border-top: 1px solid var(--line); padding-top: .55rem; margin-top: .25rem; }
   .account-menu .account-trigger { width: 100%; border-radius: .7rem; }
-  .account-panel { position: static; width: auto; border: 0; box-shadow: none; padding: .4rem 0 0; }
+  .account-panel { position: static; width: auto; max-height: none; border: 0; box-shadow: none; padding: .4rem 0 0; }
 }

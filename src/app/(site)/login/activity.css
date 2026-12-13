@@ -1,0 +1,28 @@
+html[data-activity-locked] .activity-content { display: none; }
+html[data-activity-locked] .activity-recovery { display: block; }
+.activity { max-width: 46rem; margin-inline: auto; }
+.activity h1 { margin: .6rem 0; font: 600 var(--section-title-size)/1.25 var(--display); color: var(--ink); }
+.activity p, .activity-tools, .activity small { color: var(--muted); }
+.activity-tools, .activity li { display: flex; align-items: center; gap: .5rem 1rem; }
+.activity-tools { flex-wrap: wrap; font-size: .9rem; }
+.activity-tools span { margin-right: auto; }
+.activity ol { margin: 1rem 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.activity li { justify-content: space-between; padding-block: .8rem; border-bottom: 1px solid var(--line); }
+.activity li a { min-width: 0; flex: 1; text-decoration: none; overflow-wrap: anywhere; }
+.activity li a:hover strong { text-decoration: underline; text-underline-offset: .25em; }
+.activity small { display: block; margin-top: .15rem; font-size: .88rem; }
+.activity time { font-variant-numeric: tabular-nums; }
+.activity button {
+  flex: none;
+  padding: .5rem .9rem;
+  min-height: 44px;
+  background: var(--card);
+  border: 1px solid var(--control-border);
+  border-radius: .65rem;
+  color: var(--ink);
+  font: 500 .9rem/1.5 var(--sans);
+}
+.activity button:is(:hover, :focus-visible) { background: var(--hover); border-color: var(--accent); }
+.activity button[value="enable"] { background: var(--accent); color: var(--on-accent); }
+.activity button[name="remove"] { border-color: transparent; background: transparent; color: var(--accent); }
+.activity .pagination a, .activity .back-link { display: inline-flex; align-items: center; min-height: 44px; }

@@ -117,7 +117,7 @@ a.library-button:hover, .library-topic-trigger:hover { color: var(--ink); backgr
 .library-list a[aria-current], .library-list a:has([data-pending=true]) { background: var(--selected); border-left-color: var(--accent); }
 .library-list-title { min-width: 0; overflow-wrap: anywhere; }
 .library-list-title strong { display: block; font: 600 clamp(1rem, 1.4vw, 1.2rem)/1.4 var(--display); }
-.library-list-title small { display: block; margin-top: .2rem; color: var(--muted); font-size: .875rem; line-height: 1.45; }
+.library-list-title small { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .8rem; margin-top: .2rem; color: var(--muted); font-size: .875rem; line-height: 1.45; }
 .library-list time { justify-self: end; color: var(--muted); font: 500 .875rem/1.4 var(--latin); font-variant-numeric: tabular-nums; }
 .library-row-arrow { justify-self: end; color: var(--accent); }
 .library [data-kind="note"] { --kind-mark: #b58bdc; }

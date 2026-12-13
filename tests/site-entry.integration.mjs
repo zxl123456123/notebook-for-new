@@ -92,7 +92,7 @@ test('筛选未命中可以清除，受限入口仍拒绝访问', async () => {
     assert.ok(html.includes('href="' + path + '">清除'))
     assert.deepEqual(links.filter(link => restricted.test(link)), [])
   }
-  for (const path of ['/login', '/admin', '/library/new', '/library/1/edit', '/research-preview/1']) {
+  for (const path of ['/login', '/login/history', '/login/recent', '/admin', '/library/new', '/library/1/edit', '/research-preview/1']) {
     assert.equal((await request(proxy, path)).status, 403)
   }
   const archive = await request(proxy, '/archive')

@@ -9,6 +9,7 @@ import { isPublicReading } from '../site-entry'
 import { ReaderFocus, ReaderLink, ReaderRetry, TopicDisclosure } from './reader-controls'
 import { canEditResource, findResource, kindLabel, readLibraryTopics, topicLabel } from './resource'
 import { ResourceForm } from './resource-form'
+import { ResourceViewCount } from './resource-view-count'
 import { ResourceReading } from './resource-reading'
 import { resourceHref } from './return-link'
 import { libraryHref, libraryPageSize, libraryState, libraryWhere, readableKinds, type LibrarySearch, type LibraryState, type LibraryTopicOption } from './search'
@@ -71,7 +72,7 @@ async function LibraryReaderContent({ id, state, session, topics, publicReading 
   }
   return (
     <div className="library-panel-content">
-      <ResourceReading resource={resource} topic={topicLabel(resource.topicRef, topics)} recordView={state.resource === resource.id}
+      <ResourceReading resource={resource} readerID={session.user?.id} topic={topicLabel(resource.topicRef, topics)} recordView={state.resource === resource.id}
         editHref={!publicReading && editable ? libraryHref({ ...state, resource: id, mode: 'edit' }) : undefined} />
     </div>
   )
@@ -89,7 +90,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
   const resources = await payload.find({
     collection: 'resources',
     where: { and: libraryWhere(listing) },
-    select: { title: true, kind: true, topicRef: true, visibility: true, updatedAt: true },
+    select: { title: true, kind: true, topicRef: true, visibility: true, updatedAt: true, viewCount: true },
     sort: ['-updatedAt', '-id'],
     overrideAccess: false,
     user,
@@ -167,7 +168,10 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
                       <span className={'library-type-icon ' + resource.kind} data-kind={resource.kind} aria-hidden="true" />
                       <span className="library-list-title">
                         <strong id={titleID}>{resource.title}</strong>
-                        <small>{[kindLabel(resource.kind), topic, resource.visibility === 'internal' ? '组内' : '公开'].filter(Boolean).join(' · ')}</small>
+                        <small>
+                          <span>{[kindLabel(resource.kind), topic, resource.visibility === 'internal' ? '组内' : '公开'].filter(Boolean).join(' · ')}</span>
+                          <ResourceViewCount id={resource.id} initialCount={resource.viewCount ?? 0} compact />
+                        </small>
                       </span>
                       {singleColumn && <time dateTime={resource.updatedAt}>{resource.updatedAt.slice(0, 10)}</time>}
                     </ReaderLink>

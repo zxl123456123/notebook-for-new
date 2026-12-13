@@ -1,0 +1,11 @@
+[Unit]
+Description=Expire notebook activity at startup and hourly
+
+[Timer]
+OnBootSec=2min
+OnCalendar=hourly
+Persistent=true
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

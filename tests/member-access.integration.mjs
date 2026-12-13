@@ -135,7 +135,9 @@ test('在独立回环测试站验证成员身份、资料权限和登录回跳',
         const html = await page('/library?resource=' + id)
         assert.ok(markup(html).includes('这条资料目前不可用'))
         assert.ok(!html.includes(note.title) && !html.includes(note.body))
-        assert.ok(!markup(html).includes('library-view-count'))
+        const reader = markup(html).match(/<section[^>]*class="library-reader"[^>]*>([\s\S]*?)<\/section>/)?.[1]
+        assert.ok(reader && !reader.includes('library-view-count'))
+        assert.ok(!html.includes(`id="library-views-${id}"`))
         assert.ok(links(html).includes('/library'))
       }
     }
