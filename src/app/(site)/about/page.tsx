@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { AccountSnapshot } from '../components/account-snapshot'
 import { getPublicResearchDirections, getPublicWorks, publishedResearchEnabled } from '../components/research-catalog'
 import { ResearchShowcase } from '../components/research-showcase'
 import './research-team.css'
@@ -20,6 +21,7 @@ export default async function AboutPage() {
     : [['work', '代表作'], ['research', '研究方向'], ['people', '导师与成员']]
   return (
     <article className={modern ? 'team-about published-team' : 'team-about'} aria-labelledby="about-title">
+      <AccountSnapshot />
       <header className="about-intro">
         <p className="about-affiliation">{affiliation}</p>
         <h1 id="about-title">团队与研究</h1>

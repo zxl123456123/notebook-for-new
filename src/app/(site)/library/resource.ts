@@ -37,7 +37,7 @@ export function canEditResource(resource: Resource, user: User | null) {
   return Boolean(user && (user.role === 'admin' || (resource.visibility === 'internal' && authorId === user.id)))
 }
 
-export async function findResource({ payload, user }: SiteSession, id: number, filters: Where[] = []) {
+export async function findResource({ payload, user }: SiteSession, id: number, filters: Where[] = []): Promise<Resource | undefined> {
   const { docs: [resource] } = await payload.find({
     collection: 'resources',
     where: { and: [{ id: { equals: id } }, ...filters] },
@@ -55,6 +55,5 @@ export async function readResource(id: string, editing = false) {
   const session = await getSiteSession()
   if (editing && !session.user) redirect(`/login?next=${encodeURIComponent(`/library/${id}/edit`)}`)
   const resource = await findResource(session, numberID)
-  if (!resource) notFound()
   return { resource, session }
 }

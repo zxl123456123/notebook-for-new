@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useEffectEvent, useLayoutEffect, useRef, useState, useTransition } from 'react'
 import type { ShowcaseDirection } from './research-catalog'
+import { markCatalogRestore } from './account-context'
 
 const field = 'notebookResearchCatalog'
 
@@ -110,6 +111,7 @@ export function useCatalogSelection(directions: ShowcaseDirection[], previewId?:
     }
     function onShow(event: PageTransitionEvent) {
       if (!event.persisted) return
+      markCatalogRestore(event)
       enter()
       // A traversal can also dispatch popstate before the next task.
       timer = window.setTimeout(revalidate, 0)
@@ -135,7 +137,11 @@ export function useCatalogSelection(directions: ShowcaseDirection[], previewId?:
 
   useLayoutEffect(() => {
     const request = refreshing.current
-    if (!request) return
+    if (!request) {
+      // A session refresh also replaces Next's current history entry.
+      if (catalog && visit.current && location.pathname === '/about') writeCatalogEntry(latest.current)
+      return
+    }
     if (pending) {
       request.pending = true
       return
@@ -153,7 +159,7 @@ export function useCatalogSelection(directions: ShowcaseDirection[], previewId?:
     // Next's HistoryUpdater replaces custom state on refresh. Read the user's
     // latest choice only after the server's public directions have committed.
     validate(latest.current)
-  }, [pending, directions])
+  }, [catalog, pending, directions])
 
   return { selection, select, setQuery, rememberSelection }
 }

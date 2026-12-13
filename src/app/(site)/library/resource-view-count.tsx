@@ -31,7 +31,9 @@ export function ResourceViewCount({ id, initialCount, record }: { id: number; in
     if (!record) return
     // Strict Mode cleans up its first effect before this microtask runs.
     let active = true
-    queueMicrotask(() => { if (active) void recordVisit(id) })
+    queueMicrotask(() => {
+      if (active && !document.documentElement.hasAttribute('data-account-pending')) void recordVisit(id)
+    })
     return () => { active = false }
   }, [id, record])
 

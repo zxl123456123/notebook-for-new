@@ -1,4 +1,6 @@
 import type { Metadata } from 'next'
+import { AccountSnapshot } from '../components/account-snapshot'
+import { loginHref } from '../login/destination'
 import type { Where } from 'payload'
 import { getSiteSession } from '../session'
 import { isPublicReading } from '../site-entry'
@@ -32,6 +34,7 @@ export default async function GuidesPage({ searchParams }: { searchParams: Promi
 
   return (
     <section className="guide-catalog" aria-labelledby="page-title">
+      <AccountSnapshot />
       <header className="guide-head">
         <h1 id="page-title">科研指南</h1>
         <form className="guide-search" action="/guides" method="get" role="search">
@@ -46,7 +49,7 @@ export default async function GuidesPage({ searchParams }: { searchParams: Promi
           <h2>{query ? '搜索结果' : '指南目录'}</h2>
           <span>{guides.totalDocs} 篇</span>
           {query && <a href="/guides">清除搜索</a>}
-          {!publicReading && !user && <a href={'/login?next=' + encodeURIComponent(guideHref(query, page))}>组内指南登录 <span aria-hidden="true">→</span></a>}
+          {!publicReading && !user && <a href={loginHref(guideHref(query, page))}>组内指南登录 <span aria-hidden="true">→</span></a>}
         </div>
         <div>
           {guides.docs.length ? (

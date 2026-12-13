@@ -4,12 +4,12 @@ import config from '@payload-config'
 import { login, logout } from '@payloadcms/next/auth'
 import { redirect } from 'next/navigation'
 
-import { loginDestination } from './destination'
+import { resolveLoginTarget } from './destination'
 
 export async function signIn(formData: FormData) {
-  const requested = formData.get('next')
-  const next = loginDestination(requested)
-  const failure = '/login?error=credentials' + (requested ? '&next=' + encodeURIComponent(next) : '')
+  const requested = formData.getAll('next')
+  const { destination, kind } = resolveLoginTarget(requested.length === 1 ? requested[0] : undefined)
+  const failure = '/login?error=credentials' + (kind === 'direct' ? '' : '&next=' + encodeURIComponent(destination))
   const email = formData.get('email')
   const password = formData.get('password')
 
@@ -23,7 +23,7 @@ export async function signIn(formData: FormData) {
     redirect(failure)
   }
 
-  redirect(next)
+  redirect(destination)
 }
 
 export async function signOut() {

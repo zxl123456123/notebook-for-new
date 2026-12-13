@@ -1,6 +1,7 @@
 import Image from 'next/image'
+import { AccountSnapshot } from './components/account-snapshot'
 import Link from 'next/link'
-import { FitnessReplay } from './components/fitness-replay'
+import { FitnessCover } from './components/fitness-cover'
 import { getPublicResearchDirections, getPublicWorks, publishedResearchEnabled } from './components/research-catalog'
 import { RecentWorks } from './components/recent-works'
 import './components/research-showcase.css'
@@ -22,6 +23,7 @@ export default async function HomePage() {
       getPublicTeam(), getPublicResearchDirections(), getPublicWorks(),
     ])
     return <div className="published-home">
+      <AccountSnapshot />
       <section className="research-intro" aria-labelledby="team-title">
         <div className="research-intro-copy">
           <p className="research-affiliation">{affiliation}</p>
@@ -30,13 +32,15 @@ export default async function HomePage() {
               <span key={letter} aria-hidden="true" style={{ animationDelay: `${index * 40}ms` }}>{letter}</span>
             ))}
           </h1>
-        </div>
-        <div>
-          <p className="research-introduction">{team.introduction}</p>
+          <p className="research-introduction">
+            {team.introduction.split(/(?<=[，。！？；])/u).map((clause, index) => (
+              <span key={index}>{clause}</span>
+            ))}
+          </p>
           <Link className="research-team-link" href="/about">认识课题组 <span aria-hidden="true">→</span></Link>
         </div>
+        <FitnessCover />
       </section>
-      <FitnessReplay />
       <RecentWorks directions={directions} papers={papers.slice(0, 3)} />
     </div>
   }
@@ -44,6 +48,7 @@ export default async function HomePage() {
   const resources = publicReading ? shortcuts.filter(item => item.href !== '/archive') : shortcuts
   return (
     <div className="team-home">
+      <AccountSnapshot />
       <section className="team-hero" aria-labelledby="hero-title">
         <div className="team-hero-inner">
           <div className="team-hero-copy">

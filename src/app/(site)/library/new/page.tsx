@@ -1,5 +1,6 @@
 import { libraryKinds } from '@/library/model'
 import type { Metadata } from 'next'
+import { AccountSnapshot } from '../../components/account-snapshot'
 import { redirect } from 'next/navigation'
 import { getSiteSession } from '../../session'
 import { readLibraryTopics } from '../resource'
@@ -19,9 +20,10 @@ export default async function NewResourcePage({ searchParams }: { searchParams: 
 
   return (
     <section className="library-reading" aria-labelledby="resource-form-title">
+      <AccountSnapshot />
       <a className="back-link" href="/library">← 返回科研资料</a>
       <h1 id="resource-form-title">收录资源</h1>
-      <ResourceForm initialKind={kind} topics={topics} />
+      <ResourceForm key={`${user.id}:${kind ?? 'new'}`} initialKind={kind} topics={topics} />
     </section>
   )
 }

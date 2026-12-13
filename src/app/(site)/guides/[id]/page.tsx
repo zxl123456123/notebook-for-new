@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation'
+import { AccountSnapshot } from '../../components/account-snapshot'
 import { GuideBody } from '../guide-body'
 import { guideHref, guideSearch, type GuideSearch } from '../search'
 import { getSiteSession } from '../../session'
@@ -29,6 +30,7 @@ export default async function GuidePage({ params, searchParams }: {
 
   return (
     <article className="guide-reader">
+      <AccountSnapshot />
       <a className="guide-back" href={guideHref(query, page)}>← 返回科研指南</a>
       <header className="guide-title">
         <h1>{guide.title}</h1>

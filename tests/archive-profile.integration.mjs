@@ -204,6 +204,14 @@ test('组内档案与公开团队资料', async (t) => {
     }
   })
 
+  await t.test('旧模式首页没有回放入口，直接访问回放页返回 404', async () => {
+    const home = await request('/')
+    assert.equal(home.status, 200)
+    const markup = (await home.text()).replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '')
+    assert.doesNotMatch(markup, /<a\b[^>]*\shref="\/evolution"/)
+    assert.equal((await request('/evolution')).status, 404)
+  })
+
   await t.test('档案上传入口按身份显示，旧上传书签跳转到对应页面', async () => {
     const upload = '/admin/collections/resources/create'
     for (const [token, destination] of [[member, '/archive'], [editor, upload], [admin, upload]]) {

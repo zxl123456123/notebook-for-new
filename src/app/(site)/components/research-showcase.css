@@ -182,26 +182,41 @@
 .rs-preview-note, .rs-about-directions { overflow-wrap: anywhere; }
 .research-intro {
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+  grid-template-columns: minmax(0, 44fr) minmax(0, 56fr);
   align-items: center;
-  gap: clamp(1.25rem, 5%, 5rem);
-  padding-block: clamp(1.4rem, 3.6vw, 3.5rem);
+  gap: clamp(1.5rem, 3%, 3rem);
+  padding-block: clamp(2.25rem, 4.2vw, 4rem) clamp(1.25rem, 2.2vw, 2rem);
+  border-bottom: 1px solid var(--line);
 }
 .research-intro h1 {
-  margin: .5rem 0 0;
-  font-size: clamp(2.5rem, 6.4vw, 5.75rem);
-  letter-spacing: -.035em;
+  margin: .2em 0 .25em;
+  font-family: "Songti SC", "Noto Serif SC", "Noto Serif CJK SC", "Source Han Serif SC", SimSun, serif;
+  font-size: clamp(3rem, 5.8vw, 5.65rem);
+  line-height: 1.15;
+  letter-spacing: 0;
 }
 .research-intro h1 span { display: inline-block; }
 .research-affiliation { display: flex; align-items: center; gap: .55rem; margin: 0; color: var(--muted); font-size: .875rem; }
 .research-affiliation::before { content: ""; flex: none; width: 1.5rem; height: 2px; background: var(--accent); }
-.research-introduction { max-width: 33em; margin: 0; color: var(--body); font-size: clamp(1rem, 1.55vw, 1.125rem); line-height: 1.85; }
+.research-introduction {
+  max-width: 22em;
+  margin: 0;
+  color: var(--body);
+  font-size: clamp(1rem, 1.4vw, 1.1875rem);
+  line-height: 1.8;
+}
+.research-introduction span {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
 .research-team-link {
   display: inline-flex;
   align-items: center;
   gap: .8rem;
   min-height: 44px;
-  margin-top: .25rem;
+  margin-top: clamp(.5rem, 1.1vw, 1rem);
   color: var(--accent);
   font-size: .875rem;
   font-weight: 600;
@@ -209,9 +224,12 @@
 }
 .research-team-link:hover, .research-team-link:focus-visible { color: var(--ink); }
 .research-team-link span { font-size: 1.3em; }
-@media (max-width: 640px) {
-  .research-intro { grid-template-columns: minmax(0, 1fr); gap: .65rem; }
-  .research-intro h1 { font-size: clamp(2.5rem, 11.3vw, 3.4rem); }
+@media (max-width: 860px) {
+  body:has(.published-home) .header-inner { flex-wrap: wrap; }
+}
+@media (max-width: 48em) {
+  .research-intro { grid-template-columns: minmax(0, 1fr); gap: .8rem; padding-block: 1.5rem 1.1rem; }
+  .research-intro h1 { font-size: clamp(2.5rem, 12vw, 3.75rem); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .published-home, .published-team { animation: research-page-enter 230ms ease-out; }

@@ -69,6 +69,25 @@ test('发布模式的论文目录、可见范围与编辑预览', { timeout: 120
     assert.match(empty, /<label for="rs-query">检索论文<\/label>/)
   })
 
+  await t.test('首页图文共用一个回放入口，独立页提供完整回放和返回首页链接', async () => {
+    const markup = async path => (await page(path)).replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '')
+    const panel = /<figure\b[^>]*\sdata-fitness-lab=""[^>]*>([\s\S]*?)<\/figure>/
+    const home = await markup('/')
+    const entries = [...home.matchAll(/<a\b[^>]*\shref="\/evolution"[^>]*>([\s\S]*?)<\/a>/g)]
+    assert.equal(entries.length, 1)
+    assert.match(entries[0][1], /<img\b/)
+    assert.match(entries[0][1], /观看完整回放/)
+    assert.doesNotMatch(home, panel)
+
+    const replay = await markup('/evolution')
+    const controls = replay.match(panel)?.[1]
+    assert.ok(controls, 'Expected the replay panel on /evolution')
+    assert.match(controls, /<button\b[^>]*\sdata-play=""/)
+    assert.match(controls, /<input\b[^>]*\sdata-scrub=""/)
+    const links = [...replay.matchAll(/<a\b[^>]*\shref="\/"[^>]*>([\s\S]*?)<\/a>/g)]
+    assert.ok(links.some(([, label]) => label.includes('返回首页')), 'Missing return link on /evolution')
+  })
+
   await t.test('缺少原文链接的成果不能发布到公开列表', async () => {
     const response = await request(paths.works, admin, 'POST', { ...publicWork, url: '' })
     assert.equal(response.status, 400)

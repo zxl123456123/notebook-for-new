@@ -1,4 +1,6 @@
 import type { Metadata } from 'next'
+import { AccountSnapshot } from '../components/account-snapshot'
+import { loginHref } from '../login/destination'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { Suspense } from 'react'
@@ -30,7 +32,7 @@ async function LibraryReaderContent({ id, state, session, topics, publicReading 
           <h2>{state.mode === 'note' ? '写笔记' : '存链接'}</h2>
           <Link href={source} scroll={false}>取消</Link>
         </div>
-        <ResourceForm initialKind={state.mode} source={source} topics={topics} />
+        <ResourceForm key={`${session.user?.id}:${state.mode}`} initialKind={state.mode} source={source} topics={topics} />
       </div>
     )
   }
@@ -41,7 +43,15 @@ async function LibraryReaderContent({ id, state, session, topics, publicReading 
   } catch {
     return <div className="empty-note" role="status"><p>暂时无法读取资料。</p><ReaderRetry /></div>
   }
-  if (!resource) return <p className="empty-note" role="status">这条资料目前不可用。</p>
+  if (!resource) return (
+    <div className="empty-note" role="status">
+      <p>这条资料目前不可用。</p>
+      <span className="catalog-empty-links">
+        {!publicReading && !session.user && state.resource && <Link href={loginHref(libraryHref(state))}>登录后重试</Link>}
+        <Link href={libraryHref({ ...state, resource: undefined, mode: undefined })}>返回资料列表</Link>
+      </span>
+    </div>
+  )
   const editable = canEditResource(resource, session.user)
   if (state.mode === 'edit') {
     if (!editable) return <p className="empty-note" role="status">这条资料目前不可用。</p>
@@ -51,7 +61,7 @@ async function LibraryReaderContent({ id, state, session, topics, publicReading 
           <h2>编辑资源</h2>
           <Link href={source} scroll={false}>取消</Link>
         </div>
-        <ResourceForm resource={{
+        <ResourceForm key={`${session.user?.id}:${resource.id}`} resource={{
           id: resource.id, title: resource.title, kind: resource.kind, body: resource.body,
           externalUrl: resource.externalUrl, originalName: resource.originalName, topicRef: resource.topicRef,
           visibility: resource.visibility,
@@ -74,7 +84,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
   const { payload, user } = session
   const state = libraryState(params, topics)
   const singleColumn = process.env.LIBRARY_SINGLE_COLUMN === '1'
-  if (!singleColumn && state.mode && !user) redirect('/login?next=' + encodeURIComponent(libraryHref(state)))
+  if (!singleColumn && state.mode && !user) redirect(loginHref(libraryHref(state)))
   const listing = { q: state.q, kind: state.kind, topic: state.topic, page: state.page }
   const resources = await payload.find({
     collection: 'resources',
@@ -104,6 +114,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
 
   return (
     <section className="library-index" aria-labelledby="library-title">
+      <AccountSnapshot />
       <header className="library-heading">
         <h1 id="library-title">科研资料</h1>
         {!publicReading && (
@@ -115,7 +126,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
                 </Link>
                 <Link className="library-button" href={action('link')} prefetch={false} scroll={singleColumn}>存链接</Link>
               </>
-            ) : <Link className="library-button" href={'/login?next=' + encodeURIComponent(libraryHref(state))}>登录查看组内资料</Link>}
+            ) : <Link className="library-button" href={loginHref(libraryHref(state))}>登录查看组内资料</Link>}
           </div>
         )}
       </header>

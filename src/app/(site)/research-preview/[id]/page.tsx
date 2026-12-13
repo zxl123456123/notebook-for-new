@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { AccountSnapshot } from '../../components/account-snapshot'
 import { notFound } from 'next/navigation'
 import { getDirectionPreview, getPublicWorks } from '../../components/research-catalog'
 import { ResearchHome } from '../../components/research-home'
@@ -15,6 +16,7 @@ export default async function ResearchPreview({ params }: { params: Promise<{ id
   const papers = await getPublicWorks()
   const target = directions.find(direction => direction.id === id)
   return <>
+    <AccountSnapshot />
     <p className="rs-preview-note">预览「{target?.title}」的已保存内容。其他方向展示当前公开版本。</p>
     <ResearchHome directions={directions} papers={papers} previewId={id} />
   </>

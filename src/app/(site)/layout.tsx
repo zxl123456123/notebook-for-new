@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import { cookies } from 'next/headers'
 import type { ReactNode } from 'react'
+import { AccountProvider, AdminLink } from './components/account-context'
+import { getAccountView } from './components/account-snapshot'
 import { isReadingTheme, readingCookie } from './components/reading-preference'
 import { ThemeSwitch } from './components/reading-theme-control'
 import { SiteHeader } from './components/site-header'
@@ -21,20 +23,25 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
   const publicReading = await isPublicReading()
   const value = (await cookies()).get(readingCookie)?.value
   const theme = isReadingTheme(value) ? value : 'dark'
+  const site = (
+    <>
+      <a className="skip-link" href="#main">跳到正文</a>
+      <SiteHeader publicReading={publicReading}><ThemeSwitch initial={theme} /></SiteHeader>
+      <main className="site-main" id="main">{children}</main>
+      <footer className="site-footer">
+        <div className="footer-inner">
+          <a className="footer-brand" href="/">堵威课题组</a>
+          <span>华东理工大学 · 信息科学与工程学院</span>
+          {!publicReading && <AdminLink />}
+        </div>
+      </footer>
+    </>
+  )
   return (
     <html lang="zh-CN" data-reading-theme={theme}>
       <body>
         <PressFeedback />
-        <a className="skip-link" href="#main">跳到正文</a>
-        <SiteHeader publicReading={publicReading}><ThemeSwitch initial={theme} /></SiteHeader>
-        <main className="site-main" id="main">{children}</main>
-        <footer className="site-footer">
-          <div className="footer-inner">
-            <a className="footer-brand" href="/">堵威课题组</a>
-            <span>华东理工大学 · 信息科学与工程学院</span>
-            {!publicReading && <a className="footer-admin" href="/admin">内容管理 <span aria-hidden="true">↗</span></a>}
-          </div>
-        </footer>
+        {publicReading ? site : <AccountProvider initial={await getAccountView()}>{site}</AccountProvider>}
       </body>
     </html>
   )

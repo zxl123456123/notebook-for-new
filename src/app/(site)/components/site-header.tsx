@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { AccountMenu } from './account-menu'
 
 const navigation = [
   ['首页', '/'],
@@ -42,11 +43,10 @@ export function SiteHeader({ publicReading, children }: { publicReading: boolean
     }
     function onKey(event: KeyboardEvent) {
       if (event.key !== 'Escape') return
+      event.preventDefault()
+      event.stopPropagation()
       setExpanded(false)
-      if (event.target instanceof Node && header.current?.contains(event.target)) {
-        event.preventDefault()
-        trigger.current?.focus()
-      }
+      trigger.current?.focus()
     }
     document.addEventListener('pointerdown', closeOutside, options)
     document.addEventListener('focusin', closeOutside, options)
@@ -73,10 +73,7 @@ export function SiteHeader({ publicReading, children }: { publicReading: boolean
               {label}
             </Link>
           ))}
-          {!publicReading && (
-            <Link className="member-link" href="/login" aria-current={pathname === '/login' ? 'page' : undefined}
-              onClick={() => setExpanded(false)}>成员入口 <span aria-hidden="true">↗</span></Link>
-          )}
+          {!publicReading && <AccountMenu onNavigate={() => setExpanded(false)} />}
         </nav>
         {children}
       </div>

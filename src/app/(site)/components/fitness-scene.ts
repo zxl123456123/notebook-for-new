@@ -34,27 +34,42 @@ export type FitnessView = {
 const surfaceVertex = `
   varying vec3 surface;
   varying vec3 up;
+  varying float tangentOffset;
   void main() {
     surface = position;
     up = normal;
+    tangentOffset = dot(position, normal);
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }
 `
 const surfaceFragment = `
   varying vec3 surface;
   varying vec3 up;
+  varying float tangentOffset;
+
+  // Fade crowded contours as the surface turns away from the viewer.
+  float contour(float level, float width) {
+    float footprint = max(fwidth(level), .0001);
+    float pixels = abs(fract(level + .5) - .5) / footprint;
+    return (1. - smoothstep(0., width, pixels)) * (1. - smoothstep(.16, .38, footprint));
+  }
+
   void main() {
-    float h = clamp(surface.y / 4.7, 0., 1.);
+    // Blend the mesh and interpolated tangent planes to round contours at high zoom.
+    float tangentDelta = (tangentOffset - dot(surface, up)) / up.y;
+    float h = clamp((surface.y + .5 * tangentDelta) / 4.7, 0., 1.);
     vec3 normal = normalize(up);
-    float sunlight = max(0.,dot(normal,normalize(vec3(-.61,.685,-.40))));
-    float sheen = pow(max(0., dot(normal,normalize(vec3(-.40,.90,.16)))),12.) * (.23 + h*.65);
-    vec3 pigment = vec3(.035,.19,.20) + h*vec3(.09,.19,.10)
-      + sunlight*vec3(.29,.42,.31) + smoothstep(.55,1.,h)*vec3(.32,.15,.09)
-      + sheen*vec3(.23,.14,.11);
-    float band = surface.y / .39;
-    float distance = abs(fract(band + .5) - .5);
-    float contour = 1. - smoothstep(0., max(fwidth(band), .006), distance);
-    gl_FragColor = vec4(pigment * (1. - .21*contour*smoothstep(.04,.16,h)), 1.);
+    float light = smoothstep(-.50, 1., dot(normal, normalize(vec3(-.84,.45,-.54))));
+    vec3 shade = mix(vec3(.019,.122,.137), vec3(.08,.307,.28), h);
+    vec3 sun = mix(vec3(.25,.445,.393), vec3(.56,.68,.491), smoothstep(.38, 1., h));
+    vec3 pigment = mix(shade, sun, light);
+    pigment += vec3(.12,.085,.04) * smoothstep(.88, 1., h) * smoothstep(.50, 1., normal.y);
+
+    // Fine intervals every five fitness units, stronger lines every twenty.
+    float fine = contour(h * 20., 1.05);
+    float major = contour(h * 5., 1.50);
+    float ink = (.15 * fine + .12 * major) * smoothstep(.04, .13, h) * (1. - smoothstep(.96, 1., h));
+    gl_FragColor = vec4(mix(pigment, vec3(.85,.87,.66), ink), 1.);
   }
 `
 
@@ -83,6 +98,8 @@ const markerFragment = `
   }
 `
 
+const baseHeight = 0.1
+
 function makeWalls(steps: number) {
   const coordinates: number[] = []
   const corners = [
@@ -101,8 +118,8 @@ function makeWalls(steps: number) {
       }
       const p = edge(j / steps),
         q = edge((j + 1) / steps)
-      const lowerP = [p[0], -0.45, p[2]],
-        lowerQ = [q[0], -0.45, q[2]]
+      const lowerP = [p[0], baseHeight, p[2]],
+        lowerQ = [q[0], baseHeight, q[2]]
       coordinates.push(...p, ...q, ...lowerQ, ...p, ...lowerQ, ...lowerP)
     }
   }
@@ -112,8 +129,13 @@ function makeWalls(steps: number) {
     side: DoubleSide,
     vertexShader:
       'varying float h; void main(){h=position.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:
-      'varying float h;void main(){vec3 c=mix(vec3(.04,.14,.13),vec3(.18,.35,.28),smoothstep(-.45,.30,h)); c+=.06*(1.-smoothstep(.0,.022,abs(h+.31)));gl_FragColor=vec4(c,1.);}',
+    fragmentShader: `
+      varying float h;
+      void main() {
+        vec3 edge = mix(vec3(.025,.13,.14), vec3(.12,.31,.27), smoothstep(.0, .95, h));
+        gl_FragColor = vec4(edge, 1.);
+      }
+    `,
   })
   return new Mesh(geometry, material)
 }
@@ -130,7 +152,7 @@ export function createFitnessScene(canvas: HTMLCanvasElement) {
   renderer.setClearColor(0x000000, 0)
   const scene = new Scene()
   const camera = new OrthographicCamera(-8, 8, 6, -6, 0.1, 80)
-  const steps = 112
+  const steps = 160
   const ground = new PlaneGeometry(10, 10, steps, steps)
   ground.rotateX(-Math.PI / 2)
   const vertices = ground.attributes.position
@@ -170,7 +192,7 @@ export function createFitnessScene(canvas: HTMLCanvasElement) {
   const lineMaterial = new ShaderMaterial({
     vertexShader:
       'attribute float opacity; varying float alpha; void main(){alpha=opacity;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: 'varying float alpha; void main(){gl_FragColor=vec4(.97,.69,.38,alpha);}',
+    fragmentShader: 'varying float alpha; void main(){gl_FragColor=vec4(1.,.78,.38,alpha);}',
     transparent: true,
     depthWrite: false,
   })
@@ -210,7 +232,7 @@ export function createFitnessScene(canvas: HTMLCanvasElement) {
       }
       groundHalfHeight = Math.max(
         groundHalfHeight,
-        (homePose.centerY + 0.45) * ce + 5 * (Math.abs(sa) + Math.abs(ca)) * se,
+        (homePose.centerY - baseHeight) * ce + 5 * (Math.abs(sa) + Math.abs(ca)) * se,
       )
       previousYaw = pose.yaw
       previousElevation = pose.elevation

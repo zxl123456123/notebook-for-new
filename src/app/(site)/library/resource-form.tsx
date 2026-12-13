@@ -3,7 +3,7 @@
 import type { Resource } from '@/payload-types'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useRef, useState, type FormEvent } from 'react'
+import { useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { locateSavedResource } from './actions'
 import { readableKinds, type LibraryTopicOption } from './search'
 
@@ -21,9 +21,16 @@ export function ResourceForm({ resource, initialKind, topics, source }: {
   const [error, setError] = useState('')
   const [savedID, setSavedID] = useState<number>()
   const inProgress = useRef(false)
+  const lifetime = useRef<AbortController | null>(null)
+  useLayoutEffect(() => {
+    const controller = new AbortController()
+    lifetime.current = controller
+    return () => controller.abort()
+  }, [])
   const selectedTopic = typeof resource?.topicRef === 'object' ? resource.topicRef?.id : resource?.topicRef
 
-  async function openSaved(id: number) {
+  async function openSaved(id: number, signal: AbortSignal) {
+    if (signal.aborted) return
     if (!source) {
       router.replace(`/library/${id}`)
       router.refresh()
@@ -31,6 +38,7 @@ export function ResourceForm({ resource, initialKind, topics, source }: {
     }
     try {
       const next = await locateSavedResource(id, source)
+      if (signal.aborted) return
       if (next.status === 'ok') {
         router.replace(next.href, { scroll: false })
         return
@@ -38,16 +46,17 @@ export function ResourceForm({ resource, initialKind, topics, source }: {
     } catch {
       // The save succeeded even if follow-up navigation failed.
     }
-    setError('资料已保存，列表暂未定位到该条目。')
+    if (!signal.aborted) setError('资料已保存，列表暂未定位到该条目。')
   }
 
   async function retryLocation() {
-    if (!savedID || inProgress.current) return
+    const signal = lifetime.current?.signal
+    if (!signal || signal.aborted || !savedID || inProgress.current) return
     inProgress.current = true
     setBusy(true)
     setError('')
     try {
-      await openSaved(savedID)
+      await openSaved(savedID, signal)
     } finally {
       inProgress.current = false
       setBusy(false)
@@ -56,7 +65,8 @@ export function ResourceForm({ resource, initialKind, topics, source }: {
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (inProgress.current || savedID) return
+    const signal = lifetime.current?.signal
+    if (!signal || signal.aborted || inProgress.current || savedID) return
     const fields = new FormData(event.currentTarget)
     const subject = fields.get('topicRef')
     const data = {
@@ -80,6 +90,7 @@ export function ResourceForm({ resource, initialKind, topics, source }: {
     setError('')
     try {
       const response = await fetch(resource ? `/api/resources/${resource.id}` : '/api/resources', {
+        signal,
         method: resource ? 'PATCH' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
@@ -100,9 +111,9 @@ export function ResourceForm({ resource, initialKind, topics, source }: {
         return
       }
       setSavedID(result.doc.id)
-      await openSaved(result.doc.id)
+      await openSaved(result.doc.id, signal)
     } catch {
-      setError('连接中断，请先在科研资料中确认保存状态。')
+      if (!signal.aborted) setError('连接中断，请先在科研资料中确认保存状态。')
     } finally {
       inProgress.current = false
       setBusy(false)

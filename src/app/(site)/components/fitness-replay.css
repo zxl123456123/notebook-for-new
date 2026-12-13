@@ -1,3 +1,25 @@
+.evolution-page-header { margin-bottom: var(--section-heading-gap); }
+.evolution-page-header h1 { margin: 0; font-size: var(--section-title-size); }
+.evolution-page-header a {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 44px;
+  margin-bottom: .4rem;
+  color: var(--muted);
+  font-size: .875rem;
+  text-decoration: none;
+}
+.evolution-page-header a:is(:hover, :focus-visible) { color: var(--ink); text-decoration: underline; }
+@media (max-width: 860px) {
+  body:has(.evolution-page) { --page-width: calc(100% - 32px); }
+  body:has(.evolution-page) .header-inner { flex-wrap: wrap; }
+}
+@media (min-width: 861px) {
+  body:has(.evolution-page) .site-brand { flex-shrink: 0; }
+  body:has(.evolution-page) .main-nav { min-inline-size: 0; flex-wrap: wrap; }
+}
+
 .fitness-replay {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(240px, 28%);
@@ -75,15 +97,18 @@
 .fitness-legend i { width: .55rem; height: .55rem; background: #d4ecce; border: 1px solid #586d63; border-radius: 50%; }
 .fitness-legend .fitness-born { background: #fa9e66; border-color: #76472d; }
 .fitness-legend .fitness-winner { background: #ffe3a1; border-color: #785a2c; border-radius: 1px; transform: rotate(45deg); }
-.fitness-options label { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
-.fitness-options select { max-width: 100%; }
+.fitness-options label { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; max-width: 100%; }
+.fitness-options select { min-width: 0; max-width: 100%; }
 .fitness-hint { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .4rem; margin: 0; padding: .15rem 1.25rem .8rem; }
 .fitness-hint span { display: none; }
 @media (pointer: coarse) { .fitness-hint span { display: inline; } }
-.fitness-controls { display: flex; flex-direction: column; justify-content: center; gap: .9rem; padding: clamp(1rem,2.2vw,2rem); }
+.fitness-controls { container-type: inline-size; display: flex; flex-direction: column; justify-content: center; gap: .9rem; padding: clamp(1rem,2.2vw,2rem); }
 .fitness-console-head { justify-content: space-between; }
 .fitness-console-head h3 { font-size: 1.2rem; }
 .fitness-stats { display: grid; grid-template-columns: minmax(0,1.5fr) minmax(0,1fr); align-items: center; gap: .5rem; padding: .65rem 0; border-block: 1px solid var(--line); }
+@container (max-width: 10rem) {
+  .fitness-stats { grid-template-columns: minmax(0, 1fr); }
+}
 .fitness-stats strong, .fitness-stats b { display: block; color: var(--ink); font: 600 clamp(1.35rem,2.5vw,2.4rem)/1.3 var(--sans); font-variant-numeric: tabular-nums; }
 .fitness-stats b { font-size: 1.35rem; }
 .fitness-replay .fitness-score { min-height: 44px; border: 0; background: transparent; color: var(--ink); padding: 0; text-align: start; }
@@ -103,6 +128,7 @@
   .fitness-heading { padding: .85rem .9rem .15rem; }
   .fitness-plot { height: clamp(245px,48vw,330px); }
   .fitness-controls { border-top: 1px solid var(--line); }
-  .fitness-guide { margin-inline: .9rem; }
+  .fitness-guide { margin-inline: min(.9rem, 4vw); }
+  .fitness-options select { padding-inline: min(.75rem, 2vw); }
   .fitness-hint, .fitness-inspection { padding-inline: .9rem; }
 }

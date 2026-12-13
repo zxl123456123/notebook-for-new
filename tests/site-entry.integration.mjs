@@ -47,7 +47,9 @@ test('公开代理和组内直达在同一构建显示不同入口', async () =>
     const local = await page(app, path, {}, status)
     assert.deepEqual(guest.links.filter(link => restricted.test(link)), [], path)
     for (const link of routes) assert.ok(guest.links.includes(link), path + ' → ' + link)
-    for (const link of ['/login', '/archive', '/admin']) assert.ok(local.links.includes(link), path + ' → ' + link)
+    assert.ok(local.links.includes('/archive'), path)
+    assert.ok(local.links.some(href => /^\/login(?:\?|$)/.test(href)), path)
+    assert.ok(!local.links.includes('/admin'), path + ' → anonymous management link')
     assert.ok(guest.html.includes('data-reading-theme="light"'))
     assert.ok(guest.html.includes('data-theme-switch'))
     if (path === '/guides' || path === '/library') {

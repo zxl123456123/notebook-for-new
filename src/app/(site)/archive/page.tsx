@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { AccountSnapshot } from '../components/account-snapshot'
 import { redirect } from 'next/navigation'
 import type { Archive } from '@/payload-types'
 import { getSiteSession } from '../session'
@@ -96,6 +97,7 @@ export default async function ArchivePage({ searchParams }: { searchParams: Prom
 
   return (
     <section className="group-archive" aria-labelledby="archive-title">
+      <AccountSnapshot />
       <header className="archive-mast">
         <h1 id="archive-title">组内档案</h1>
         {['admin', 'editor'].includes(user.role) && (

@@ -22,6 +22,9 @@ body {
   font: 1rem/1.7 var(--sans);
 }
 a { color: var(--ink); text-underline-offset: .22em; }
+html[data-account-pending] body > :is(.site-header, .site-main, .site-footer, .skip-link) { visibility: hidden; }
+.account-recovery { position: fixed; inset: 30vh 0 auto; text-align: center; }
+.account-recovery button { padding: .6rem 1.25rem; border-radius: .6rem; background: var(--accent); color: var(--paper); }
 a:hover { color: var(--accent); }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
 section[id], aside[id] { scroll-margin-top: 1.25rem; }
